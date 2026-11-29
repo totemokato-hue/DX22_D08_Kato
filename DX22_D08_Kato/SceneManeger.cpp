@@ -439,19 +439,13 @@ void SceneManeger::DrawManeger()
 	m_pGround->Draw();
 	m_pPlayer->Draw();
 	m_pWall->Draw();
-	m_pPlayer->MaxDrawPrediction();
 	//当たったら消えるもの
 	if (m_pEnemy)
 	{
 		m_pEnemy->Draw();
 	}
 
-	// 射撃モード中のみ予測線を表示
-	if (m_nScene == ShotMode)
-	{
-		m_pPlayer->DrawPrediction();
-		
-	}
+
 	//UIは最後に表示する
 	if (m_nScene == ShotMode)
 	{

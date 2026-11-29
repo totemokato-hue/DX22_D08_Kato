@@ -6,6 +6,7 @@
 #include "Model.h"
 #include "camera.h"
 #include "Collision.h"
+#include<vector>
 
 class Player {
 private:
@@ -70,6 +71,33 @@ public:
 	bool IsAiming() const;  // 発射前の状態か判定
 	/*void SetScale(float x, float y, float z);*/
 private:
+
+	//予測線用のモデル情報
+	struct PredictArrow
+	{
+		Model* model = nullptr;
+		float minY = 0.0f;
+		float maxY = 1.0f;
+
+		float centerX = 0.0f;
+		float centerZ = 0.0f;
+	};
+
+	//途中の矢印
+	PredictArrow m_arrowBody;
+
+	//終端の矢印
+	PredictArrow m_arrowHead;
+
+	//モデル読み込みとサイズ取得
+	void LoadPredictModel(PredictArrow& arrow, const char* path);
+
+	// 1個のモデルを指定した区間に配置
+	void DrawArrowPart(const PredictArrow& arrow,const DirectX::XMFLOAT3& start,const DirectX::XMFLOAT3& end,const DirectX::XMFLOAT4& color);
+
+	//一個のモデルを等間隔で配置
+	void DrawPredictModel(const std::vector<DirectX::XMFLOAT3>& points, const DirectX::XMFLOAT4& color);
+
 	// 発射時の初速度を計算
 	DirectX::XMFLOAT3 GetShotVelocity(float power) const;
 

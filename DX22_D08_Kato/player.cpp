@@ -3,7 +3,9 @@
 #include "Defines.h"
 #include "ShaderList.h"
 #include "Input.h"
-
+#include<cfloat>
+#include <cmath>
+#include <algorithm>
 enum eShotStep
 {
 	SHOT_IDLE = 0,
@@ -31,13 +33,23 @@ Player::Player()
 	, m_shotPower(0.0f)
 	, plus(true)
 	, m_collision{DirectX::XMFLOAT3(0.0f,1.0f,-6.0f),DirectX::XMFLOAT3(1.0f,1.0f,1.0f) }
+	, m_arrowBody{ nullptr }
+	, m_arrowHead{ nullptr }
 {
 	m_pModel = new Model();
+
+	// 予測線の途中に使用するモデル
+	LoadPredictModel(m_arrowBody, "Assets/Model/yajirusi_2.fbx");
+
+	// 予測線の終端に使用するモデル
+	LoadPredictModel(m_arrowHead, "Assets/Model/yajirusi_1.fbx");
 
 	if (!m_pModel->Load("Assets/Model/box 2.fbx", 1.0f,Model::None))
 	{
 		MessageBox(NULL, "error", "player model failed", MB_OK);
 	}
+	
+
 }
 
 Player::~Player()
@@ -46,6 +58,18 @@ Player::~Player()
 	{
 		delete m_pModel;
 		m_pModel = nullptr;
+	}
+
+	if (m_arrowBody.model)
+	{
+		delete m_arrowBody.model;
+		m_arrowBody.model;
+	}
+
+	if (m_arrowHead.model)
+	{
+		delete m_arrowHead.model;
+		m_arrowHead.model = nullptr;
 	}
 }
 
@@ -144,6 +168,15 @@ void Player::Draw()
 	Geometory::SetWorld(fbMat);
 	//Geometory::DrawBox();
 
+	if (m_shotStep == SHOT_ANGLE)
+	{
+		MaxDrawPrediction();
+	}
+
+	if (m_shotStep == SHOT_POWER)
+	{
+		DrawPrediction();
+	}
 
 }
 
@@ -159,32 +192,16 @@ void Player::DrawPrediction()
 	// 放物線上の座標を取得
 	const auto points = CalculatePredictionPoints(power);
 
-	// 描画できる座標がない場合
-	if (points.size() < 2)
-	{
-		return;
-	}
 
 	// 予測線の色
-	const DirectX::XMFLOAT4 lineColor(
+	const DirectX::XMFLOAT4 color(
 		1.0f,
 		0.0f,
 		1.0f,
 		1.0f
 	);
 
-	// 各座標を線でつなぐ
-	for (std::size_t i = 1; i < points.size(); ++i)
-	{
-		Geometory::AddLine(
-			points[i - 1],
-			points[i],
-			lineColor
-		);
-	}
-
-	// 線をまとめて描画
-	Geometory::DrawLines();
+	DrawPredictModel(points, color);
 }
 
 void Player::MaxDrawPrediction()
@@ -192,32 +209,16 @@ void Player::MaxDrawPrediction()
 	// 放物線上の座標を取得
 	const auto points = CalculatePredictionPoints(7.0f, true);
 
-	// 描画できる座標がない場合
-	if (points.size() < 2)
-	{
-		return;
-	}
 
 	// 予測線の色（水色）
-	const DirectX::XMFLOAT4 lineColor(
+	const DirectX::XMFLOAT4 Color(
 		0.0f,
 		1.0f,
 		0.0f,
 		1.0f
 	);
 
-	// 各座標を線でつなぐ
-	for (std::size_t i = 1; i < points.size(); ++i)
-	{
-		Geometory::AddLine(
-			points[i - 1],
-			points[i],
-			lineColor
-		);
-	}
-
-	// 線をまとめて描画
-	Geometory::DrawLines();
+	DrawPredictModel(points, Color);
 }
 
 void Player::initialize()
@@ -388,6 +389,341 @@ void Player::SetPos(float x, float y, float z)
 	m_pos.x = x;
 	m_pos.y = y;
 	m_pos.z = z;
+}
+
+void Player::LoadPredictModel(PredictArrow& arrow, const char* path)
+{
+	arrow.model = new Model();
+
+	if (!arrow.model->Load(path, 1.0f, Model::None))
+	{
+		MessageBox(NULL, "Failed to load arrow model",
+			"Model Error",
+			MB_OK);
+
+		delete arrow.model;
+		arrow.model = nullptr;
+		return;
+	}
+
+	//FLT_MAX(Float型で表せる最大値を表す)
+	float minX = FLT_MAX;
+	float minY = FLT_MAX;
+	float minZ = FLT_MAX;
+	
+	float maxX = -FLT_MAX;
+	float maxY = -FLT_MAX;
+	float maxZ = -FLT_MAX;
+
+	//モデル全体の頂点座標を調べる
+	for (unsigned i = 0; i < arrow.model->GetMeshNum(); ++i)
+	{
+		const Model::Mesh* mesh = arrow.model->GetMesh(i);
+
+
+		if (!mesh)
+		{
+			continue;
+		}
+
+		for (const auto& vertex : mesh->vertices)
+		{
+			const auto& p = vertex.pos;
+
+			if (p.x < minX) minX = p.x;
+			if (p.y < minY) minY = p.y;
+			if (p.z < minZ) minZ = p.z;
+
+			if (p.x > maxX) maxX = p.x;
+			if (p.y > maxY) maxY = p.y;
+			if (p.z > maxZ) maxZ = p.z;
+		}
+	}
+	if (minY == FLT_MAX || maxY - minY < 0.0001f)
+	{
+		delete arrow.model;
+		arrow.model = nullptr;
+		return;
+	}
+
+	arrow.minY = minY;
+	arrow.maxY = maxY;
+
+	arrow.centerX = (minX + maxX) * 0.5f;
+	arrow.centerZ = (minZ + maxZ) * 0.5f;
+
+}
+
+void Player::DrawArrowPart(const PredictArrow& arrow, const DirectX::XMFLOAT3& start, const DirectX::XMFLOAT3& end, const DirectX::XMFLOAT4& color)
+{
+	if (!arrow.model)
+	{
+		return;
+	}
+
+	DirectX::XMFLOAT3 d = {
+		end.x - start.x,
+		end.y - start.y,
+		end.z - start.z
+	};
+
+	float length = sqrtf(
+		d.x * d.x + 
+		d.y * d.y +
+		d.z * d.z
+	);
+
+	if (length < 0.0001f)
+	{
+		return;
+	}
+
+	//モデルの長さ方向を+Yとする
+	DirectX::XMFLOAT3 forward = {
+		d.x / length,d.y / length, d.z / length
+	};
+
+	float horizontal = sqrtf(forward.x * forward.x + forward.z * forward.z);
+	
+	DirectX::XMFLOAT3 right;
+
+	if (horizontal > 0.0001f)
+	{
+		right = {
+			forward.z / horizontal, 0.0f,-forward.x / horizontal
+		};
+	}
+	else
+	{
+		right = { 1.0f,0.0f,0.0f };
+	}
+
+	//3つめの軸
+	DirectX::XMVECTOR vRight = DirectX::XMLoadFloat3(&right);
+	DirectX::XMVECTOR vForWard = DirectX::XMLoadFloat3(&forward);
+
+	DirectX::XMVECTOR vSide = DirectX::XMVector3Cross(vRight, vForWard);
+
+	DirectX::XMFLOAT3 side;
+	DirectX::XMStoreFloat3(&side, vSide);
+	DirectX::XMMATRIX R = DirectX::XMMatrixSet(right.x, right.y, right.z, 0.0f, forward.x, forward.y, forward.z, 0.0f,
+		side.x, side.y, side.z, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+
+	//元のモデルのY方向の長さ
+	float modelLength = arrow.maxY - arrow.minY;
+
+	// 太さの倍率
+	constexpr float widthScale = 0.15f;
+
+	// 区間の長さに合わせてY方向を拡縮
+	DirectX::XMMATRIX S = DirectX::XMMatrixScaling(
+		widthScale,
+		length / modelLength,
+		widthScale
+	);
+
+	// モデルの根元を原点に合わせる
+	DirectX::XMMATRIX offset = DirectX::XMMatrixTranslation(
+		-arrow.centerX,
+		-arrow.minY,
+		-arrow.centerZ
+	);
+
+	// 配置位置
+	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(
+		start.x,
+		start.y,
+		start.z
+	);
+
+	// ワールド行列
+	DirectX::XMMATRIX world = offset * S * R * T;
+
+	DirectX::XMFLOAT4X4 fWorld;
+
+	XMStoreFloat4x4(
+		&fWorld,
+		XMMatrixTranspose(world)
+	);
+
+	ShaderList::SetWorld(fWorld);
+
+	// 既存のシェーダーを利用
+	arrow.model->SetVertexShader(
+		ShaderList::GetVS(ShaderList::VS_WORLD)
+	);
+
+	arrow.model->SetPixelShader(
+		ShaderList::GetPS(ShaderList::PS_LAMBERT)
+	);
+
+	// 各メッシュを描画
+	for (unsigned int i = 0;
+		i < arrow.model->GetMeshNum(); ++i)
+	{
+		const Model::Mesh* mesh =
+			arrow.model->GetMesh(i);
+
+		if (!mesh)
+			continue;
+
+		const Model::Material* src =
+			arrow.model->GetMaterial(mesh->materialID);
+
+		if (!src)
+			continue;
+
+		Model::Material material = *src;
+
+		// 通常・MAXを色分け
+		material.diffuse = color;
+
+		material.ambient = {
+			color.x * 0.5f,
+			color.y * 0.5f,
+			color.z * 0.5f,
+			1.0f
+		};
+
+		ShaderList::SetMaterial(material);
+
+		arrow.model->Draw(i);
+	}
+
+
+}
+
+void Player::DrawPredictModel(const std::vector<DirectX::XMFLOAT3>& points, const DirectX::XMFLOAT4& color)
+{
+
+	using namespace DirectX;
+	if (points.size() < 2)
+		return;
+
+	if (!m_arrowBody.model || !m_arrowHead.model)
+		return;
+
+	// 各予測点までの累積距離を計算
+	std::vector<float> distances(points.size(), 0.0f);
+
+	for (std::size_t i = 1; i < points.size(); ++i)
+	{
+		float dx = points[i].x - points[i - 1].x;
+		float dy = points[i].y - points[i - 1].y;
+		float dz = points[i].z - points[i - 1].z;
+
+		float segmentLength = sqrtf(
+			dx * dx + dy * dy + dz * dz
+		);
+
+		distances[i] = distances[i - 1] + segmentLength;
+	}
+
+	float totalLength = distances.back();
+
+	if (totalLength < 0.0001f)
+		return;
+
+	// 距離を指定して軌道上の座標を取得
+	auto Sample = [&](float distance) -> XMFLOAT3
+		{
+			if (distance <= 0.0f)
+				return points.front();
+
+			if (distance >= totalLength)
+				return points.back();
+
+			auto it = std::lower_bound(
+				distances.begin() + 1,
+				distances.end(),
+				distance
+			);
+
+			std::size_t next =
+				static_cast<std::size_t>(it - distances.begin());
+
+			std::size_t prev = next - 1;
+
+			float length = distances[next] - distances[prev];
+
+			if (length < 0.000001f)
+				return points[next];
+
+			float t = (distance - distances[prev]) / length;
+
+			XMFLOAT3 p;
+
+			p.x = points[prev].x +
+				(points[next].x - points[prev].x) * t;
+
+			p.y = points[prev].y +
+				(points[next].y - points[prev].y) * t;
+
+			p.z = points[prev].z +
+				(points[next].z - points[prev].z) * t;
+
+			return p;
+		};
+
+	// --------------------------
+	// 配置設定
+	// --------------------------
+
+	// 途中の矢印を配置する間隔
+	constexpr float spacing = 0.85f;
+
+	// 各モデルが間隔の何割を占めるか
+	constexpr float lengthRate = 0.90f;
+
+	// 終端モデルに確保する長さ
+	constexpr float headLength = 0.65f;
+
+	float actualHeadLength = headLength;
+
+	if (actualHeadLength > totalLength)
+		actualHeadLength = totalLength;
+
+	// 途中モデルを配置する区間の終わり
+	float bodyEnd = totalLength - actualHeadLength;
+
+	// --------------------------
+	// yajirusi_2 を等間隔配置
+	// --------------------------
+
+	for (float d = 0.0f; d < bodyEnd; d += spacing)
+	{
+		float endDistance = d + spacing * lengthRate;
+
+		if (endDistance > bodyEnd)
+			endDistance = bodyEnd;
+
+		if (endDistance - d < 0.05f)
+			continue;
+
+		XMFLOAT3 start = Sample(d);
+		XMFLOAT3 end = Sample(endDistance);
+
+		DrawArrowPart(
+			m_arrowBody,
+			start,
+			end,
+			color
+		);
+	}
+
+	// --------------------------
+	// 最後に yajirusi_1 を1個描画
+	// --------------------------
+
+	XMFLOAT3 headStart = Sample(bodyEnd);
+	XMFLOAT3 headEnd = points.back();
+
+	DrawArrowPart(
+		m_arrowHead,
+		headStart,
+		headEnd,
+		color
+	);
 }
 
 DirectX::XMFLOAT3 Player::GetShotVelocity(float power) const
