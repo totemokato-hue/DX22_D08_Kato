@@ -24,6 +24,7 @@ private:
 	bool				m_isHit;//地面接地判定
 	int					m_shotStep;//プレイヤーの処理手順
 	float				m_shotPower;//プレイヤーの打ち出し強さ
+	float				m_rotateset;
 	/*float m_Scale[3];*/
 	float m_time; //経過時間
 	bool plus;

@@ -35,6 +35,7 @@ Player::Player()
 	, m_collision{DirectX::XMFLOAT3(0.0f,1.0f,-6.0f),DirectX::XMFLOAT3(1.0f,1.0f,1.0f) }
 	, m_arrowBody{ nullptr }
 	, m_arrowHead{ nullptr }
+	, m_rotateset(0.0f)
 {
 	m_pModel = new Model();
 
@@ -239,6 +240,7 @@ void Player::initialize()
 	plus = true;
 	Player::SetPos(0.0f, 1.0f, -6.0f);
 	m_collision = { DirectX::XMFLOAT3(0.0f,1.0f,-6.0f),DirectX::XMFLOAT3(1.0f,1.0f,1.0f) };
+	m_rotateset = 0.0f;
 }
 
 void Player::SetCamera(Camera* pCamera)
@@ -267,16 +269,18 @@ void Player::UpdateAngle()
 
 	if (IsKeyPress('A'))//Aキーで左に回転
 	{
-		m_rotate.y -= 1.0f;
-		if (m_rotate.y < -90.0f)//-90°よりは下がらない
-			m_rotate.y = -90.0f;
+		m_rotateset -= 0.01f;
+		//m_rotate.y -= 1.0f;
+		//if (m_rotate.y < -90.0f)//-90°よりは下がらない
+		//	m_rotate.y = -90.0f;
 	}
 
 	if (IsKeyPress('D'))//Dキーで右に回転
 	{
-		m_rotate.y += 1.0f;
-		if (m_rotate.y > 90.0f)//90°以上にはならない
-			m_rotate.y = 90.0f;
+		m_rotateset += 0.01f;
+		//m_rotate.y += 1.0f;
+		//if (m_rotate.y > 90.0f)//90°以上にはならない
+		//	m_rotate.y = 90.0f;
 	}
 
 	if (IsKeyPress('W'))//Wキーで上を向く
@@ -292,6 +296,15 @@ void Player::UpdateAngle()
 		if (m_angle < 0.0f)//0°以下にはならない
 			m_angle = 0.0f;
 	}
+
+	if (!IsKeyPress('A') && !IsKeyPress('D')) m_rotateset = 0.0f;
+
+	m_rotate.y += m_rotateset;
+	if (m_rotate.y < -90.0f)//-90°よりは下がらない
+		m_rotate.y = -90.0f;
+	if (m_rotate.y > 90.0f)//90°以上にはならない
+		m_rotate.y = 90.0f;
+
 	//極座標の球
 	basePos.x = (m_pos.x + sinf(DirectX::XMConvertToRadians(90.0f - m_angle)) * cosf(DirectX::XMConvertToRadians(m_rotate.y + 90.0f)) * 2.0f) * -1;
 	basePos.y = m_pos.y + cosf(DirectX::XMConvertToRadians(90.0f - m_angle)) * 2.0f;
