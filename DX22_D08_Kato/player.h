@@ -7,7 +7,7 @@
 #include "camera.h"
 #include "Collision.h"
 #include<vector>
-
+//テスト
 class Player {
 private:
 	Model* m_pModel;//モデル情報
