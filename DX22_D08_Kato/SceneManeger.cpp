@@ -98,7 +98,7 @@ void SceneManeger::InitManeger()
 	//==================================================
 	m_pEnemy = new Enemy;
 	m_pEnemy->SetPos(5.0f, 1.0f, 20.0f);
-	m_pEnemy->SetScale(1.0f, 2.0f, 1.0f);
+	m_pEnemy->SetScale(0.1f, 0.1f, 0.1f);
 
 	//==================================================
 	// UI用深度ステート

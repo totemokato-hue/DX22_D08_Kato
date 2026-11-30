@@ -17,9 +17,9 @@ Enemy::Enemy()
 
     m_pModel = new Model();
 
-    if (!m_pModel->Load("Assets/Model/box1.fbx", 1.0f, Model::None))
+    if (!m_pModel->Load("Assets/Model/Enemy2.0.fbx", 1.0f, Model::ZFlip))
     {
-        MessageBox(NULL, "error", "player model failed", MB_OK);
+        MessageBox(NULL, "error", "Enemy model failed", MB_OK);
     }
 }
 
