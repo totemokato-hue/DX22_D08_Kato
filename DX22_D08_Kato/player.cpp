@@ -44,7 +44,7 @@ Player::Player()
 	// 予測線の終端に使用するモデル
 	LoadPredictModel(m_arrowHead, "Assets/Model/yajirusi_1.fbx");
 
-	if (!m_pModel->Load("Assets/Model/box 2.fbx", 1.0f,Model::None))
+	if (!m_pModel->Load("Assets/Model/Hero.fbx", 1.0f,Model::None))
 	{
 		MessageBox(NULL, "error", "player model failed", MB_OK);
 	}
@@ -110,7 +110,7 @@ void Player::Draw()
 
 		R = Tilt * R;//プレイヤーを基準に傾ける
 
-		DirectX::XMMATRIX S = DirectX::XMMatrixScaling(1.0f, 2.0f, 1.0f);
+		DirectX::XMMATRIX S = DirectX::XMMatrixScaling(0.15f, 0.15f, 0.15f);
 		//DirectX::XMMATRIX mat = S * R * T;
 		World = S * R * T;
 		World = DirectX::XMMatrixTranspose(World);
