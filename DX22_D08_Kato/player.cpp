@@ -395,7 +395,7 @@ void Player::LoadPredictModel(PredictArrow& arrow, const char* path)
 {
 	arrow.model = new Model();
 
-	if (!arrow.model->Load(path, 1.0f, Model::None))
+	if (!arrow.model->Load(path, 1.5f, Model::None))
 	{
 		MessageBox(NULL, "Failed to load arrow model",
 			"Model Error",
@@ -673,10 +673,10 @@ void Player::DrawPredictModel(const std::vector<DirectX::XMFLOAT3>& points, cons
 	constexpr float spacing = 0.85f;
 
 	// 各モデルが間隔の何割を占めるか
-	constexpr float lengthRate = 0.90f;
+	constexpr float lengthRate = 0.80f;
 
 	// 終端モデルに確保する長さ
-	constexpr float headLength = 0.65f;
+	constexpr float headLength = 1.0f;
 
 	float actualHeadLength = headLength;
 
