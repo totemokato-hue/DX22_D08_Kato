@@ -1,4 +1,4 @@
-#include "Player.h"
+﻿#include "Player.h"
 #include "Geometory.h"
 #include "Defines.h"
 #include "ShaderList.h"
@@ -15,6 +15,13 @@ enum eShotStep
 	SHOT_MOVE,
 };
 
+//==================================================
+// コンストラクタ・デストラクタ
+//==================================================
+
+/**
+ * @brief モデルの読み込みとメンバーの初期化を行う。
+ */
 Player::Player()
 	: m_pCamera(nullptr)
 	, m_pModel(nullptr)
@@ -53,6 +60,9 @@ Player::Player()
 
 }
 
+/**
+ * @brief プレイヤーと予測線のモデルを解放する。
+ */
 Player::~Player()
 {
 	if (m_pModel)
@@ -74,6 +84,37 @@ Player::~Player()
 	}
 }
 
+//==================================================
+// 初期化・基本処理
+//==================================================
+
+/**
+ * @brief プレイヤーの位置、移動量、発射状態などを初期状態に戻す。
+ */
+void Player::initialize()
+{
+	m_pos = { 0.0f, 1.0f, 0.0f };
+	m_hitpos = { 0.0f, 1.0f, 0.0f };
+	m_move = { 0.0f, 0.0f, 0.0f };
+	m_oldmove = { 0.0f, 0.0f, 0.0f };
+	m_rotate = { 0.0f, 0.0f, 0.0f };
+	basePos = { 0.0f, 0.0f, 0.0f };
+	m_tilt = 0.0f;
+	m_angle = 20.0f;
+	m_time = 0.0f;
+	m_isStop = true;
+	m_isHit = false;
+	m_shotStep = SHOT_ANGLE;
+	m_shotPower = 0.0f;
+	plus = true;
+	Player::SetPos(0.0f, 1.0f, -6.0f);
+	m_collision = { DirectX::XMFLOAT3(0.0f,1.0f,-6.0f),DirectX::XMFLOAT3(1.0f,1.0f,1.0f) };
+	m_rotateset = 0.0f;
+}
+
+/**
+ * @brief 発射ステートに応じた毎フレームの更新処理を行う。
+ */
 void Player::Update()
 {
 
@@ -94,6 +135,9 @@ void Player::Update()
 
 }
 
+/**
+ * @brief プレイヤーモデル、予測線、デバッグ用当たり判定を描画する。
+ */
 void Player::Draw()
 {
 	if (m_pModel)
@@ -141,6 +185,11 @@ void Player::Draw()
 			m_pModel->Draw(i);
 		}
 
+#ifdef _DEBUG
+		Collision::Draw(m_collision);
+		Geometory::DrawLines();
+#endif
+
 		////変換行列をGPUに渡すための前処理
 		//mat = DirectX::XMMatrixTranspose(mat);
 		//DirectX::XMFLOAT4X4 fMat;
@@ -181,83 +230,85 @@ void Player::Draw()
 
 }
 
-void Player::DrawPrediction()
-{
-	float power = m_shotPower;
+//==================================================
+// 設定・情報取得
+//==================================================
 
-	if (m_shotPower == SHOT_ANGLE)
-	{
-		power = 2.0f;
-	}
-
-	// 放物線上の座標を取得
-	const auto points = CalculatePredictionPoints(power);
-
-
-	// 予測線の色
-	const DirectX::XMFLOAT4 color(
-		1.0f,
-		0.0f,
-		1.0f,
-		1.0f
-	);
-
-	DrawPredictModel(points, color);
-}
-
-void Player::MaxDrawPrediction()
-{
-	// 放物線上の座標を取得
-	const auto points = CalculatePredictionPoints(7.0f, true);
-
-
-	// 予測線の色（水色）
-	const DirectX::XMFLOAT4 Color(
-		0.0f,
-		1.0f,
-		0.0f,
-		1.0f
-	);
-
-	DrawPredictModel(points, Color);
-}
-
-void Player::initialize()
-{
-	m_pos = { 0.0f, 1.0f, 0.0f };
-	m_hitpos = { 0.0f, 1.0f, 0.0f };
-	m_move = { 0.0f, 0.0f, 0.0f };
-	m_oldmove = { 0.0f, 0.0f, 0.0f };
-	m_rotate = { 0.0f, 0.0f, 0.0f };
-	basePos = { 0.0f, 0.0f, 0.0f };
-	m_tilt = 0.0f;
-	m_angle = 20.0f;
-	m_time = 0.0f;
-	m_isStop = true;
-	m_isHit = false;
-	m_shotStep = SHOT_ANGLE;
-	m_shotPower = 0.0f;
-	plus = true;
-	Player::SetPos(0.0f, 1.0f, -6.0f);
-	m_collision = { DirectX::XMFLOAT3(0.0f,1.0f,-6.0f),DirectX::XMFLOAT3(1.0f,1.0f,1.0f) };
-	m_rotateset = 0.0f;
-}
-
+/**
+ * @brief 参照するカメラを設定する。
+ * @param pCamera カメラへのポインタ
+ */
 void Player::SetCamera(Camera* pCamera)
 {
 	m_pCamera = pCamera;
 }
 
+/**
+ * @brief プレイヤーの座標を設定する。
+ * @param x X座標
+ * @param y Y座標
+ * @param z Z座標
+ */
+void Player::SetPos(float x, float y, float z)
+{
+	m_pos.x = x;
+	m_pos.y = y;
+	m_pos.z = z;
+}
+
+/**
+ * @brief 現在の発射ステートを取得する。
+ * @return 発射ステートの値
+ */
 int Player::GetScene()
 {
 	return m_shotStep;
 }
 
+/**
+ * @brief 現在の移動量を取得する。
+ * @return 現在の移動量ベクトル
+ */
+DirectX::XMFLOAT3 Player::GetVelocity() const
+{
+	return m_move;
+}
+
+/**
+ * @brief 移動ステートにあるかを判定する。
+ * @return 移動ステートの場合は true（接地状態とは独立）
+ */
+bool Player::IsFlying() const
+{
+	return m_shotStep == SHOT_MOVE;
+}
+
+/**
+ * @brief 発射前の待機・角度調整・パワー調整中かを判定する。
+ * @return 発射前のステートの場合は true
+ */
+bool Player::IsAiming() const
+{
+	return m_shotStep == SHOT_IDLE ||
+		m_shotStep == SHOT_ANGLE ||
+		m_shotStep == SHOT_POWER;
+}
+
+//==================================================
+// 発射ステート別の更新処理
+//==================================================
+
+/**
+ * @brief 待機中の入力を処理し、角度調整へ遷移する。
+ */
 void Player::UpdateIdle()
 {
 	if (IsKeyTrigger(VK_SPACE)) m_shotStep = SHOT_ANGLE;
 }
 
+/**
+ * @brief 入力に応じて発射角度、向き、発射方向の基準座標を更新する。
+ */
 void Player::UpdateAngle()
 {
 	if (IsKeyTrigger(VK_SPACE))
@@ -312,6 +363,9 @@ void Player::UpdateAngle()
 
 }
 
+/**
+ * @brief パワーゲージと発射の強さを更新し、入力に応じてステートを切り替える。
+ */
 void Player::UpdatePower()
 {
 	if (IsKeyTrigger(VK_SPACE)) m_shotStep = SHOT_SHOT;
@@ -332,11 +386,14 @@ void Player::UpdatePower()
 
 }
 
+/**
+ * @brief 発射時の移動量を設定し、移動ステートへ遷移する。
+ */
 void Player::UpdateShot()
 {
 	// 発射速度を計算
 	m_move = GetShotVelocity(m_shotPower);
-	
+
 	//打ち出し後の情報を設定
 	m_isStop = false;		//移動するので停止状態解除
 	m_isHit = false;		//飛ぶので一旦地面から離れたとみなす
@@ -344,6 +401,9 @@ void Player::UpdateShot()
 
 }
 
+/**
+ * @brief 重力、移動、傾き、接地判定、当たり判定の中心を更新する。
+ */
 void Player::UpdateMove()
 {
 	if (!m_isHit)
@@ -387,23 +447,248 @@ void Player::UpdateMove()
 	}
 }
 
+//==================================================
+// 接触処理
+//==================================================
+
+/**
+ * @brief 接触フラグを立て、接触時の座標を保存する。
+ */
 void Player::Hit()
 {
 	m_isHit = true;
 
 	m_hitpos = m_pos;
-
-
-
 }
 
-void Player::SetPos(float x, float y, float z)
+//==================================================
+// 予測軌道の描画
+//==================================================
+
+/**
+ * @brief 現在の発射パワーに応じた通常の予測軌道を描画する。
+ */
+void Player::DrawPrediction()
 {
-	m_pos.x = x;
-	m_pos.y = y;
-	m_pos.z = z;
+	float power = m_shotPower;
+
+	if (m_shotPower == SHOT_ANGLE)
+	{
+		power = 2.0f;
+	}
+
+	// 放物線上の座標を取得
+	const auto points = CalculatePredictionPoints(power);
+
+
+	// 予測線の色
+	const DirectX::XMFLOAT4 color(
+		1.0f,
+		0.0f,
+		1.0f,
+		1.0f
+	);
+
+	DrawPredictModel(points, color);
 }
 
+/**
+ * @brief 最大パワーとして指定した値で予測軌道を描画する。
+ */
+void Player::MaxDrawPrediction()
+{
+	// 放物線上の座標を取得
+	const auto points = CalculatePredictionPoints(7.0f, true);
+
+
+	// 予測線の色（水色）
+	const DirectX::XMFLOAT4 Color(
+		0.0f,
+		1.0f,
+		0.0f,
+		1.0f
+	);
+
+	DrawPredictModel(points, Color);
+}
+
+//==================================================
+// 発射速度・予測軌道の計算
+//==================================================
+
+/**
+ * @brief 発射方向とパワーから初速度を計算する。
+ * @param power 発射の強さ
+ * @return 発射時の初速度ベクトル
+ */
+DirectX::XMFLOAT3 Player::GetShotVelocity(float power) const
+{
+	using namespace DirectX;
+
+	XMVECTOR start = XMLoadFloat3(&m_pos);
+	XMVECTOR target = XMLoadFloat3(&basePos);
+	XMVECTOR direction = XMVectorSubtract(target, start);
+
+	if (XMVectorGetX(XMVector3LengthSq(direction)) < 0.000001f)
+		return XMFLOAT3(0.0f, 0.0f, 0.0f);
+
+	direction = XMVectorScale(XMVector3Normalize(direction), power);
+	XMFLOAT3 velocity;
+	XMStoreFloat3(&velocity, direction);
+	return velocity;
+}
+
+/**
+ * @brief 重力を考慮して予測軌道上の座標列を計算する。
+ * @param power 発射の強さ
+ * @param toLanding true の場合は接地直前まで、false の場合は通常の表示範囲
+ * @return 予測軌道上の座標列
+ */
+std::vector<DirectX::XMFLOAT3> Player::CalculatePredictionPoints(float power,bool toLanding) const
+{
+	using namespace DirectX;
+
+	std::vector<XMFLOAT3> points;
+
+	// 角度調整中またはパワー調整中のみ表示
+	if (m_shotStep != SHOT_ANGLE &&
+		m_shotStep != SHOT_POWER)
+	{
+		return points;
+	}
+
+	
+
+	// 発射速度を取得
+	XMFLOAT3 velocity = GetShotVelocity(power);
+
+	// 速度が0なら処理しない
+	if (velocity.x * velocity.x +
+		velocity.y * velocity.y +
+		velocity.z * velocity.z < 0.000001f)
+	{
+		return points;
+	}
+
+	// 接地面の高さ
+	constexpr float groundY = 1.0f;
+
+	// UpdateMove()と同じ移動倍率
+	constexpr float delta = 0.1f;
+
+	// 予測線の最大フレーム数
+	constexpr int maxPreviewSteps = 80;
+
+	// パワーが強いほど表示する範囲を長くする
+	int previewSteps =
+		8 + static_cast<int>(power * 6.0f);
+
+	if (previewSteps > maxPreviewSteps)
+	{
+		previewSteps = maxPreviewSteps;
+	}
+
+	// ---------------------------
+	// 着地までのフレーム数を調べる
+	// ---------------------------
+
+	XMFLOAT3 testPos = m_pos;
+	XMFLOAT3 testVel = velocity;
+
+	int landingFrame = -1;
+
+	for (int frame = 1; frame <= 300; ++frame)
+	{
+		// 重力
+		testVel.y -= GRAVITY * delta;
+
+		// 移動
+		testPos.x += testVel.x * delta;
+		testPos.y += testVel.y * delta;
+		testPos.z += testVel.z * delta;
+
+		// 着地判定
+		if (testPos.y <= groundY)
+		{
+			landingFrame = frame;
+			break;
+		}
+	}
+	if (toLanding)
+	{
+		if (landingFrame >= 0)
+		{
+			previewSteps = landingFrame;
+		}
+		else
+		{
+			previewSteps = 300;
+		}
+	}
+	else
+	{
+		// 通常用：今までどおり着地前の約2/3まで
+		if (landingFrame >= 0)
+		{
+			int beforeLanding =
+				(landingFrame - 1) * 2 / 3;
+
+			if (beforeLanding < previewSteps)
+			{
+				previewSteps = beforeLanding;
+			}
+		}
+	}
+	
+
+	if (previewSteps <= 0)
+	{
+		return points;
+	}
+
+	// ---------------------------
+	// 放物線上の座標を生成
+	// ---------------------------
+
+	points.reserve(previewSteps + 1);
+
+	XMFLOAT3 pos = m_pos;
+
+	// 最初の座標
+	points.push_back(pos);
+
+	for (int i = 0; i < previewSteps; ++i)
+	{
+		// 重力
+		velocity.y -= GRAVITY * delta;
+
+		// 座標更新
+		pos.x += velocity.x * delta;
+		pos.y += velocity.y * delta;
+		pos.z += velocity.z * delta;
+
+		// 接地面に達した場合は終了
+		if (pos.y <= groundY)
+		{
+			break;
+		}
+
+		// 予測した座標を保存
+		points.push_back(pos);
+	}
+
+	return points;
+}
+
+//==================================================
+// 予測線モデルの処理
+//==================================================
+
+/**
+ * @brief 予測線用のモデルを読み込み、頂点から長さと中心を取得する。
+ * @param arrow 読み込み結果を格納する予測線モデル情報
+ * @param path モデルファイルのパス
+ */
 void Player::LoadPredictModel(PredictArrow& arrow, const char* path)
 {
 	arrow.model = new Model();
@@ -467,6 +752,151 @@ void Player::LoadPredictModel(PredictArrow& arrow, const char* path)
 
 }
 
+/**
+ * @brief 予測軌道に沿って途中と終端の矢印モデルを配置・描画する。
+ * @param points 予測軌道上の座標列
+ * @param color 矢印の描画色（RGBA）
+ */
+void Player::DrawPredictModel(const std::vector<DirectX::XMFLOAT3>& points, const DirectX::XMFLOAT4& color)
+{
+
+	using namespace DirectX;
+	if (points.size() < 2)
+		return;
+
+	if (!m_arrowBody.model || !m_arrowHead.model)
+		return;
+
+	// 各予測点までの累積距離を計算
+	std::vector<float> distances(points.size(), 0.0f);
+
+	for (std::size_t i = 1; i < points.size(); ++i)
+	{
+		float dx = points[i].x - points[i - 1].x;
+		float dy = points[i].y - points[i - 1].y;
+		float dz = points[i].z - points[i - 1].z;
+
+		float segmentLength = sqrtf(
+			dx * dx + dy * dy + dz * dz
+		);
+
+		distances[i] = distances[i - 1] + segmentLength;
+	}
+
+	float totalLength = distances.back();
+
+	if (totalLength < 0.0001f)
+		return;
+
+	// 距離を指定して軌道上の座標を取得
+	auto Sample = [&](float distance) -> XMFLOAT3
+		{
+			if (distance <= 0.0f)
+				return points.front();
+
+			if (distance >= totalLength)
+				return points.back();
+
+			auto it = std::lower_bound(
+				distances.begin() + 1,
+				distances.end(),
+				distance
+			);
+
+			std::size_t next =
+				static_cast<std::size_t>(it - distances.begin());
+
+			std::size_t prev = next - 1;
+
+			float length = distances[next] - distances[prev];
+
+			if (length < 0.000001f)
+				return points[next];
+
+			float t = (distance - distances[prev]) / length;
+
+			XMFLOAT3 p;
+
+			p.x = points[prev].x +
+				(points[next].x - points[prev].x) * t;
+
+			p.y = points[prev].y +
+				(points[next].y - points[prev].y) * t;
+
+			p.z = points[prev].z +
+				(points[next].z - points[prev].z) * t;
+
+			return p;
+		};
+
+	// --------------------------
+	// 配置設定
+	// --------------------------
+
+	// 途中の矢印を配置する間隔
+	constexpr float spacing = 0.85f;
+
+	// 各モデルが間隔の何割を占めるか
+	constexpr float lengthRate = 0.80f;
+
+	// 終端モデルに確保する長さ
+	constexpr float headLength = 1.0f;
+
+	float actualHeadLength = headLength;
+
+	if (actualHeadLength > totalLength)
+		actualHeadLength = totalLength;
+
+	// 途中モデルを配置する区間の終わり
+	float bodyEnd = totalLength - actualHeadLength;
+
+	// --------------------------
+	// yajirusi_2 を等間隔配置
+	// --------------------------
+
+	for (float d = 0.0f; d < bodyEnd; d += spacing)
+	{
+		float endDistance = d + spacing * lengthRate;
+
+		if (endDistance > bodyEnd)
+			endDistance = bodyEnd;
+
+		if (endDistance - d < 0.05f)
+			continue;
+
+		XMFLOAT3 start = Sample(d);
+		XMFLOAT3 end = Sample(endDistance);
+
+		DrawArrowPart(
+			m_arrowBody,
+			start,
+			end,
+			color
+		);
+	}
+
+	// --------------------------
+	// 最後に yajirusi_1 を1個描画
+	// --------------------------
+
+	XMFLOAT3 headStart = Sample(bodyEnd);
+	XMFLOAT3 headEnd = points.back();
+
+	DrawArrowPart(
+		m_arrowHead,
+		headStart,
+		headEnd,
+		color
+	);
+}
+
+/**
+ * @brief 指定区間に合わせて矢印モデルを変形・配置して描画する。
+ * @param arrow 描画する矢印モデル情報
+ * @param start 区間の開始座標
+ * @param end 区間の終了座標
+ * @param color 矢印の描画色（RGBA）
+ */
 void Player::DrawArrowPart(const PredictArrow& arrow, const DirectX::XMFLOAT3& start, const DirectX::XMFLOAT3& end, const DirectX::XMFLOAT4& color)
 {
 	if (!arrow.model)
@@ -604,307 +1034,4 @@ void Player::DrawArrowPart(const PredictArrow& arrow, const DirectX::XMFLOAT3& s
 	}
 
 
-}
-
-void Player::DrawPredictModel(const std::vector<DirectX::XMFLOAT3>& points, const DirectX::XMFLOAT4& color)
-{
-
-	using namespace DirectX;
-	if (points.size() < 2)
-		return;
-
-	if (!m_arrowBody.model || !m_arrowHead.model)
-		return;
-
-	// 各予測点までの累積距離を計算
-	std::vector<float> distances(points.size(), 0.0f);
-
-	for (std::size_t i = 1; i < points.size(); ++i)
-	{
-		float dx = points[i].x - points[i - 1].x;
-		float dy = points[i].y - points[i - 1].y;
-		float dz = points[i].z - points[i - 1].z;
-
-		float segmentLength = sqrtf(
-			dx * dx + dy * dy + dz * dz
-		);
-
-		distances[i] = distances[i - 1] + segmentLength;
-	}
-
-	float totalLength = distances.back();
-
-	if (totalLength < 0.0001f)
-		return;
-
-	// 距離を指定して軌道上の座標を取得
-	auto Sample = [&](float distance) -> XMFLOAT3
-		{
-			if (distance <= 0.0f)
-				return points.front();
-
-			if (distance >= totalLength)
-				return points.back();
-
-			auto it = std::lower_bound(
-				distances.begin() + 1,
-				distances.end(),
-				distance
-			);
-
-			std::size_t next =
-				static_cast<std::size_t>(it - distances.begin());
-
-			std::size_t prev = next - 1;
-
-			float length = distances[next] - distances[prev];
-
-			if (length < 0.000001f)
-				return points[next];
-
-			float t = (distance - distances[prev]) / length;
-
-			XMFLOAT3 p;
-
-			p.x = points[prev].x +
-				(points[next].x - points[prev].x) * t;
-
-			p.y = points[prev].y +
-				(points[next].y - points[prev].y) * t;
-
-			p.z = points[prev].z +
-				(points[next].z - points[prev].z) * t;
-
-			return p;
-		};
-
-	// --------------------------
-	// 配置設定
-	// --------------------------
-
-	// 途中の矢印を配置する間隔
-	constexpr float spacing = 0.85f;
-
-	// 各モデルが間隔の何割を占めるか
-	constexpr float lengthRate = 0.80f;
-
-	// 終端モデルに確保する長さ
-	constexpr float headLength = 1.0f;
-
-	float actualHeadLength = headLength;
-
-	if (actualHeadLength > totalLength)
-		actualHeadLength = totalLength;
-
-	// 途中モデルを配置する区間の終わり
-	float bodyEnd = totalLength - actualHeadLength;
-
-	// --------------------------
-	// yajirusi_2 を等間隔配置
-	// --------------------------
-
-	for (float d = 0.0f; d < bodyEnd; d += spacing)
-	{
-		float endDistance = d + spacing * lengthRate;
-
-		if (endDistance > bodyEnd)
-			endDistance = bodyEnd;
-
-		if (endDistance - d < 0.05f)
-			continue;
-
-		XMFLOAT3 start = Sample(d);
-		XMFLOAT3 end = Sample(endDistance);
-
-		DrawArrowPart(
-			m_arrowBody,
-			start,
-			end,
-			color
-		);
-	}
-
-	// --------------------------
-	// 最後に yajirusi_1 を1個描画
-	// --------------------------
-
-	XMFLOAT3 headStart = Sample(bodyEnd);
-	XMFLOAT3 headEnd = points.back();
-
-	DrawArrowPart(
-		m_arrowHead,
-		headStart,
-		headEnd,
-		color
-	);
-}
-
-DirectX::XMFLOAT3 Player::GetShotVelocity(float power) const
-{
-	using namespace DirectX;
-
-	XMVECTOR start = XMLoadFloat3(&m_pos);
-	XMVECTOR target = XMLoadFloat3(&basePos);
-	XMVECTOR direction = XMVectorSubtract(target, start);
-
-	if (XMVectorGetX(XMVector3LengthSq(direction)) < 0.000001f)
-		return XMFLOAT3(0.0f, 0.0f, 0.0f);
-
-	direction = XMVectorScale(XMVector3Normalize(direction), power);
-	XMFLOAT3 velocity;
-	XMStoreFloat3(&velocity, direction);
-	return velocity;
-}
-
-std::vector<DirectX::XMFLOAT3> Player::CalculatePredictionPoints(float power,bool toLanding) const
-{
-	using namespace DirectX;
-
-	std::vector<XMFLOAT3> points;
-
-	// 角度調整中またはパワー調整中のみ表示
-	if (m_shotStep != SHOT_ANGLE &&
-		m_shotStep != SHOT_POWER)
-	{
-		return points;
-	}
-
-	
-
-	// 発射速度を取得
-	XMFLOAT3 velocity = GetShotVelocity(power);
-
-	// 速度が0なら処理しない
-	if (velocity.x * velocity.x +
-		velocity.y * velocity.y +
-		velocity.z * velocity.z < 0.000001f)
-	{
-		return points;
-	}
-
-	// 接地面の高さ
-	constexpr float groundY = 1.0f;
-
-	// UpdateMove()と同じ移動倍率
-	constexpr float delta = 0.1f;
-
-	// 予測線の最大フレーム数
-	constexpr int maxPreviewSteps = 80;
-
-	// パワーが強いほど表示する範囲を長くする
-	int previewSteps =
-		8 + static_cast<int>(power * 6.0f);
-
-	if (previewSteps > maxPreviewSteps)
-	{
-		previewSteps = maxPreviewSteps;
-	}
-
-	// ---------------------------
-	// 着地までのフレーム数を調べる
-	// ---------------------------
-
-	XMFLOAT3 testPos = m_pos;
-	XMFLOAT3 testVel = velocity;
-
-	int landingFrame = -1;
-
-	for (int frame = 1; frame <= 300; ++frame)
-	{
-		// 重力
-		testVel.y -= GRAVITY * delta;
-
-		// 移動
-		testPos.x += testVel.x * delta;
-		testPos.y += testVel.y * delta;
-		testPos.z += testVel.z * delta;
-
-		// 着地判定
-		if (testPos.y <= groundY)
-		{
-			landingFrame = frame;
-			break;
-		}
-	}
-	if (toLanding)
-	{
-		if (landingFrame >= 0)
-		{
-			previewSteps = landingFrame;
-		}
-		else
-		{
-			previewSteps = 300;
-		}
-	}
-	else
-	{
-		// 通常用：今までどおり着地前の約2/3まで
-		if (landingFrame >= 0)
-		{
-			int beforeLanding =
-				(landingFrame - 1) * 2 / 3;
-
-			if (beforeLanding < previewSteps)
-			{
-				previewSteps = beforeLanding;
-			}
-		}
-	}
-	
-
-	if (previewSteps <= 0)
-	{
-		return points;
-	}
-
-	// ---------------------------
-	// 放物線上の座標を生成
-	// ---------------------------
-
-	points.reserve(previewSteps + 1);
-
-	XMFLOAT3 pos = m_pos;
-
-	// 最初の座標
-	points.push_back(pos);
-
-	for (int i = 0; i < previewSteps; ++i)
-	{
-		// 重力
-		velocity.y -= GRAVITY * delta;
-
-		// 座標更新
-		pos.x += velocity.x * delta;
-		pos.y += velocity.y * delta;
-		pos.z += velocity.z * delta;
-
-		// 接地面に達した場合は終了
-		if (pos.y <= groundY)
-		{
-			break;
-		}
-
-		// 予測した座標を保存
-		points.push_back(pos);
-	}
-
-	return points;
-}
-
-bool Player::IsFlying() const
-{
-	return m_shotStep == SHOT_MOVE;
-}
-
-DirectX::XMFLOAT3 Player::GetVelocity() const
-{
-	return m_move;
-}
-
-bool Player::IsAiming() const
-{
-	return m_shotStep == SHOT_IDLE ||
-		m_shotStep == SHOT_ANGLE ||
-		m_shotStep == SHOT_POWER;
 }

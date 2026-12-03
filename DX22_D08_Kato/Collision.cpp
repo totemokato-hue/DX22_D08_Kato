@@ -63,10 +63,69 @@ Collision::Result Collision::Hit(Sphere a, Sphere b)
 
 	return out;
 }
+
+// 当たり判定の表示
 void Collision::Draw(Box box)
 {
-	//表示のための行列を計算
-	DirectX::XMMATRIX S = DirectX::XMMatrixScaling(box.size.x, box.size.y, box.size.z);
-	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(box.center.x, box.size.y, box.size.z);
+    using namespace DirectX;
+
+    // 当たり判定の中心座標
+    const XMFLOAT3& c = box.center;
+
+    // 当たり判定の半サイズ
+    const float x = box.size.x * 0.5f;
+    const float y = box.size.y * 0.5f;
+    const float z = box.size.z * 0.5f;
+
+    // ボックスの8頂点
+    XMFLOAT3 vertices[8] =
+    {
+        { c.x - x, c.y - y, c.z - z }, // 0
+        { c.x + x, c.y - y, c.z - z }, // 1
+        { c.x + x, c.y + y, c.z - z }, // 2
+        { c.x - x, c.y + y, c.z - z }, // 3
+
+        { c.x - x, c.y - y, c.z + z }, // 4
+        { c.x + x, c.y - y, c.z + z }, // 5
+        { c.x + x, c.y + y, c.z + z }, // 6
+        { c.x - x, c.y + y, c.z + z }, // 7
+    };
+
+    // 描画色（緑色）
+    const XMFLOAT4 color = {
+        0.0f, 1.0f, 0.0f, 1.0f
+    };
+
+    // 12本の辺
+    const int edges[12][2] =
+    {
+        // 手前
+        { 0, 1 },
+        { 1, 2 },
+        { 2, 3 },
+        { 3, 0 },
+
+        // 奥
+        { 4, 5 },
+        { 5, 6 },
+        { 6, 7 },
+        { 7, 4 },
+
+        // 手前と奥を接続
+        { 0, 4 },
+        { 1, 5 },
+        { 2, 6 },
+        { 3, 7 },
+    };
+
+    // ラインを登録
+    for (int i = 0; i < 12; ++i)
+    {
+        Geometory::AddLine(
+            vertices[edges[i][0]],
+            vertices[edges[i][1]],
+            color
+        );
+    }
 }
 

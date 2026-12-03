@@ -1,7 +1,11 @@
 #pragma once
+
+//＝＝＝インクルード＝＝＝
 #include <DirectXMath.h>
+
 #include "Shader.h"
 #include "MeshBuffer.h"
+#include "Geometory.h"
 
 class Collision {
 public:
