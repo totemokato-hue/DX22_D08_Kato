@@ -1,6 +1,7 @@
 #pragma once
 #include "camera.h"
 #include "player.h"
+#include "GamePad.h"
 
 class CameraPlayer : public Camera {
 private:
@@ -12,6 +13,8 @@ private:
 	float lookHeight;
 	float side;
 
+	GamePad* m_pGamePad;
+
 public:
 	//基本の処理
 	CameraPlayer();
@@ -20,4 +23,6 @@ public:
 	void Update() final;
 
 	void SetPlayer(Player* player);
+
+	void SetGamePad(GamePad* pGamePad);
 };

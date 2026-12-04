@@ -10,6 +10,7 @@ TopCamera::TopCamera()
     , m_acceleration(0.01f)
     , m_maxSpeed(1.0f)
     , m_previousDirection(0)
+	, m_pGamePad(nullptr)
 {
 
 }
@@ -95,6 +96,16 @@ void TopCamera::Update()
     {
         input -= 1.0;
     }
+
+    if (m_pGamePad && m_pGamePad->IsPressed(GamePad::Button_LS))
+    {
+        input -= 1.0f;
+    }
+
+    if (m_pGamePad && m_pGamePad->IsPressed(GamePad::Button_RS))
+    {
+        input += 1.0f;
+	}
 
     // ÉLÅ[Çó£ÇµÇΩèÍçá
     if (input == 0)
@@ -315,4 +326,7 @@ void TopCamera::RestPathPosition()
     m_pathDistance = 0.0f;
 }
 
-
+void TopCamera::SetGamePad(GamePad* pGamePad)
+{
+    m_pGamePad = pGamePad;
+}

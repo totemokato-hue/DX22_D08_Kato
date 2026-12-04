@@ -6,6 +6,7 @@
 #include"Defines.h"
 #include"ForcusPoint.h"
 #include"player.h"
+#include "GamePad.h"
 class TopCamera : public Camera
 {
 public:
@@ -22,12 +23,16 @@ public:
 
 	void RestPathPosition();
 
+	void SetGamePad(GamePad* pGamePad);
+
 private:
 	ForcusPoint* m_Point;
 	
 	Player* m_pPlayer;
 	float m_pathDistance;
 	float m_fixedY;
+
+	GamePad* m_pGamePad;
 
 	//åªç›ÇÃà⁄ìÆë¨ìx
 	float m_currentSpeed;

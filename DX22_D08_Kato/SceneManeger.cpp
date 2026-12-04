@@ -83,6 +83,7 @@ void SceneManeger::InitManeger()
 	m_pPlayerCamera = new CameraPlayer;
 	m_pPlayerCamera->SetPlayer(m_pPlayer);
 	m_pPlayer->SetCamera(m_pPlayerCamera);
+	m_pPlayerCamera->SetGamePad(m_pGamePad);
 
 	//==================================================
 	// ”­ŽËŒã‚ÌƒJƒƒ‰
@@ -102,6 +103,7 @@ void SceneManeger::InitManeger()
 	fPoint->SetCamera(m_tCamera);
 	m_tCamera->SetForcus(fPoint);
 	m_tCamera->SetPlayer(m_pPlayer);
+	m_tCamera->SetGamePad(m_pGamePad);
 
 	//==================================================
 	// •Ç

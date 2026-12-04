@@ -17,8 +17,8 @@ public:
 		Button_Y,      //Yボタン
 		Button_LB,     //LBボタン
 		Button_RB,     //RBボタン
-		Button_LS,     //左スティック押し込み
-		Button_RS,     //右スティック押し込み
+		Button_LS,     //ZL
+		Button_RS,     //ZR
 		Button_Back,   //Backボタン
 		Button_Start,  //Startボタン
 

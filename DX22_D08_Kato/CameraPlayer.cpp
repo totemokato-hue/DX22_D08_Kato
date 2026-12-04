@@ -2,7 +2,7 @@
 #include "Input.h"
 #include<cmath>
 CameraPlayer::CameraPlayer()
-	: m_radXZ(0.0f), m_radius(2.5f), m_pPlayer(nullptr), height(2.5f), lookRadius(10.0f), lookHeight(0.5f), side(0.0f)
+	: m_radXZ(0.0f), m_radius(2.5f), m_pPlayer(nullptr), height(2.5f), lookRadius(10.0f), lookHeight(0.5f), side(0.0f), m_pGamePad(nullptr)
 {
 }
 
@@ -32,6 +32,17 @@ void CameraPlayer::Update()
     {
         m_radXZ += speed;
     }
+
+    if (m_pGamePad && m_pGamePad->IsPressed(GamePad::Button_LS))
+    {
+        m_radXZ -= speed;
+    }
+
+    if (m_pGamePad && m_pGamePad->IsPressed(GamePad::Button_RS))
+    {
+        m_radXZ += speed;
+    }
+
 
     // 360度で角度を循環
     m_radXZ = std::fmod(
@@ -94,4 +105,9 @@ void CameraPlayer::Update()
 void CameraPlayer::SetPlayer(Player* player)
 {
     m_pPlayer = player;
+}
+
+void CameraPlayer::SetGamePad(GamePad* pGamePad)
+{
+    m_pGamePad = pGamePad;
 }
