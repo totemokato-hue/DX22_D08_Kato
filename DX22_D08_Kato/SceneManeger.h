@@ -56,7 +56,7 @@ public:
 	void UpdateManeger();					// 更新
 	void DrawManeger();						// 描画
 	void ChangeScene(SceneType nextScene);	// シーン遷移
-
+	int GetScene();
 private:
 	//==================================================
 	// メンバ変数

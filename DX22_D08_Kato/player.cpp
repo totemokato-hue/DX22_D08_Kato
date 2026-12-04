@@ -6,6 +6,7 @@
 #include<cfloat>
 #include <cmath>
 #include <algorithm>
+#include"SceneManeger.h"
 enum eShotStep
 {
 	SHOT_IDLE = 0,
@@ -43,6 +44,7 @@ Player::Player()
 	, m_arrowBody{ nullptr }
 	, m_arrowHead{ nullptr }
 	, m_rotateset(0.0f)
+	, m_Maneger(nullptr)
 {
 	m_pModel = new Model();
 
@@ -311,12 +313,16 @@ void Player::UpdateIdle()
  */
 void Player::UpdateAngle()
 {
-	if (IsKeyTrigger(VK_SPACE))
+	if (m_Maneger && m_Maneger->GetScene() == ShotMode)
 	{
-		m_shotStep = SHOT_POWER;
-		m_time = 0.0f;
+		if (IsKeyTrigger(VK_SPACE))
+		{
+			m_shotStep = SHOT_POWER;
+			m_time = 0.0f;
+		}
 	}
 	if (IsKeyTrigger(VK_BACK)) m_shotStep = SHOT_IDLE;
+
 
 	if (IsKeyPress('A'))//Aキーで左に回転
 	{
@@ -524,9 +530,20 @@ std::vector<DirectX::XMFLOAT3> Player::GetCameraPredictionPoints() const
 	return CalculatePredictionPoints(7.0f, true);
 }
 
+bool Player::IsAngleAdjusting() const
+{
+	return m_shotStep == SHOT_ANGLE;
+}
+
+
 //==================================================
 // 発射速度・予測軌道の計算
 //==================================================
+
+void Player::SetSceneManeger(SceneManeger* manager)
+{
+	m_Maneger = manager;
+}
 
 /**
  * @brief 発射方向とパワーから初速度を計算する。

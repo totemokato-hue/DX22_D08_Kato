@@ -8,9 +8,11 @@
 #include "Collision.h"
 #include <vector>
 
+class SceneManeger;
 class Player {
 private:
 	Model* m_pModel;                 // プレイヤーモデル
+	SceneManeger* m_Maneger;		 //マネージャー
 	Camera* m_pCamera;               // 追従カメラ
 	DirectX::XMFLOAT3 m_pos;         // 現在座標
 	DirectX::XMFLOAT3 m_hitpos;      // 接触時の座標
@@ -175,6 +177,10 @@ public:
 	//予測線の座標をカメラに渡す
 	std::vector<DirectX::XMFLOAT3>
 		GetCameraPredictionPoints() const;
+	//角度調整中かの判定
+	bool IsAngleAdjusting() const;
+
+	void SetSceneManeger(SceneManeger* manager);
 private:
 	// 予測線用のモデル情報
 	struct PredictArrow
@@ -188,6 +194,8 @@ private:
 
 	PredictArrow m_arrowBody; // 途中の矢印
 	PredictArrow m_arrowHead; // 終端の矢印
+
+
 
 	//==================================================
 	// 発射速度・予測軌道の計算

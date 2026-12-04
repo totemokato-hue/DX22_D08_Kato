@@ -57,7 +57,7 @@ void CameraPlayer::Update()
 
     if (m_Shot == 2)//SHOT_POWER
     {
-        m_radius = 3.5f;
+        m_radius = 4.0f;
         lookHeight = 1.5f;
         height = 3.0f;
         lookRadius = 20.0f;

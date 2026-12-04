@@ -54,7 +54,7 @@ void SceneManeger::InitManeger()
 	//==================================================
 	m_pPlayer = new Player;
 	m_pPlayer->SetPos(0.0f, 1.0f, -6.0f);
-
+	m_pPlayer->SetSceneManeger(this);
 	//==================================================
 	// パワーゲージ
 	//==================================================
@@ -257,10 +257,18 @@ void SceneManeger::UpdateManeger()
 	{
 		if (m_nScene == ShotMode)
 		{
-			m_nScene = F_CameraMode;
+			// 角度調整中のみTopCameraに移行可能
+			if (m_pPlayer->IsAngleAdjusting())
+			{
+				m_nScene = F_CameraMode;
+
+				// 予測軌道の始点に戻す
+				m_tCamera->RestPathPosition();
+			}
 		}
-		else
+		else if (m_nScene == F_CameraMode)
 		{
+			// 射撃モードに戻る
 			m_nScene = ShotMode;
 		}
 	}
@@ -379,38 +387,47 @@ void SceneManeger::DrawManeger()
 	switch (m_nScene)
 	{
 
-		//正面のトップカメラ
 	case F_CameraMode:
-		Geometory::SetView(m_tCamera->GetViewMatrix(true));
-		Geometory::SetProjection(m_tCamera->GetProjectionMatrix(true));
-		ShaderList::SetView(m_tCamera->GetViewMatrix(true));
-		ShaderList::SetProjection(m_tCamera->GetProjectionMatrix(true));
+
+		// TopCameraのビュー行列
+		Geometory::SetView(
+			m_tCamera->GetViewMatrix(true)
+		);
+
+		Geometory::SetProjection(
+			m_tCamera->GetProjectionMatrix(true)
+		);
+
+		ShaderList::SetView(
+			m_tCamera->GetViewMatrix(true)
+		);
+
+		ShaderList::SetProjection(
+			m_tCamera->GetProjectionMatrix(true)
+		);
+
 		fPoint->Draw();
+
 		break;
 
-		//右サイドカメラ
-	case R_CameraMode:
-		Geometory::SetView(m_tCamera->GetViewMatrix(true));
-		Geometory::SetProjection(m_tCamera->GetProjectionMatrix(true));
-		ShaderList::SetView(m_tCamera->GetViewMatrix(true));
-		ShaderList::SetProjection(m_tCamera->GetProjectionMatrix(true));
-		fPoint->Draw();
-		break;
-		//左サイドカメラ
-	case L_CameraMode:
-		Geometory::SetView(m_tCamera->GetViewMatrix(true));
-		Geometory::SetProjection(m_tCamera->GetProjectionMatrix(true));
-		ShaderList::SetView(m_tCamera->GetViewMatrix(true));
-		ShaderList::SetProjection(m_tCamera->GetProjectionMatrix(true));
-		fPoint->Draw();
-		break;
-		//射撃モード
 	case ShotMode:
-		Geometory::SetView(m_pCamera->GetViewMatrix(true));
-		Geometory::SetProjection(m_pCamera->GetProjectionMatrix(true));
-		ShaderList::SetView(m_pCamera->GetViewMatrix(true));
-		ShaderList::SetProjection(m_pCamera->GetProjectionMatrix(true));
-		break;
+
+		// 射撃モードのカメラ
+		Geometory::SetView(
+			m_pCamera->GetViewMatrix(true)
+		);
+
+		Geometory::SetProjection(
+			m_pCamera->GetProjectionMatrix(true)
+		);
+
+		ShaderList::SetView(
+			m_pCamera->GetViewMatrix(true)
+		);
+
+		ShaderList::SetProjection(
+			m_pCamera->GetProjectionMatrix(true)
+		);
 	}
 	//常に表示するもの
 	m_pGround->Draw();
@@ -445,6 +462,11 @@ void SceneManeger::DrawManeger()
 void SceneManeger::ChangeScene(SceneType nextScene)
 {
 	m_sceneType = nextScene;
+}
+
+int SceneManeger::GetScene()
+{
+	return m_nScene;
 }
 
 
