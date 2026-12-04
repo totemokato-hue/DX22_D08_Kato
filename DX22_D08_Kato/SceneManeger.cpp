@@ -85,6 +85,7 @@ void SceneManeger::InitManeger()
 
 	fPoint->SetCamera(m_tCamera);
 	m_tCamera->SetForcus(fPoint);
+	m_tCamera->SetPlayer(m_pPlayer);
 
 	//==================================================
 	// 壁
@@ -269,20 +270,11 @@ void SceneManeger::UpdateManeger()
 
 		//正面のトップカメラ
 	case F_CameraMode:
-		m_tCamera->SetMode(TopCamera::FRONT);
-		fPoint->Update(0.0f, false);
+		m_tCamera->Update();
+		m_pPlayer->Update();
 		break;
 
-	case R_CameraMode:
-		m_tCamera->SetMode(TopCamera::RIGHT);
-		fPoint->Update(-DirectX::XM_PIDIV2, true);
-		break;
-
-	case L_CameraMode:
-		m_tCamera->SetMode(TopCamera::LEFT);
-		fPoint->Update(DirectX::XM_PIDIV2, true);
-		break;
-
+	
 
 	case ShotMode:
 		m_pGround->Update();
@@ -340,23 +332,8 @@ void SceneManeger::UpdateManeger()
 		}
 	}
 
-	//トップカメラの切り替え
-	if (m_nScene != ShotMode)
-	{
-		m_tCamera->Update();
-		if (IsKeyTrigger(VK_RIGHT))
-		{
-			m_nScene = R_CameraMode;
-		}
-		if (IsKeyTrigger(VK_LEFT))
-		{
-			m_nScene = L_CameraMode;
-		}
-		if (IsKeyTrigger(VK_DOWN))
-		{
-			m_nScene = F_CameraMode;
-		}
-	}
+	
+	
 	if (m_pPowerGauge)
 	{
 		m_pPowerGauge->Update();

@@ -5,9 +5,12 @@
 class CameraPlayer : public Camera {
 private:
 	float m_radXZ;
-	float m_radY;
 	float m_radius;
 	Player* m_pPlayer;//追いかけるプレイヤー
+	float height;
+	float lookRadius;
+	float lookHeight;
+	float side;
 
 public:
 	//基本の処理
@@ -16,5 +19,5 @@ public:
 
 	void Update() final;
 
-	void SetPlayer(Player* player) { m_pPlayer = player; }
+	void SetPlayer(Player* player);
 };

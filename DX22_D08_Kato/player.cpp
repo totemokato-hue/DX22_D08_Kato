@@ -512,6 +512,18 @@ void Player::MaxDrawPrediction()
 	DrawPredictModel(points, Color);
 }
 
+std::vector<DirectX::XMFLOAT3> Player::GetCameraPredictionPoints() const
+{
+	// 角度調整中以外は取得しない
+	if (m_shotStep != SHOT_ANGLE)
+	{
+		return {};
+	}
+
+	// 最大予測線を取得
+	return CalculatePredictionPoints(7.0f, true);
+}
+
 //==================================================
 // 発射速度・予測軌道の計算
 //==================================================
@@ -537,6 +549,7 @@ DirectX::XMFLOAT3 Player::GetShotVelocity(float power) const
 	XMStoreFloat3(&velocity, direction);
 	return velocity;
 }
+
 
 /**
  * @brief 重力を考慮して予測軌道上の座標列を計算する。
@@ -1034,4 +1047,8 @@ void Player::DrawArrowPart(const PredictArrow& arrow, const DirectX::XMFLOAT3& s
 	}
 
 
+}
+
+void Player::UpdateCollision()
+{
 }

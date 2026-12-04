@@ -1,9 +1,15 @@
 //TopCamera.h
 #include "TopCamera.h"
+#include <vector>
+#include <algorithm>
+#include <cmath>
 
 
 TopCamera::TopCamera()
-    :m_radXZ(0.0f), m_radY(0.8f), m_radius(8.0f), m_Point(nullptr), m_mode(FRONT)
+    :m_Point(nullptr), m_pPlayer(nullptr), m_pathDistance(0.0f), m_fixedY(8.0f), m_currentSpeed(0.0f)
+    , m_acceleration(0.01f)
+    , m_maxSpeed(1.0f)
+    , m_previousDirection(0)
 {
 
 }
@@ -15,49 +21,279 @@ TopCamera::~TopCamera()
 
 void TopCamera::Update()
 {
-    if (m_Point == nullptr)
+    using namespace DirectX;
+
+    // Playerが登録されていない場合
+    if (m_pPlayer == nullptr)
     {
         return;
     }
 
-    // 注視点の座標を取得
-    m_look = m_Point->GetPos();
+    //----------------------------------
+    // 1. 最大予測線の軌道を取得
+    //----------------------------------
 
+    const std::vector<XMFLOAT3> points =
+        m_pPlayer->GetCameraPredictionPoints();
 
-    switch (m_mode)
+    // 軌道が取得できない場合
+    if (points.size() < 2)
     {
-    case FRONT:
-        m_radXZ = 0.0f;
-        m_radY = 0.8;
-        m_radius = 4.0f;
-        // 注視点を中心にカメラ位置を計算
-        m_pos.x = cosf(m_radY) * -sinf(m_radXZ) * m_radius + m_look.x;
-        m_pos.y = sinf(m_radY) * m_radius + m_look.y;
-        m_pos.z = cosf(m_radY) * -cosf(m_radXZ) * m_radius + m_look.z;
-        break;
-    case RIGHT:
+        XMFLOAT3 playerPos = m_pPlayer->GetPos();
 
-        // 注視点を中心にカメラ位置を計算
-        m_radXZ = -DirectX::XM_PIDIV2;
-        m_radY = 0.3;
-        m_radius = 7.0f;
-        m_pos.x = 12.0f;
-        m_look.x = 0.0f;
-        m_pos.y = sinf(m_radY) * m_radius + m_look.y;
-        m_pos.z = cosf(m_radY) * -cosf(m_radXZ) * m_radius + m_look.z;
-        break;
+        m_pos.x = playerPos.x;
+        m_pos.y = m_fixedY;
+        m_pos.z = playerPos.z;
 
-    case LEFT:
-        m_radXZ = DirectX::XM_PIDIV2;
-        m_radY = 0.3;
-        m_radius = 7.0f;
-        m_pos.x = -12.0f;
-        m_look.x = 0.0f;
-        // 注視点を中心にカメラ位置を計算
-        m_pos.y = sinf(m_radY) * m_radius + m_look.y;
-        m_pos.z = cosf(m_radY) * -cosf(m_radXZ) * m_radius + m_look.z;
-        break;
+        m_look.x = playerPos.x;
+        m_look.y = playerPos.y;
+        m_look.z = playerPos.z + 2.0f;
+
+        m_pathDistance = 0.0f;
+        return;
     }
+
+    //----------------------------------
+    // 2. XZ平面上での累積距離を計算
+    //----------------------------------
+
+    std::vector<float> distances(
+        points.size(), 0.0f
+    );
+
+    for (std::size_t i = 1; i < points.size(); ++i)
+    {
+        float dx = points[i].x - points[i - 1].x;
+        float dz = points[i].z - points[i - 1].z;
+
+        // XZ平面上の2点間の距離
+        float length = sqrtf(
+            dx * dx + dz * dz
+        );
+
+        // 始点からの累積距離
+        distances[i] = distances[i - 1] + length;
+    }
+
+    // 軌道全体の長さ
+    float totalLength = distances.back();
+
+    //----------------------------------
+    // 3. W/Sキーによる移動
+    //----------------------------------
+
+    float input = 0.0f;
+
+    // 前進
+    if (IsKeyPress(VK_UP))
+    {
+        input += 1.0f;
+    }
+
+    // 後退
+    if (IsKeyPress(VK_DOWN))
+    {
+        input -= 1.0;
+    }
+
+    // キーを離した場合
+    if (input == 0)
+    {
+        // 移動速度を即座に0にする
+        m_currentSpeed = 0.0f;
+        m_previousDirection = 0;
+    }
+    else
+    {
+        // 移動方向が切り替わった場合
+        if (input != m_previousDirection)
+        {
+            // 速度をリセット
+            m_currentSpeed = 0.0f;
+        }
+        
+        // 加速
+        m_currentSpeed += m_acceleration;
+
+        // 最高速度で制限
+        if (m_currentSpeed > m_maxSpeed)
+        {
+            m_currentSpeed = m_maxSpeed;
+        }
+
+        // 軌道上の移動距離を更新
+        m_pathDistance += input * m_currentSpeed;
+
+        // 現在の移動方向を保存
+        m_previousDirection = input;
+    }
+
+    //----------------------------------
+    // 4. 移動範囲の制限
+    //----------------------------------
+
+    // 始点より前には進まない
+    if (m_pathDistance < 0.0f)
+    {
+        m_pathDistance = 0.0f;
+    }
+
+    // 終点より先には進まない
+    if (m_pathDistance > totalLength)
+    {
+        m_pathDistance = totalLength;
+    }
+
+    //----------------------------------
+    // 5. 指定距離の軌道座標を取得
+    //----------------------------------
+
+    auto Sample = [&](float distance) -> XMFLOAT3
+        {
+            // 始点
+            if (distance <= 0.0f)
+            {
+                return points.front();
+            }
+
+            // 終点
+            if (distance >= totalLength)
+            {
+                return points.back();
+            }
+
+            // 指定距離に対応する区間を探す
+            auto it = std::lower_bound(
+                distances.begin() + 1,
+                distances.end(),
+                distance
+            );
+
+            std::size_t next =
+                static_cast<std::size_t>(
+                    it - distances.begin()
+                    );
+
+            std::size_t prev = next - 1;
+
+            // 区間の長さ
+            float segmentLength =
+                distances[next] - distances[prev];
+
+            if (segmentLength < 0.000001f)
+            {
+                return points[next];
+            }
+
+            // 区間内の進行割合
+            float t =
+                (distance - distances[prev])
+                / segmentLength;
+
+            XMFLOAT3 result;
+
+            // 線形補間
+            result.x = points[prev].x +
+                (points[next].x - points[prev].x) * t;
+
+            result.y = points[prev].y +
+                (points[next].y - points[prev].y) * t;
+
+            result.z = points[prev].z +
+                (points[next].z - points[prev].z) * t;
+
+            return result;
+        };
+
+    //----------------------------------
+    // 6. カメラの位置を更新
+    //----------------------------------
+
+    XMFLOAT3 current = Sample(m_pathDistance);
+
+    // X・Zは予測軌道上
+    m_pos.x = current.x;
+    m_pos.z = current.z;
+
+    // Yは常に固定
+    m_pos.y = m_fixedY;
+
+    //----------------------------------
+    // 7. カメラの向きを計算
+    //----------------------------------
+
+    // 少し先の軌道を見る
+    constexpr float lookAhead = 2.0f;
+
+    float aheadDistance = std::min(
+        m_pathDistance + lookAhead,
+        totalLength
+    );
+
+    XMFLOAT3 ahead = Sample(aheadDistance);
+
+    // 進行方向
+    float dirX = ahead.x - current.x;
+    float dirZ = ahead.z - current.z;
+
+    float dirLength = sqrtf(
+        dirX * dirX + dirZ * dirZ
+    );
+
+    //----------------------------------
+    // 終点に到達した場合
+    //----------------------------------
+
+    if (dirLength < 0.0001f)
+    {
+        // 少し前の位置を取得する
+        float backDistance = std::max(
+            0.0f,
+            m_pathDistance - lookAhead
+        );
+
+        XMFLOAT3 back = Sample(backDistance);
+
+        dirX = current.x - back.x;
+        dirZ = current.z - back.z;
+
+        dirLength = sqrtf(
+            dirX * dirX + dirZ * dirZ
+        );
+    }
+
+    //----------------------------------
+    // 8. 注視点を決定
+    //----------------------------------
+
+    if (dirLength > 0.0001f)
+    {
+        // 方向を正規化
+        dirX /= dirLength;
+        dirZ /= dirLength;
+
+        m_look.x =
+            current.x + dirX * lookAhead;
+
+        m_look.z =
+            current.z + dirZ * lookAhead;
+    }
+    else
+    {
+        // XZ方向に移動しない軌道
+        m_look.x = current.x;
+        m_look.z = current.z + lookAhead;
+    }
+
+    // カメラの見下ろす角度（度）
+    constexpr float cameraAngle = 45.0f;
+
+    // 角度から注視点のY座標を計算
+    m_look.y = m_pos.y -
+        tanf(DirectX::XMConvertToRadians(cameraAngle)) * lookAhead;
+
+
+    
 
     
 
@@ -68,9 +304,15 @@ void TopCamera::SetForcus(ForcusPoint* point)
     m_Point = point;
 }
 
-void TopCamera::SetMode(ViewMode mode)
+void TopCamera::SetPlayer(Player* player)
 {
-    m_mode = mode;
+    m_pPlayer = player;
+}
+
+
+void TopCamera::RestPathPosition()
+{
+    m_pathDistance = 0.0f;
 }
 
 
