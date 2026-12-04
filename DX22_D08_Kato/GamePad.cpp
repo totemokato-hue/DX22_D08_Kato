@@ -1,5 +1,6 @@
 #include "GamePad.h"
 
+//初期化処理
 bool GamePad::Initialize(HINSTANCE hInstance, HWND hWnd)
 {
 	//ウィンドウハンドルを保存
@@ -82,6 +83,7 @@ BOOL CALLBACK GamePad::EnumGamePadCallBack(const DIDEVICEINSTANCE *instance, VOI
    return DIENUM_STOP;
 }
 
+//更新処理
 void GamePad::Update()
 {
     //ゲームパッドが存在しない場合は何もしない
@@ -173,7 +175,7 @@ LONG GamePad::GetLeftStickY() const
 //右スティックのX軸の入力値を取得
 LONG GamePad::GetRightStickX() const
 {
-    LONG x;
+    LONG x = 0;
 
     if (m_state.lRx == 0)
     {
@@ -186,7 +188,7 @@ LONG GamePad::GetRightStickX() const
 //右スティックのY軸の入力値を取得
 LONG GamePad::GetRightStickY() const
 {
-	LONG y;
+	LONG y = 0;
 
     if (m_state.lRy == 0)
     {

@@ -40,7 +40,7 @@ public:
 	//更新処理
 	void Update();
 
-	//
+	//解放処理
 	void Release();
 
 	//指定したボタンが押されているか
