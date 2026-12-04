@@ -1,0 +1,66 @@
+#pragma once
+#include <Windows.h>
+#include <dinput.h>
+
+//DirectInputに必要なライブラリをリンク
+#pragma comment(lib, "dinput8.lib")
+#pragma comment(lib, "dxguid.lib")
+
+class GamePad {
+
+public:
+
+	enum Button {
+		Button_A = 0,  //Aボタン
+		Button_B,      //Bボタン
+		Button_X,      //Xボタン
+		Button_Y,      //Yボタン
+		Button_LB,     //LBボタン
+		Button_RB,     //RBボタン
+		Button_Back,   //Backボタン
+		Button_Start,  //Startボタン
+		Button_LS,     //左スティック押し込み
+		Button_RS,     //右スティック押し込み
+	};
+
+private:
+	IDirectInput8* m_pDirectInput = nullptr;  //DirectInputの管理
+	IDirectInputDevice8* m_pDevice = nullptr;  //ゲームパッドの情報
+
+	HWND m_hWnd = nullptr;  
+
+	DIJOYSTATE2 m_state{};  //ゲームパッドの入力状態
+
+	static BOOL CALLBACK EnumGamePadCallBack(const DIDEVICEINSTANCE *instance, VOID *context);
+public:
+	
+	//初期化処理
+	bool Initialize(HINSTANCE hInstance, HWND hWnd);
+	
+	//更新処理
+	void Update();
+
+	//解放処理
+	void Release();
+
+	//指定したボタンが押されているか
+	bool IsPressed(int button) const;
+
+	//指定したボタンが押された瞬間か
+	bool IsTrigger(int button) const;
+
+	//指定したボタンが離された瞬間か
+	bool IsRelease(int button) const;
+
+	//左スティックのX軸の入力値を取得
+	LONG GetLeftStickX() const;
+
+	//左スティックのY軸の入力値を取得
+	LONG GetLeftStickY() const;
+
+	//右スティックのX軸の入力値を取得
+	LONG GetRightStickX() const;
+
+	//右スティックのY軸の入力値を取得
+	LONG GetRightStickY() const;
+};
