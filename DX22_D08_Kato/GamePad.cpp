@@ -1,5 +1,20 @@
 #include "GamePad.h"
 
+//コンストラクタ
+GamePad::GamePad()
+	: m_pDirectInput(nullptr)
+	, m_pDevice(nullptr)
+	, m_hWnd(nullptr)
+	, m_state{}
+{
+}
+
+//デストラクタ
+GamePad::~GamePad()
+{
+    Release();
+}
+
 //初期化処理
 bool GamePad::Initialize(HINSTANCE hInstance, HWND hWnd)
 {
@@ -130,11 +145,11 @@ void GamePad::Update()
 //指定したボタンが押されているか
 bool GamePad::IsPressed(int button) const
 {
-	//ボタン番号が範囲外の場合は押されていないとみなす
+    //ボタン番号が範囲外の場合は押されていないとみなす
     if (button < 0 || button >= 128)
         return false;
 
-	//ボタンの状態を判定
+    //ボタンの状態を判定
     return (m_state.rgbButtons[button] & 0x80) != 0;
 }
 

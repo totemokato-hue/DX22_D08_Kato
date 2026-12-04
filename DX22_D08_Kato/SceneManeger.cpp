@@ -18,6 +18,7 @@ SceneManeger::SceneManeger()
 	, pUIDepthState(nullptr)
 	, m_pWall(nullptr)
 	, m_pEnemy(nullptr)
+	, m_pGamePad(nullptr)
 {
 
 }
@@ -105,6 +106,19 @@ void SceneManeger::InitManeger()
 	// UI用深度ステート
 	//==================================================
 	UIDepthInit();
+
+	//==================================================
+    // GamePad
+	//==================================================
+	m_pGamePad = new GamePad;
+
+	if (!m_pGamePad->Initialize(GetModuleHandle(nullptr), GetActiveWindow()))
+	{
+		MessageBox(nullptr, "ゲームパッドの初期化に失敗しました。", "エラー", MB_OK | MB_ICONERROR);
+	
+		delete m_pGamePad;
+		m_pGamePad = nullptr;
+	}
 }
 
 // デストラクタ(実質)
@@ -223,6 +237,15 @@ void SceneManeger::Destructor()
 	}
 
 	//==================================================
+	// GamePad
+	//==================================================
+	if (m_pGamePad)
+	{
+		delete m_pGamePad;
+		m_pGamePad = nullptr;
+	}
+
+	//==================================================
 	// 状態初期化
 	//==================================================
 	m_isFollowCamera = false;
@@ -231,7 +254,12 @@ void SceneManeger::Destructor()
 // 更新
 void SceneManeger::UpdateManeger()
 {
-	
+	//ゲームパッドが存在する場合は更新
+	if (m_pGamePad)
+	{
+		m_pGamePad->Update();
+	}
+
 	switch (m_sceneType)
 	{
 	case SceneType::SCENE_TITLE:
@@ -272,6 +300,28 @@ void SceneManeger::UpdateManeger()
 			m_nScene = ShotMode;
 		}
 	}
+
+	//GamePadのボタン入力
+	if (m_pGamePad && m_pGamePad->IsTrigger(GamePad::Button_A))
+	{
+		if (m_nScene == ShotMode)
+		{
+			// 角度調整中のみTopCameraに移行可能
+			if (m_pPlayer->IsAngleAdjusting())
+			{
+				m_nScene = F_CameraMode;
+				// 予測軌道の始点に戻す
+				m_tCamera->RestPathPosition();
+			}
+		}
+		else if (m_nScene == F_CameraMode)
+		{
+			// 射撃モードに戻る
+			m_nScene = ShotMode;
+
+		}
+	}
+
 	//シーン切り替え
 	switch (m_nScene)
 	{

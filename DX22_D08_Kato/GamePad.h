@@ -11,10 +11,10 @@ class GamePad {
 public:
 
 	enum Button {
-		Button_A = 0,  //Aボタン
-		Button_B,      //Bボタン
-		Button_X,      //Xボタン
+		Button_X = 0,  //Xボタン
 		Button_Y,      //Yボタン
+		Button_B,      //Bボタン
+		Button_A,      //Aボタン
 		Button_LB,     //LBボタン
 		Button_RB,     //RBボタン
 		Button_Back,   //Backボタン
@@ -24,16 +24,19 @@ public:
 	};
 
 private:
-	IDirectInput8* m_pDirectInput = nullptr;  //DirectInputの管理
-	IDirectInputDevice8* m_pDevice = nullptr;  //ゲームパッドの情報
+	IDirectInput8* m_pDirectInput;  //DirectInputの管理
+	IDirectInputDevice8* m_pDevice;  //ゲームパッドの情報
 
-	HWND m_hWnd = nullptr;  
+	HWND m_hWnd;  
 
-	DIJOYSTATE2 m_state{};  //ゲームパッドの入力状態
+	DIJOYSTATE2 m_state;  //ゲームパッドの入力状態
 
 	static BOOL CALLBACK EnumGamePadCallBack(const DIDEVICEINSTANCE *instance, VOID *context);
 public:
 	
+	GamePad();
+	~GamePad();
+
 	//初期化処理
 	bool Initialize(HINSTANCE hInstance, HWND hWnd);
 	

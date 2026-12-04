@@ -16,6 +16,7 @@
 #include "CameraFollow.h"
 #include "wall.h"
 #include "Enemy.h"
+#include "GamePad.h"
 
 //＝＝＝列挙型＝＝＝
 // 現在のシーン
@@ -78,6 +79,7 @@ private:
 	ID3D11DepthStencilState* pUIDepthState;			// UI用深度テストの設定のポインタ
 	Wall* m_pWall;									// 壁オブジェクト
 	Enemy* m_pEnemy;								// 敵オブジェクト
+	GamePad* m_pGamePad;							// ゲームパッドのポインタ
 
 	//==================================================
 	// メンバ関数
