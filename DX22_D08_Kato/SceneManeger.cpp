@@ -43,6 +43,19 @@ void SceneManeger::InitManeger()
 	m_pSceneResult = new SceneResult;
 
 	//==================================================
+	// GamePad
+	//==================================================
+	m_pGamePad = new GamePad;
+
+	if (!m_pGamePad->Initialize(GetModuleHandle(nullptr), GetActiveWindow()))
+	{
+		MessageBox(nullptr, "ゲームパッドの初期化に失敗しました。", "エラー", MB_OK | MB_ICONERROR);
+
+		delete m_pGamePad;
+		m_pGamePad = nullptr;
+	}
+
+	//==================================================
 	// 地面
 	//==================================================
 	m_pGround = new Ground;
@@ -56,6 +69,8 @@ void SceneManeger::InitManeger()
 	m_pPlayer = new Player;
 	m_pPlayer->SetPos(0.0f, 1.0f, -6.0f);
 	m_pPlayer->SetSceneManeger(this);
+	m_pPlayer->SetGamePad(m_pGamePad);
+
 	//==================================================
 	// パワーゲージ
 	//==================================================
@@ -107,18 +122,6 @@ void SceneManeger::InitManeger()
 	//==================================================
 	UIDepthInit();
 
-	//==================================================
-    // GamePad
-	//==================================================
-	m_pGamePad = new GamePad;
-
-	if (!m_pGamePad->Initialize(GetModuleHandle(nullptr), GetActiveWindow()))
-	{
-		MessageBox(nullptr, "ゲームパッドの初期化に失敗しました。", "エラー", MB_OK | MB_ICONERROR);
-	
-		delete m_pGamePad;
-		m_pGamePad = nullptr;
-	}
 }
 
 // デストラクタ(実質)
@@ -302,7 +305,7 @@ void SceneManeger::UpdateManeger()
 	}
 
 	//GamePadのボタン入力
-	if (m_pGamePad && m_pGamePad->IsTrigger(GamePad::Button_A))
+	if (m_pGamePad && m_pGamePad->IsTrigger(GamePad::Button_X))
 	{
 		if (m_nScene == ShotMode)
 		{

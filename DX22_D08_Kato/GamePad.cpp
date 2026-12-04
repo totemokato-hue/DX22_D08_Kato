@@ -6,6 +6,7 @@ GamePad::GamePad()
 	, m_pDevice(nullptr)
 	, m_hWnd(nullptr)
 	, m_state{}
+	, m_oldState{}
 {
 }
 
@@ -107,6 +108,8 @@ void GamePad::Update()
         return;
     }
 
+	m_oldState = m_state;  //前フレームの入力状態を保存
+
     //ゲームパッドの状態を更新  
     HRESULT hr = m_pDevice->Poll();
 
@@ -150,7 +153,7 @@ bool GamePad::IsPressed(int button) const
         return false;
 
     //ボタンの状態を判定
-    return (m_state.rgbButtons[button] & 0x80) != 0;
+    return       (m_oldState.rgbButtons[button] & 0x80) && (m_state.rgbButtons[button] & 0x80);
 }
 
 //指定したボタンが押された瞬間か
@@ -162,9 +165,10 @@ bool GamePad::IsTrigger(int button) const
         return false;
     
 	//ボタンの状態を判定
-	return (m_state.rgbButtons[button] & 0x80) != 0;
+	return       !(m_oldState.rgbButtons[button] & 0x80) && (m_state.rgbButtons[button] & 0x80);
 }
 
+//指定したボタンが離された瞬間か
 bool GamePad::IsRelease(int button) const
 {
 	//ボタン番号が範囲外の場合は押されていないとみなす
@@ -172,7 +176,7 @@ bool GamePad::IsRelease(int button) const
 		return false;
 
 	//ボタンの状態を判定
-	return (m_state.rgbButtons[button] & 0x80) == 0;
+	return    (m_oldState.rgbButtons[button] & 0x80) && !(m_state.rgbButtons[button] & 0x80);
 }
 
 //左スティックのX軸の入力値を取得

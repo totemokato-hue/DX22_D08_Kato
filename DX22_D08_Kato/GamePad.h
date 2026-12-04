@@ -12,15 +12,16 @@ public:
 
 	enum Button {
 		Button_X = 0,  //Xボタン
-		Button_Y,      //Yボタン
-		Button_B,      //Bボタン
 		Button_A,      //Aボタン
+		Button_B,      //Bボタン
+		Button_Y,      //Yボタン
 		Button_LB,     //LBボタン
 		Button_RB,     //RBボタン
-		Button_Back,   //Backボタン
-		Button_Start,  //Startボタン
 		Button_LS,     //左スティック押し込み
 		Button_RS,     //右スティック押し込み
+		Button_Back,   //Backボタン
+		Button_Start,  //Startボタン
+
 	};
 
 private:
@@ -30,6 +31,7 @@ private:
 	HWND m_hWnd;  
 
 	DIJOYSTATE2 m_state;  //ゲームパッドの入力状態
+	DIJOYSTATE2 m_oldState;  //前フレームのゲームパッドの入力状態
 
 	static BOOL CALLBACK EnumGamePadCallBack(const DIDEVICEINSTANCE *instance, VOID *context);
 public:

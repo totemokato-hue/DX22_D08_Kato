@@ -7,6 +7,7 @@
 #include "camera.h"
 #include "Collision.h"
 #include <vector>
+#include "GamePad.h"
 
 class SceneManeger;
 class Player {
@@ -14,6 +15,7 @@ private:
 	Model* m_pModel;                 // プレイヤーモデル
 	SceneManeger* m_Maneger;		 //マネージャー
 	Camera* m_pCamera;               // 追従カメラ
+	GamePad* m_pGamePad;             // ゲームパッド
 	DirectX::XMFLOAT3 m_pos;         // 現在座標
 	DirectX::XMFLOAT3 m_hitpos;      // 接触時の座標
 	DirectX::XMFLOAT3 m_move;        // 現在の移動量
@@ -86,6 +88,8 @@ public:
 	
 	void SetPos(float x, float y, float z);
 
+	//ゲームパッドのポインタを設定する
+	void SetGamePad(GamePad* pGamePad);
 
 	/* * @brief 現在のプレイヤー座標を取得する。
 	   * @return プレイヤーの座標*/
