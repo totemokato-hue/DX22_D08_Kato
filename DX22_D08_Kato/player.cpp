@@ -55,7 +55,7 @@ Player::Player()
 	// 予測線の終端に使用するモデル
 	LoadPredictModel(m_arrowHead, "Assets/Model/yajirusi_1.fbx");
 
-	if (!m_pModel->Load("Assets/Model/Hero.fbx", 1.0f,Model::None))
+	if (!m_pModel->Load("Assets/Model/Hero_5.fbx", 1.0f,Model::None))
 	{
 		MessageBox(NULL, "error", "player model failed", MB_OK);
 	}
