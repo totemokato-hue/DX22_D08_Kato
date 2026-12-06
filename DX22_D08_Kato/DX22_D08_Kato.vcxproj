@@ -143,6 +143,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AnimationCamera.cpp" />
     <ClCompile Include="camera.cpp" />
     <ClCompile Include="CameraDebug.cpp" />
     <ClCompile Include="CameraFollow.cpp" />
@@ -177,6 +178,7 @@
     <ClCompile Include="_model.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AnimationCamera.h" />
     <ClInclude Include="camera.h" />
     <ClInclude Include="CameraDebug.h" />
     <ClInclude Include="CameraFollow.h" />

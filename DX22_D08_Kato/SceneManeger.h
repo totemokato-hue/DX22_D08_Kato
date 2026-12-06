@@ -17,6 +17,7 @@
 #include "wall.h"
 #include "Enemy.h"
 #include "GamePad.h"
+#include"AnimationCamera.h"
 
 //＝＝＝列挙型＝＝＝
 // 現在のシーン
@@ -58,6 +59,7 @@ public:
 	void DrawManeger();						// 描画
 	void ChangeScene(SceneType nextScene);	// シーン遷移
 	int GetScene();
+
 private:
 	//==================================================
 	// メンバ変数
@@ -80,7 +82,9 @@ private:
 	Wall* m_pWall;									// 壁オブジェクト
 	Enemy* m_pEnemy;								// 敵オブジェクト
 	GamePad* m_pGamePad;							// ゲームパッドのポインタ
-
+	AnimeCamera* m_aCamera;
+	bool m_AnimeStep;
+	int m_cameraPattern = 1;
 	//==================================================
 	// メンバ関数
 	//==================================================
