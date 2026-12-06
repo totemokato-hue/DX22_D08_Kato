@@ -17,7 +17,7 @@ Enemy::Enemy()
 
     m_pModel = new Model();
 
-    if (!m_pModel->Load("Assets/Model/Enemy2.0.fbx", 1.0f, Model::ZFlip))
+    if (!m_pModel->Load("Assets/Model/Enemy/Enemy2.0.fbx", 1.0f, Model::ZFlip))
     {
         MessageBox(NULL, "error", "Enemy model failed", MB_OK);
     }

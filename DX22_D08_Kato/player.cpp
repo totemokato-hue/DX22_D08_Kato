@@ -50,12 +50,12 @@ Player::Player()
 	m_pModel = new Model();
 
 	// 予測線の途中に使用するモデル
-	LoadPredictModel(m_arrowBody, "Assets/Model/yajirusi_2.fbx");
+	LoadPredictModel(m_arrowBody, "Assets/Model/Arrow/yajirusi_2.fbx");
 
 	// 予測線の終端に使用するモデル
-	LoadPredictModel(m_arrowHead, "Assets/Model/yajirusi_1.fbx");
+	LoadPredictModel(m_arrowHead, "Assets/Model/Arrow/yajirusi_1.fbx");
 
-	if (!m_pModel->Load("Assets/Model/Hero_5.fbx", 1.0f,Model::None))
+	if (!m_pModel->Load("Assets/Model/Player/Hero_6.fbx", 1.0f,Model::None))
 	{
 		MessageBox(NULL, "error", "player model failed", MB_OK);
 	}
