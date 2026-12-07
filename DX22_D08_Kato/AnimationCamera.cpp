@@ -34,33 +34,41 @@ void AnimeCamera::PatternUpdate1()
 	m_AnimeFrame++;
 	float rotationSpeed = 0.0f;
 	float maxSpeed = 2.0f;
-	switch (m_AnimeFrame)
-	{
-	default:
-		if (0 <= m_AnimeFrame && m_AnimeFrame <= 70)
-		{
-			rotationSpeed =
-				maxSpeed * (m_AnimeFrame / 50.0f);
-		}
+    if (IsKeyPress(VK_SPACE))
+    {
+        Anime = false;
+    }
+    if (Anime == true)
+    {
+        switch (m_AnimeFrame)
+        {
+        default:
+            if (0 <= m_AnimeFrame && m_AnimeFrame <= 70)
+            {
+                rotationSpeed =
+                    maxSpeed * (m_AnimeFrame / 50.0f);
+            }
 
-		if (70 < m_AnimeFrame && m_AnimeFrame <= 140)
-		{
-			rotationSpeed =
-				maxSpeed * ((140 - m_AnimeFrame) / 60.0f);
-		}
+            if (70 < m_AnimeFrame && m_AnimeFrame <= 140)
+            {
+                rotationSpeed =
+                    maxSpeed * ((140 - m_AnimeFrame) / 60.0f);
+            }
 
 
-		break;
-	case 140:
-		Anime = false;
-		Start = true;
-		rotationSpeed = 0.0f;
-		break;
-	}
-	m_radXZ += DirectX::XMConvertToRadians(rotationSpeed);
-	m_pos.x = cos(m_radY) * -sin(m_radXZ) * m_radius + m_look.x;
-	m_pos.y = sin(m_radY) * m_radius + m_look.y + 0.5F;
-	m_pos.z = cos(m_radY) * -cos(m_radXZ) * m_radius + m_look.z;
+            break;
+        case 140:
+            Anime = false;
+            Start = true;
+            rotationSpeed = 0.0f;
+            break;
+        }
+        m_radXZ += DirectX::XMConvertToRadians(rotationSpeed);
+        m_pos.x = cos(m_radY) * -sin(m_radXZ) * m_radius + m_look.x;
+        m_pos.y = sin(m_radY) * m_radius + m_look.y + 0.5F;
+        m_pos.z = cos(m_radY) * -cos(m_radXZ) * m_radius + m_look.z;
+    }
+    Start = true;
 }
 
 void AnimeCamera::PatternUpdate2()
@@ -95,60 +103,66 @@ void AnimeCamera::PatternUpdate2()
 
     m_AnimeFrame++;
 
-    // 0.0～1.0の進行割合
-    float t =
-        static_cast<float>(m_AnimeFrame) / maxFrame;
-
-    if (t > 1.0f)
+    if (IsKeyPress(VK_SPACE))
     {
-        t = 1.0f;
+        Anime = false;
     }
-
-    // 最初と最後をゆっくりにする
-    float ease = t * t * (3.0f - 2.0f * t);
-
-    // 敵からプレイヤーへ注視点を移動
-    m_look.x = enemyPos.x +
-        (playerPos.x - enemyPos.x) * ease;
-
-    m_look.y = enemyPos.y +
-        (playerPos.y - enemyPos.y) * ease;
-
-    m_look.z = enemyPos.z +
-        (playerPos.z - enemyPos.z) * ease;
-
-    // 敵からプレイヤーへの水平移動方向
-    float dx = playerPos.x - enemyPos.x;
-    float dz = playerPos.z - enemyPos.z;
-
-    float length = sqrtf(dx * dx + dz * dz);
-
-    if (length > 0.0001f)
+    if (Anime == true)
     {
-        dx /= length;
-        dz /= length;
+        // 0.0～1.0の進行割合
+        float t =
+            static_cast<float>(m_AnimeFrame) / maxFrame;
+
+        if (t > 1.0f)
+        {
+            t = 1.0f;
+        }
+
+        // 最初と最後をゆっくりにする
+        float ease = t * t * (3.0f - 2.0f * t);
+
+        // 敵からプレイヤーへ注視点を移動
+        m_look.x = enemyPos.x +
+            (playerPos.x - enemyPos.x) * ease;
+
+        m_look.y = enemyPos.y +
+            (playerPos.y - enemyPos.y) * ease;
+
+        m_look.z = enemyPos.z +
+            (playerPos.z - enemyPos.z) * ease;
+
+        // 敵からプレイヤーへの水平移動方向
+        float dx = playerPos.x - enemyPos.x;
+        float dz = playerPos.z - enemyPos.z;
+
+        float length = sqrtf(dx * dx + dz * dz);
+
+        if (length > 0.0001f)
+        {
+            dx /= length;
+            dz /= length;
+        }
+        else
+        {
+            dx = 0.0f;
+            dz = -1.0f;
+        }
+
+        // 45度の見下ろし角度
+        constexpr float distance = 7.0f;
+        constexpr float cameraAngle = 20.0f;
+
+        float cameraHeight =
+            tanf(XMConvertToRadians(cameraAngle)) * distance;
+
+        // 注視点から後ろ・上にカメラを配置
+        m_pos.x = m_look.x + dx * distance;
+
+        m_pos.y = m_look.y + cameraHeight;
+
+        m_pos.z = m_look.z + dz * distance;
+
     }
-    else
-    {
-        dx = 0.0f;
-        dz = -1.0f;
-    }
-
-    // 45度の見下ろし角度
-    constexpr float distance = 7.0f;
-    constexpr float cameraAngle = 20.0f;
-
-    float cameraHeight =
-        tanf(XMConvertToRadians(cameraAngle)) * distance;
-
-    // 注視点から後ろ・上にカメラを配置
-    m_pos.x = m_look.x + dx * distance;
-
-    m_pos.y = m_look.y + cameraHeight;
-
-    m_pos.z = m_look.z + dz * distance;
-
-
     // アニメーション終了
     if (m_AnimeFrame >= maxFrame)
     {
@@ -189,59 +203,65 @@ void AnimeCamera::PatternUpdate3()
 
     m_AnimeFrame++;
 
-    // 0.0～1.0の進行割合
-    float t =
-        static_cast<float>(m_AnimeFrame) / maxFrame;
-
-    if (t > 1.0f)
+    if (IsKeyPress(VK_SPACE))
     {
-        t = 1.0f;
+        Anime = false;
     }
-
-    // 最初と最後をゆっくりにする
-    float ease = t * t * (3.0f - 2.0f * t);
-
-    // 敵からプレイヤーへ注視点を移動
-    m_look.x = playerPos.x +
-        (enemyPos.x - playerPos.x) * ease;
-
-    m_look.y = playerPos.y +
-        (enemyPos.y - playerPos.y) * ease;
-
-    m_look.z = playerPos.z +
-        (enemyPos.z - playerPos.z) * ease;
-
-    // 敵からプレイヤーへの水平移動方向
-    float dx = enemyPos.x - playerPos.x;
-    float dz = enemyPos.z - playerPos.z;
-
-    float length = sqrtf(dx * dx + dz * dz);
-
-    if (length > 0.0001f)
+    if (Anime == true)
     {
-        dx /= length;
-        dz /= length;
+        // 0.0～1.0の進行割合
+        float t =
+            static_cast<float>(m_AnimeFrame) / maxFrame;
+
+        if (t > 1.0f)
+        {
+            t = 1.0f;
+        }
+
+        // 最初と最後をゆっくりにする
+        float ease = t * t * (3.0f - 2.0f * t);
+
+        // 敵からプレイヤーへ注視点を移動
+        m_look.x = playerPos.x +
+            (enemyPos.x - playerPos.x) * ease;
+
+        m_look.y = playerPos.y +
+            (enemyPos.y - playerPos.y) * ease;
+
+        m_look.z = playerPos.z +
+            (enemyPos.z - playerPos.z) * ease;
+
+        // 敵からプレイヤーへの水平移動方向
+        float dx = enemyPos.x - playerPos.x;
+        float dz = enemyPos.z - playerPos.z;
+
+        float length = sqrtf(dx * dx + dz * dz);
+
+        if (length > 0.0001f)
+        {
+            dx /= length;
+            dz /= length;
+        }
+        else
+        {
+            dx = 0.0f;
+            dz = -1.0f;
+        }
+
+        // 45度の見下ろし角度
+        constexpr float distance = 8.0f;
+        constexpr float cameraAngle = 30.0f;
+
+        float cameraHeight =
+            tanf(XMConvertToRadians(cameraAngle)) * distance;
+
+        // 注視点から後ろ・上にカメラを配置
+        m_pos.x = m_look.x - dx * distance;
+
+        m_pos.y = m_look.y + cameraHeight;
+
+        m_pos.z = m_look.z - dz * distance;
     }
-    else
-    {
-        dx = 0.0f;
-        dz = -1.0f;
-    }
-
-    // 45度の見下ろし角度
-    constexpr float distance = 8.0f;
-    constexpr float cameraAngle = 30.0f;
-
-    float cameraHeight =
-        tanf(XMConvertToRadians(cameraAngle)) * distance;
-
-    // 注視点から後ろ・上にカメラを配置
-    m_pos.x = m_look.x - dx * distance;
-
-    m_pos.y = m_look.y + cameraHeight;
-
-    m_pos.z = m_look.z - dz * distance;
-
 
     // アニメーション終了
     if (m_AnimeFrame >= maxFrame)
@@ -278,29 +298,34 @@ void AnimeCamera::PatternUpdate4()
     constexpr int maxFrame = 180;
 
     m_AnimeFrame++;
-
-    float t =
-        static_cast<float>(m_AnimeFrame) / maxFrame;
-
-    if (t > 1.0f)
+    if (IsKeyPress(VK_SPACE))
     {
-        t = 1.0f;
+        Anime = false;
     }
+    if (Anime == true)
+    {
+        float t =
+            static_cast<float>(m_AnimeFrame) / maxFrame;
 
-    // 最初は加速、最後は減速
-    float ease = t * t * (3.0f - 2.0f * t);
+        if (t > 1.0f)
+        {
+            t = 1.0f;
+        }
 
-    // 360度回転
-    float angle = (XM_PIDIV2 * 2) * ease;
+        // 最初は加速、最後は減速
+        float ease = t * t * (3.0f - 2.0f * t);
 
-    // ステージを中心とした円運動
-    m_pos.x = stageCenter.x + cosf(angle) * radius;
-    m_pos.y = stageCenter.y + cameraHeight;
-    m_pos.z = stageCenter.z + sinf(angle) * radius;
+        // 360度回転
+        float angle = (XM_PIDIV2 * 2) * ease;
 
-    // 常にステージの中心を見る
-    m_look = stageCenter;
+        // ステージを中心とした円運動
+        m_pos.x = stageCenter.x + cosf(angle) * radius;
+        m_pos.y = stageCenter.y + cameraHeight;
+        m_pos.z = stageCenter.z + sinf(angle) * radius;
 
+        // 常にステージの中心を見る
+        m_look = stageCenter;
+    }
     // アニメーション終了
     if (m_AnimeFrame >= maxFrame)
     {

@@ -44,8 +44,6 @@ SceneManeger::SceneManeger()
 	, m_AnimeStep(true)
 	, m_pTrampoline(nullptr)
 	, m_pFireHydrant(nullptr)
-	,m_aCamera(nullptr)
-	,m_AnimeStep(true)
 	,m_cameraPattern(1)
 {
 
