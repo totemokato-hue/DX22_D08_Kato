@@ -65,7 +65,7 @@ Collision::Result Collision::Hit(Sphere a, Sphere b)
 }
 
 // 当たり判定の表示
-void Collision::Draw(Box box)
+void Collision::Draw(Box box, DirectX::XMFLOAT4 color)
 {
     using namespace DirectX;
 
@@ -89,11 +89,6 @@ void Collision::Draw(Box box)
         { c.x + x, c.y - y, c.z + z }, // 5
         { c.x + x, c.y + y, c.z + z }, // 6
         { c.x - x, c.y + y, c.z + z }, // 7
-    };
-
-    // 描画色（緑色）
-    const XMFLOAT4 color = {
-        0.0f, 1.0f, 0.0f, 1.0f
     };
 
     // 12本の辺

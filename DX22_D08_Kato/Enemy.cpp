@@ -95,6 +95,13 @@ void Enemy::Draw()
 
         m_pModel->Draw(i);
     }
+
+#ifdef _DEBUG
+    Collision::Draw(
+        m_collision,
+        DirectX::XMFLOAT4(1.0f, 0.0f, 0.0f, 1.0f)
+    );
+#endif
 }
 void Enemy::SetPos(float x, float y, float z)
 {

@@ -37,5 +37,5 @@ public:
 	static Result Hit(Sphere a, Sphere b);
 
 	//ボックスのデバッグ表示
-	static void Draw(Box box);
+	static void Draw(Box box, DirectX::XMFLOAT4 color);
 };

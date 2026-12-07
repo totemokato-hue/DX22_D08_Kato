@@ -189,8 +189,7 @@ void Player::Draw()
 		}
 
 #ifdef _DEBUG
-		Collision::Draw(m_collision);
-		Geometory::DrawLines();
+		Collision::Draw(m_collision, DirectX::XMFLOAT4(0.0f, 1.0f, 0.0f, 1.0f));
 #endif
 
 		////変換行列をGPUに渡すための前処理

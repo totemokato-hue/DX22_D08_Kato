@@ -499,7 +499,10 @@ void SceneManeger::DrawManeger()
 			);
 		}
 		
-		
+// デバッグ用ライン
+#ifdef _DEBUG
+		Geometory::DrawLines();
+#endif
 
 
 		//UIは最後に表示する

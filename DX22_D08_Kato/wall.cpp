@@ -1,6 +1,7 @@
 #include "wall.h"
 #include "Geometory.h"
 #include "ShaderList.h"
+#include "Collision.h"
 
 Wall::Wall()
 	:m_pModel(nullptr)
@@ -33,6 +34,13 @@ void Wall::Draw()
 	//描画処理
 	Geometory::SetWorld(fMat);
 	Geometory::DrawBox();
+
+#ifdef _DEBUG
+	Collision::Draw(
+		m_collision,
+		DirectX::XMFLOAT4(0.0f, 0.0f, 1.0f, 1.0f)
+	);
+#endif
 }
 
 void Wall::SetPos(float x, float y, float z)
