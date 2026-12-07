@@ -46,6 +46,7 @@ Player::Player()
 	, m_arrowHead{ nullptr }
 	, m_rotateset(0.0f)
 	, m_Maneger(nullptr)
+	,m_cRotate(0.0f, 0.0f, 0.0f)
 {
 	m_pModel = new Model();
 
@@ -59,7 +60,15 @@ Player::Player()
 	{
 		MessageBox(NULL, "error", "player model failed", MB_OK);
 	}
-	
+	// 着地点のサークルモデル
+	m_pLandingCircle = new Model();
+
+	if (!m_pLandingCircle->Load("Assets/Model/Arrow/Jump_point.fbx", 0.3f, Model::None))
+	{
+		MessageBox(NULL, "circle model failed",
+			"Model Error", MB_OK);
+	}
+
 
 }
 
@@ -84,6 +93,11 @@ Player::~Player()
 	{
 		delete m_arrowHead.model;
 		m_arrowHead.model = nullptr;
+	}
+	if (m_pLandingCircle)
+	{
+		delete m_pLandingCircle;
+		m_pLandingCircle = nullptr;
 	}
 }
 
@@ -120,7 +134,7 @@ void Player::initialize()
  */
 void Player::Update()
 {
-
+	m_cRotate.y += 0.1;
 	//カメラが設定されていない場合は処理しない
 	if (!m_pCamera) { return; }
 
@@ -223,6 +237,8 @@ void Player::Draw()
 	if (m_shotStep == SHOT_ANGLE)
 	{
 		MaxDrawPrediction();
+
+			DrawLandingCircle(7.0f);
 	}
 
 	if (m_shotStep == SHOT_POWER)
@@ -598,6 +614,157 @@ bool Player::IsAngleAdjusting() const
 void Player::SetSceneManeger(SceneManeger* manager)
 {
 	m_Maneger = manager;
+}
+
+bool Player::GetLandingPosition(float power, DirectX::XMFLOAT3& landingPos) const
+{
+	using namespace DirectX;
+
+	// 現在のプレイヤー位置
+	XMFLOAT3 pos = m_pos;
+
+	// 発射時の速度
+	XMFLOAT3 velocity = GetShotVelocity(power);
+
+	// 速度が0なら計算しない
+	float speedSq =
+		velocity.x * velocity.x +
+		velocity.y * velocity.y +
+		velocity.z * velocity.z;
+
+	if (speedSq < 0.000001f)
+	{
+		return false;
+	}
+
+	// プレイヤー中心の着地高さ
+	constexpr float groundY = 1.0f;
+
+	// UpdateMove()と同じ移動倍率
+	constexpr float delta = 0.1f;
+
+	for (int i = 0; i < 300; ++i)
+	{
+		// 移動前の座標
+		XMFLOAT3 oldPos = pos;
+
+		// 重力を適用
+		velocity.y -= GRAVITY * delta;
+
+		// 位置を更新
+		pos.x += velocity.x * delta;
+		pos.y += velocity.y * delta;
+		pos.z += velocity.z * delta;
+
+		// 地面に到達したか
+		if (pos.y <= groundY)
+		{
+			// 地面との交点を補間して求める
+			float dy = oldPos.y - pos.y;
+
+			float t = 0.0f;
+
+			if (dy > 0.000001f)
+			{
+				t = (oldPos.y - groundY) / dy;
+			}
+
+			landingPos.x =
+				oldPos.x + (pos.x - oldPos.x) * t;
+
+			landingPos.z =
+				oldPos.z + (pos.z - oldPos.z) * t;
+
+			// サークルは地面の表面に置く
+			landingPos.y = 0.01f;
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
+void Player::DrawLandingCircle(float power)
+{
+	using namespace DirectX;
+
+	// モデルが読み込まれていない場合
+	if (m_pLandingCircle == nullptr)
+	{
+		return;
+	}
+
+	XMFLOAT3 landingPos;
+
+	// 着地点を取得
+	if (!GetLandingPosition(power, landingPos))
+	{
+		return;
+	}
+
+	// サークルの大きさ
+	XMMATRIX S = XMMatrixScaling(
+		0.5f, 0.3f, 0.5f
+	);
+
+	// 着地点に移動
+	XMMATRIX T = XMMatrixTranslation(
+		landingPos.x,
+		landingPos.y,
+		landingPos.z
+	);
+	XMMATRIX R = XMMatrixRotationY(DirectX::XMConvertToRadians(m_cRotate.y));
+	// ワールド行列
+	XMMATRIX world = S * R * T;
+
+	XMFLOAT4X4 fWorld;
+
+	XMStoreFloat4x4(
+		&fWorld,
+		XMMatrixTranspose(world)
+	);
+
+	ShaderList::SetWorld(fWorld);
+
+	// シェーダーの設定
+	m_pLandingCircle->SetVertexShader(
+		ShaderList::GetVS(ShaderList::VS_WORLD)
+	);
+
+	m_pLandingCircle->SetPixelShader(
+		ShaderList::GetPS(ShaderList::PS_LAMBERT)
+	);
+
+	// サークルモデルの描画
+	for (int i = 0;
+		i < m_pLandingCircle->GetMeshNum();
+		++i)
+	{
+		const Model::Mesh* mesh =
+			m_pLandingCircle->GetMesh(i);
+
+		if (!mesh)
+		{
+			continue;
+		}
+
+		const Model::Material* src =
+			m_pLandingCircle->GetMaterial(
+				mesh->materialID
+			);
+
+		if (!src)
+		{
+			continue;
+		}
+
+		Model::Material material = *src;
+
+		ShaderList::SetMaterial(material);
+
+		m_pLandingCircle->Draw(i);
+	}
 }
 
 /**

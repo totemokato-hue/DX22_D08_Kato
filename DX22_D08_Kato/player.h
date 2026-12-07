@@ -21,6 +21,7 @@ private:
 	DirectX::XMFLOAT3 m_move;        // 現在の移動量
 	DirectX::XMFLOAT3 m_oldmove;     // 前回の移動量
 	DirectX::XMFLOAT3 m_rotate;      // 回転角度
+	DirectX::XMFLOAT3 m_cRotate;	 //サークルの回転
 	DirectX::XMFLOAT3 basePos;       // 発射方向の基準座標
 	float m_tilt;                    // モデルの傾き
 	float m_angle;                   // 発射角度
@@ -199,7 +200,16 @@ private:
 	PredictArrow m_arrowBody; // 途中の矢印
 	PredictArrow m_arrowHead; // 終端の矢印
 
+	// 着地点のサークルモデル
+	Model* m_pLandingCircle = nullptr;
 
+	// 予測着地点の取得
+	bool GetLandingPosition(
+		float power,
+		DirectX::XMFLOAT3& landingPos) const;
+
+	// 着地点サークルの描画
+	void DrawLandingCircle(float power);
 
 	//==================================================
 	// 発射速度・予測軌道の計算
