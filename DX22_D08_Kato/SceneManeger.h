@@ -64,7 +64,7 @@ public:
 	void DrawManeger();						// 描画
 	void ChangeScene(SceneType nextScene);	// シーン遷移
 	int GetScene();							// シーン取得
-
+	bool GetAnime();
 private:
 	//==================================================
 	// メンバ変数

@@ -69,7 +69,7 @@ void AnimeCamera::PatternUpdate1()
         m_pos.y = sin(m_radY) * m_radius + m_look.y + 0.5F;
         m_pos.z = cos(m_radY) * -cos(m_radXZ) * m_radius + m_look.z;
     }
-    Start = true;
+    
 }
 
 void AnimeCamera::PatternUpdate2()

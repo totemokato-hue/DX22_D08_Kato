@@ -157,6 +157,7 @@ void Player::Update()
  */
 void Player::Draw()
 {
+	bool m_Anime = m_Maneger->GetAnime();
 	if (m_pModel)
 	{
 		//モデル表示するためのワールド行列を計算
@@ -237,8 +238,10 @@ void Player::Draw()
 	if (m_shotStep == SHOT_ANGLE)
 	{
 		MaxDrawPrediction();
-
+		if (m_Anime == false)
+		{
 			DrawLandingCircle(7.0f);
+		}
 	}
 
 	if (m_shotStep == SHOT_POWER)

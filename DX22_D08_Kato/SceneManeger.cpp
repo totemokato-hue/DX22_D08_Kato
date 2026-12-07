@@ -640,6 +640,11 @@ int SceneManeger::GetScene()
 	return m_nScene;
 }
 
+bool SceneManeger::GetAnime()
+{
+	return m_AnimeStep;
+}
+
 
 // UI用深度テスト初期化
 void SceneManeger::UIDepthInit()
