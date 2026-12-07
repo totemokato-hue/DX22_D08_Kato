@@ -1,4 +1,5 @@
 #include "GamePad.h"
+#include <cmath>
 
 //コンストラクタ
 GamePad::GamePad()
@@ -179,40 +180,100 @@ bool GamePad::IsRelease(int button) const
 	return    (m_oldState.rgbButtons[button] & 0x80) && !(m_state.rgbButtons[button] & 0x80);
 }
 
-//左スティックのX軸の入力値を取得
+/**
+* @brief    左スティックのX軸の入力値を取得
+* @return   LONG デッドゾーン処理後のX軸入力値
+*/
 LONG GamePad::GetLeftStickX() const
 {
-    return m_state.lX - 32767;
+    // ゲームパッド未接続時
+    if (!m_pDevice)
+        return 0;
+
+    // 入力値の中心を0にする
+    LONG x = m_state.lX - 32767;
+    LONG y = m_state.lY - 32767;
+
+    // デッドゾーン処理
+    ApplyDeadZone(x, y);
+
+    return x;
 }
 
-//左スティックのY軸の入力値を取得
+/**
+* @brief    左スティックのY軸の入力値を取得
+* @return   LONG デッドゾーン処理後のY軸入力値
+*/
 LONG GamePad::GetLeftStickY() const
 {
-    return m_state.lY - 32767;
+    // ゲームパッド未接続時
+    if (!m_pDevice)
+        return 0;
+
+    // 入力値の中心を0にする
+    LONG x = m_state.lX - 32767;
+    LONG y = m_state.lY - 32767;
+
+    // デッドゾーン処理
+    ApplyDeadZone(x, y);
+
+    return y;
 }
 
-//右スティックのX軸の入力値を取得
+/**
+* @brief    右スティックのX軸の入力値を取得
+* @return   LONG デッドゾーン処理後のX軸入力値
+*/
 LONG GamePad::GetRightStickX() const
 {
-    LONG x = 0;
+    if (!m_pDevice)
+        return 0;
 
+    LONG x = 0;
+    LONG y = 0;
+
+    // 右スティックの入力値を取得
     if (m_state.lRx == 0)
     {
         x = m_state.lZ - 32767;
     }
 
+    if (m_state.lRy == 0)
+    {
+        y = m_state.lRz - 32767;
+    }
+
+    // デッドゾーン処理
+    ApplyDeadZone(x, y);
+
     return x;
 }
 
-//右スティックのY軸の入力値を取得
+/**
+* @brief    右スティックのY軸の入力値を取得
+* @return   LONG デッドゾーン処理後のY軸入力値
+*/
 LONG GamePad::GetRightStickY() const
 {
-	LONG y = 0;
+    if (!m_pDevice)
+        return 0;
+
+    LONG x = 0;
+    LONG y = 0;
+
+    // 右スティックの入力値を取得
+    if (m_state.lRx == 0)
+    {
+        x = m_state.lZ - 32767;
+    }
 
     if (m_state.lRy == 0)
     {
         y = m_state.lRz - 32767;
-	}
+    }
+
+    // デッドゾーン処理
+    ApplyDeadZone(x, y);
 
     return y;
 }
@@ -240,4 +301,25 @@ void GamePad::Release()
         
 	//入力状態を初期化
     ZeroMemory(&m_state, sizeof(m_state));
+}
+
+/**
+* @brief    スティックのデッドゾーン処理
+* @param    x X軸の入力値
+* @param    y Y軸の入力値
+*/
+void GamePad::ApplyDeadZone(LONG& x, LONG& y) const
+{
+    // スティックの入力の大きさを計算
+    float fx = static_cast<float>(x);
+    float fy = static_cast<float>(y);
+
+    float length = std::sqrt(fx * fx + fy * fy);
+
+    // デッドゾーン内なら入力を無効化
+    if (length <= DEAD_ZONE)
+    {
+        x = 0;
+        y = 0;
+    }
 }
