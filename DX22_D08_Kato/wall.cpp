@@ -9,10 +9,21 @@ Wall::Wall()
 	, m_scale(1.0f, 1.0f, 1.0f)
 	, m_collision{DirectX::XMFLOAT3(0.0f,0.0f,0.0f),DirectX::XMFLOAT3(1.0f,1.0f,1.0f) }
 {
+	m_pModel = new Model();
+
+	if (!m_pModel->Load("Assets/Model/Map/box_1.fbx", 1.0f))
+	{
+		MessageBox(NULL, "error", "wall model failed", MB_OK);
+	}
 }
 
 Wall::~Wall()
 {
+	if (m_pModel)
+	{
+		delete m_pModel;
+		m_pModel = nullptr;
+	}
 }
 
 void Wall::Update()
@@ -21,19 +32,56 @@ void Wall::Update()
 
 void Wall::Draw()
 {
-	//変換行列の計算
-	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, m_pos.z);
-	DirectX::XMMATRIX S = DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
-	DirectX::XMMATRIX mat = S * T;
+    // 拡大行列
+    DirectX::XMMATRIX S = DirectX::XMMatrixScaling(
+        m_scale.x,
+        m_scale.y,
+        m_scale.z
+    );
 
-	//変換行列をGPUに渡すための前処理
-	mat = DirectX::XMMatrixTranspose(mat);
-	DirectX::XMFLOAT4X4 fMat;
-	DirectX::XMStoreFloat4x4(&fMat, mat);
+    // 移動行列
+    DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(
+        m_pos.x,
+        m_pos.y,
+        m_pos.z
+    );
 
-	//描画処理
-	Geometory::SetWorld(fMat);
-	Geometory::DrawBox();
+    // ワールド行列
+    DirectX::XMMATRIX world = S * T;
+
+    // XMMATRIXからXMFLOAT4X4に変換
+    DirectX::XMFLOAT4X4 fworld;
+
+    DirectX::XMStoreFloat4x4(
+        &fworld,
+        DirectX::XMMatrixTranspose(world)
+    );
+
+    // ワールド行列を設定
+    ShaderList::SetWorld(fworld);
+
+    // 頂点シェーダー
+    m_pModel->SetVertexShader(
+        ShaderList::GetVS(ShaderList::VS_WORLD)
+    );
+
+    // ピクセルシェーダー
+    m_pModel->SetPixelShader(
+        ShaderList::GetPS(ShaderList::PS_LAMBERT)
+    );
+
+    // モデルを描画
+    for (int i = 0; i < m_pModel->GetMeshNum(); i++)
+    {
+        const Model::Mesh* mesh = m_pModel->GetMesh(i);
+
+        Model::Material material =
+            *m_pModel->GetMaterial(mesh->materialID);
+
+        ShaderList::SetMaterial(material);
+
+        m_pModel->Draw(i);
+    }
 
 #ifdef _DEBUG
 	Collision::Draw(
