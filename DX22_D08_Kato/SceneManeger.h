@@ -2,6 +2,7 @@
 
 //＝＝＝インクルード＝＝＝
 #include "Scene.h"
+#include"Gimmick.h"
 
 //＝＝＝前方宣言＝＝＝
 class GameManager;
@@ -21,20 +22,7 @@ class GamePad;
 class AnimeCamera;
 class TimeMeter;
 struct ID3D11DepthStencilState;
-#include "camera.h"
-#include "player.h"
-#include "ShaderList.h"
-#include "PowerGauge.h"
-#include "ForcusPoint.h"
-#include "TopCamera.h"
-#include "CameraDebug.h"
-#include "CameraPlayer.h"
-#include "CameraFollow.h"
-#include "wall.h"
-#include "Enemy.h"
-#include "Gimmick.h"
-#include "GamePad.h"
-#include"AnimationCamera.h"
+
 
 //＝＝＝列挙型＝＝＝
 // 現在のシーン
