@@ -34,6 +34,12 @@ private:
 	DIJOYSTATE2 m_oldState;  //前フレームのゲームパッドの入力状態
 
 	static BOOL CALLBACK EnumGamePadCallBack(const DIDEVICEINSTANCE *instance, VOID *context);
+
+	// デッドゾーン関連
+	static constexpr LONG DEAD_ZONE = 5000;
+
+	// デッドゾーン処理
+	void ApplyDeadZone(LONG& x, LONG& y) const;
 public:
 	
 	GamePad();

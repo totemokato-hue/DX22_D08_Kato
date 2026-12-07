@@ -173,6 +173,7 @@
     <ClCompile Include="Sprite.cpp" />
     <ClCompile Include="Startup.cpp" />
     <ClCompile Include="Texture.cpp" />
+    <ClCompile Include="TimeMeter.cpp" />
     <ClCompile Include="TopCamera.cpp" />
     <ClCompile Include="wall.cpp" />
     <ClCompile Include="_geometory.cpp" />
@@ -209,6 +210,7 @@
     <ClInclude Include="ShaderList.h" />
     <ClInclude Include="Sprite.h" />
     <ClInclude Include="Texture.h" />
+    <ClInclude Include="TimeMeter.h" />
     <ClInclude Include="TopCamera.h" />
     <ClInclude Include="wall.h" />
   </ItemGroup>

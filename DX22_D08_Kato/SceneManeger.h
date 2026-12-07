@@ -1,10 +1,26 @@
-#pragma once
+ï»¿#pragma once
 
-//ƒCƒ“ƒNƒ‹[ƒh
-#include "GameManager.h"
-#include "SceneResult.h"
-#include "Ground.h"
+//ï¼ï¼ï¼ã‚¤ãƒ³ã‚¯ãƒ«ãƒ¼ãƒ‰ï¼ï¼ï¼
 #include "Scene.h"
+
+//ï¼ï¼ï¼å‰æ–¹å®£è¨€ï¼ï¼ï¼
+class GameManager;
+class SceneResult;
+class Ground;
+class Camera;
+class Player;
+class Model;
+class ForcusPoint;
+class TopCamera;
+class CameraPlayer;
+class CameraFollow;
+class PowerGauge;
+class Wall;
+class Enemy;
+class GamePad;
+class AnimeCamera;
+class TimeMeter;
+struct ID3D11DepthStencilState;
 #include "camera.h"
 #include "player.h"
 #include "ShaderList.h"
@@ -20,16 +36,16 @@
 #include "GamePad.h"
 #include"AnimationCamera.h"
 
-//—ñ‹“Œ^
-// Œ»İ‚ÌƒV[ƒ“
+//ï¼ï¼ï¼åˆ—æŒ™å‹ï¼ï¼ï¼
+// ç¾åœ¨ã®ã‚·ãƒ¼ãƒ³
 enum class SceneType
 {
-	SCENE_TITLE,	// ƒ^ƒCƒgƒ‹
-	SCENE_GAME,		// ƒQ[ƒ€ƒvƒŒƒC
-	SCENE_RESULT	// Œ‹‰Ê
+	SCENE_TITLE,	// ã‚¿ã‚¤ãƒˆãƒ«
+	SCENE_GAME,		// ã‚²ãƒ¼ãƒ ãƒ—ãƒ¬ã‚¤
+	SCENE_RESULT	// çµæœ
 };
 
-// ƒV[ƒ““à‚Ìó‘Ô
+// ã‚·ãƒ¼ãƒ³å†…ã®çŠ¶æ…‹
 enum SceneState
 {
 	F_CameraMode,
@@ -38,60 +54,62 @@ enum SceneState
 	ShotMode,
 };
 
-//ƒNƒ‰ƒXéŒ¾
+//ï¼ï¼ï¼ã‚¯ãƒ©ã‚¹å®£è¨€ï¼ï¼ï¼
 /**
-* @brief	ƒV[ƒ“‚ÌŠÇ—
+* @brief ã‚·ãƒ¼ãƒ³ã®ç®¡ç†
 */
 class SceneManeger
 {
 public:
 	//==================================================
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^EƒfƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ãƒ»ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	//==================================================
-	SceneManeger();		// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-	~SceneManeger();	// ƒfƒXƒgƒ‰ƒNƒ^
+	SceneManeger();		// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~SceneManeger();	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 
 	//==================================================
-	// ƒƒ“ƒoŠÖ”
+	// ãƒ¡ãƒ³ãƒé–¢æ•°
 	//==================================================
-	void InitManeger();						// ‰Šú‰»
-	void Destructor();						// I—¹
-	void UpdateManeger();					// XV
-	void DrawManeger();						// •`‰æ
-	void ChangeScene(SceneType nextScene);	// ƒV[ƒ“‘JˆÚ
-	int GetScene();
+	void InitManeger();						// åˆæœŸåŒ–
+	void Destructor();						// çµ‚äº†
+	void UpdateManeger();					// æ›´æ–°
+	void DrawManeger();						// æç”»
+	void ChangeScene(SceneType nextScene);	// ã‚·ãƒ¼ãƒ³é·ç§»
+	int GetScene();							// ã‚·ãƒ¼ãƒ³å–å¾—
 
 private:
 	//==================================================
-	// ƒƒ“ƒo•Ï”
+	// ãƒ¡ãƒ³ãƒå¤‰æ•°
 	//==================================================
-	SceneType m_sceneType = SceneType::SCENE_GAME;	// Œ»İ‚ÌƒV[ƒ“
-	bool m_isFollowCamera = false;					// ’Ç]ƒJƒƒ‰‚Ìƒtƒ‰ƒO
-	int m_nScene = ShotMode;						// ƒV[ƒ“
-	GameManager* m_pGameManager;					// ƒQ[ƒ€ƒ}ƒl[ƒWƒƒ[
-	SceneResult* m_pSceneResult;					// ƒŠƒUƒ‹ƒgƒV[ƒ“
-	Ground* m_pGround;								// ’n–ÊƒIƒuƒWƒFƒNƒg
-	Camera* m_pCamera;								// ƒQ[ƒ€’†‚É“®‚©‚·ƒJƒƒ‰
-	Player* m_pPlayer;								// ƒvƒŒƒCƒ„[ƒIƒuƒWƒFƒNƒg
-	Model* m_pModel;								// ƒ‚ƒfƒ‹
-	ForcusPoint* fPoint;							// ’‹“_
-	TopCamera* m_tCamera;							// ƒJƒƒ‰
-	CameraPlayer* m_pPlayerCamera;					// ”­Ë‘O‚ÌƒJƒƒ‰
-	CameraFollow* m_pFollowCamera;					// ”­ËŒã‚ÌƒJƒƒ‰
-	PowerGauge* m_pPowerGauge;						// ƒpƒ[ƒQ[ƒW‚Ìƒ|ƒCƒ“ƒ^
-	ID3D11DepthStencilState* pUIDepthState;			// UI—p[“xƒeƒXƒg‚Ìİ’è‚Ìƒ|ƒCƒ“ƒ^
-	Wall* m_pWall;									// •ÇƒIƒuƒWƒFƒNƒg
-	Enemy* m_pEnemy;								// “GƒIƒuƒWƒFƒNƒg
-	Gimmick* m_pTrampoline;							//ƒMƒ~ƒbƒN@ƒgƒ‰ƒ“ƒ|ƒŠƒ“
-	Gimmick* m_pFireHydrant;						//ƒMƒ~ƒbƒN@Á‰Îğ
-	GamePad* m_pGamePad;							// ƒQ[ƒ€ƒpƒbƒh‚Ìƒ|ƒCƒ“ƒ^
-	AnimeCamera* m_aCamera;
-	bool m_AnimeStep;
-	int m_cameraPattern = 1;
+	SceneType m_sceneType = SceneType::SCENE_GAME;	// ç¾åœ¨ã®ã‚·ãƒ¼ãƒ³
+	bool m_isFollowCamera = false;					// è¿½å¾“ã‚«ãƒ¡ãƒ©ã®ãƒ•ãƒ©ã‚°
+	int m_nScene = ShotMode;						// ã‚·ãƒ¼ãƒ³
+	GameManager* m_pGameManager;					// ã‚²ãƒ¼ãƒ ãƒãƒãƒ¼ã‚¸ãƒ£ãƒ¼
+	SceneResult* m_pSceneResult;					// ãƒªã‚¶ãƒ«ãƒˆã‚·ãƒ¼ãƒ³
+	Ground* m_pGround;								// åœ°é¢ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
+	Camera* m_pCamera;								// ã‚²ãƒ¼ãƒ ä¸­ã«å‹•ã‹ã™ã‚«ãƒ¡ãƒ©
+	Player* m_pPlayer;								// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
+	Model* m_pModel;								// ãƒ¢ãƒ‡ãƒ«
+	ForcusPoint* fPoint;							// æ³¨è¦–ç‚¹
+	TopCamera* m_tCamera;							// ã‚«ãƒ¡ãƒ©
+	CameraPlayer* m_pPlayerCamera;					// ç™ºå°„å‰ã®ã‚«ãƒ¡ãƒ©
+	CameraFollow* m_pFollowCamera;					// ç™ºå°„å¾Œã®ã‚«ãƒ¡ãƒ©
+	PowerGauge* m_pPowerGauge;						// ãƒ‘ãƒ¯ãƒ¼ã‚²ãƒ¼ã‚¸ã®ãƒã‚¤ãƒ³ã‚¿
+	ID3D11DepthStencilState* pUIDepthState;			// UIç”¨æ·±åº¦ãƒ†ã‚¹ãƒˆã®è¨­å®šã®ãƒã‚¤ãƒ³ã‚¿
+	Wall* m_pWall;									// å£ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
+	Enemy* m_pEnemy;								// æ•µã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
+	Gimmick* m_pTrampoline;							//ã‚®ãƒŸãƒƒã‚¯ã€€ãƒˆãƒ©ãƒ³ãƒãƒªãƒ³
+	Gimmick* m_pFireHydrant;						//ã‚®ãƒŸãƒƒã‚¯ã€€æ¶ˆç«æ “
+	GamePad* m_pGamePad;							// ã‚²ãƒ¼ãƒ ãƒ‘ãƒƒãƒ‰ã®ãƒã‚¤ãƒ³ã‚¿
+	AnimeCamera* m_aCamera;							// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚«ãƒ¡ãƒ©
+	TimeMeter* m_timeMeter;							// ã‚¿ã‚¤ãƒ ãƒ¡ãƒ¼ã‚¿ãƒ¼
+	bool m_AnimeStep;								// é–‹å§‹æ¼”å‡ºã®ãƒ•ãƒ©ã‚°
+	int m_cameraPattern = 1;						// ã‚«ãƒ¡ãƒ©æ¼”å‡ºãƒ‘ã‚¿ãƒ¼ãƒ³
+
 	//==================================================
-	// ƒƒ“ƒoŠÖ”
+	// ãƒ¡ãƒ³ãƒé–¢æ•°
 	//==================================================
-	void UIDepthInit();		// UI—p[“xƒeƒXƒg‚Ì‰Šú‰»
-	void UIDraw();			// UI‚Ì•\¦
-	void RestartGame();		// ƒŠƒXƒ^[ƒg
+	void UIDepthInit();		// UIç”¨æ·±åº¦ãƒ†ã‚¹ãƒˆã®åˆæœŸåŒ–
+	void UIDraw();			// UIã®è¡¨ç¤º
+	void RestartGame();		// ãƒªã‚¹ã‚¿ãƒ¼ãƒˆ
 };
