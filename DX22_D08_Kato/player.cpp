@@ -483,23 +483,37 @@ void Player::UpdateMove()
 {
 	if (!m_isHit)
 	{
+		static float correction = 1.0f;
+
 		//過去移動量を保存
 		m_oldmove = m_move;
 
 		//重力
-		m_move.y -= GRAVITY * 0.1;
+		m_move.y -= GRAVITY * 0.1 * correction;
 		//移動処理
-		m_pos.x += m_move.x / 10.0f;
-		m_pos.y += m_move.y / 10.0f;
-		m_pos.z += m_move.z / 10.0f;
+		m_pos.x += m_move.x / 10.0f * correction;
+		m_pos.y += m_move.y / 10.0f * correction;
+		m_pos.z += m_move.z / 10.0f * correction;
 
 		if (m_move.y > 0.0f)
 		{
-			m_tilt = 90.0f - m_angle;
+			if (!(m_move.y < 0.2f && m_move.y > -0.5f)) m_tilt = 90.0f - m_angle;	
 		}
 		else
 		{
-			m_tilt = m_angle - 90.0f;
+			if (!(m_move.y < 0.2f && m_move.y > -0.5f)) m_tilt = m_angle - 90.0f;
+		}
+
+		correction = 1.0f;
+
+		static int mostangle = 360 - ((90 - m_angle) * 2);
+		static float min = -0.3f;
+		static float max = 0.2;
+		if (m_move.y < max && m_move.y > min)
+		{
+			correction = 0.2f;
+
+			m_tilt += (float)mostangle / ((max - min) / (GRAVITY * 0.1 * correction));
 		}
 
 	}
