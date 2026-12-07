@@ -1,5 +1,6 @@
 #include "AnimationCamera.h"
 #include"SceneManeger.h"
+#include"Input.h"
 AnimeCamera::AnimeCamera()
 :m_pPlayer(nullptr),m_pEnemy(nullptr),m_radius(7.0f),m_radXZ(DirectX::XMConvertToRadians(180.0f)),height(2.0f),m_AnimeFrame(0),Anime(true),m_radY(0.3),Start(true)
 {
