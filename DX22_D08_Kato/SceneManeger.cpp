@@ -1,51 +1,72 @@
-//ƒCƒ“ƒNƒ‹[ƒh
+ï»¿//ï¼ï¼ï¼ã‚¤ãƒ³ã‚¯ãƒ«ãƒ¼ãƒ‰ï¼ï¼ï¼
 #include "SceneManeger.h"
+#include "GameManager.h"
+#include "SceneResult.h"
+#include "Ground.h"
+#include "Scene.h"
+#include "camera.h"
+#include "player.h"
+#include "ShaderList.h"
+#include "PowerGauge.h"
+#include "ForcusPoint.h"
+#include "TopCamera.h"
+#include "CameraDebug.h"
+#include "CameraPlayer.h"
+#include "CameraFollow.h"
+#include "wall.h"
+#include "Enemy.h"
+#include "GamePad.h"
+#include "AnimationCamera.h"
+#include "TimeMeter.h"
+#include "Sprite.h"
+#include "Collision.h"
+#include <d3d11.h>
 
-// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 SceneManeger::SceneManeger()
 	: m_pGameManager(nullptr)
 	, m_pSceneResult(nullptr)
 	, m_pGround(nullptr)
 	, m_pCamera(nullptr)
-	, m_pModel(nullptr)
 	, m_pPlayer(nullptr)
-	, m_pPowerGauge(nullptr)
+	, m_pModel(nullptr)
 	, fPoint(nullptr)
 	, m_tCamera(nullptr)
 	, m_pPlayerCamera(nullptr)
 	, m_pFollowCamera(nullptr)
-	, m_isFollowCamera(false)
+	, m_pPowerGauge(nullptr)
 	, pUIDepthState(nullptr)
 	, m_pWall(nullptr)
 	, m_pEnemy(nullptr)
-	,m_aCamera(nullptr)
-	,m_AnimeStep(true)
-	,m_cameraPattern(1)
+	, m_pGamePad(nullptr)
+	, m_aCamera(nullptr)
+	, m_timeMeter(nullptr)
+	, m_AnimeStep(true)
 {
 
 }
 
-// ƒfƒXƒgƒ‰ƒNƒ^
+// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 SceneManeger::~SceneManeger()
 {
 
 }
 
-// ‰Šú‰»
+// åˆæœŸåŒ–
 void SceneManeger::InitManeger()
 {
 	//==================================================
-	// ƒQ[ƒ€ƒ}ƒl[ƒWƒƒ[
+	// ã‚²ãƒ¼ãƒ ãƒãƒãƒ¼ã‚¸ãƒ£ãƒ¼
 	//==================================================
 	m_pGameManager = new GameManager;
 
 	//==================================================
-	// ƒV[ƒ“
+	// ã‚·ãƒ¼ãƒ³
 	//==================================================
 	m_pSceneResult = new SceneResult;
 
 	//==================================================
-	// ’n–Ê
+	// åœ°é¢
 	//==================================================
 	m_pGround = new Ground;
 	m_pGround->SetPos(0.0f, -0.2f, 0.0f);
@@ -53,35 +74,35 @@ void SceneManeger::InitManeger()
 
 
 	//==================================================
-	// ƒvƒŒƒCƒ„[
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼
 	//==================================================
 	m_pPlayer = new Player;
 	m_pPlayer->SetPos(0.0f, 1.0f, -6.0f);
 	m_pPlayer->SetSceneManeger(this);
 	//==================================================
-	// ƒpƒ[ƒQ[ƒW
+	// ãƒ‘ãƒ¯ãƒ¼ã‚²ãƒ¼ã‚¸
 	//==================================================
 	m_pPowerGauge = new PowerGauge;
 	m_pPowerGauge->SetPlayer(m_pPlayer);
 
 	//==================================================
-	// ”­Ë‘O‚ÌƒJƒƒ‰
+	// ç™ºå°„å‰ã®ã‚«ãƒ¡ãƒ©
 	//==================================================
 	m_pPlayerCamera = new CameraPlayer;
 	m_pPlayerCamera->SetPlayer(m_pPlayer);
 	m_pPlayer->SetCamera(m_pPlayerCamera);
 
 	//==================================================
-	// ”­ËŒã‚ÌƒJƒƒ‰
+	// ç™ºå°„å¾Œã®ã‚«ãƒ¡ãƒ©
 	//==================================================
 	m_pFollowCamera = new CameraFollow;
 	m_pFollowCamera->SetPlayer(m_pPlayer);
 
-	// Œ»İg—p‚·‚éƒJƒƒ‰
+	// ç¾åœ¨ä½¿ç”¨ã™ã‚‹ã‚«ãƒ¡ãƒ©
 	m_pCamera = m_pPlayerCamera;
 
 	//==================================================
-	// ƒgƒbƒvƒJƒƒ‰E’‹“_
+	// ãƒˆãƒƒãƒ—ã‚«ãƒ¡ãƒ©ãƒ»æ³¨è¦–ç‚¹
 	//==================================================
 	m_tCamera = new TopCamera;
 	fPoint = new ForcusPoint;
@@ -91,20 +112,20 @@ void SceneManeger::InitManeger()
 	m_tCamera->SetPlayer(m_pPlayer);
 
 	//==================================================
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒJƒƒ‰
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚«ãƒ¡ãƒ©
 	//==================================================
 	m_aCamera = new AnimeCamera;
 	m_aCamera->SetPlayer(m_pPlayer);
 
 	//==================================================
-	// •Ç
+	// å£
 	//==================================================
 	m_pWall = new Wall;
 	m_pWall->SetPos(0.0f, 0.0f, 0.0f);
 	m_pWall->SetScale(10.0f, 4.0f, 1.0f);
 
 	//==================================================
-	// “G
+	// æ•µ
 	//==================================================
 	m_pEnemy = new Enemy;
 	m_pEnemy->SetPos(5.0f, 1.0f, 20.0f);
@@ -112,37 +133,44 @@ void SceneManeger::InitManeger()
 	m_aCamera->SetEnemy(m_pEnemy);
 
 	//==================================================
-	// UI—p[“xƒXƒe[ƒg
+	// æ™‚é–“ã‚²ãƒ¼ã‚¸
+	//==================================================
+	m_timeMeter = new TimeMeter;
+	m_timeMeter->Init(30.0f);
+	// é–‹å§‹æ¼”å‡ºãŒçµ‚ã‚ã‚‹ã¾ã§å¾…æ©Ÿ
+
+	//==================================================
+	// UIç”¨æ·±åº¦ã‚¹ãƒ†ãƒ¼ãƒˆ
 	//==================================================
 	UIDepthInit();
 }
 
-// ƒfƒXƒgƒ‰ƒNƒ^(À¿)
+// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿(å®Ÿè³ª)
 void SceneManeger::Destructor()
 {
 	//==================================================
-	// ƒQ[ƒ€ƒ}ƒl[ƒWƒƒ[
+	// ã‚²ãƒ¼ãƒ ãƒãƒãƒ¼ã‚¸ãƒ£ãƒ¼
 	//==================================================
 	delete m_pGameManager;
 
 	//==================================================
-	// ƒV[ƒ“
+	// ã‚·ãƒ¼ãƒ³
 	//==================================================
 	delete m_pSceneResult;
 
 	//==================================================
-	// ƒJƒƒ‰
+	// ã‚«ãƒ¡ãƒ©
 	//==================================================
 
-	// Œ»İg—p’†‚ÌƒJƒƒ‰‚ÍQÆ—p‚È‚Ì‚Ådelete‚µ‚È‚¢
+	// ç¾åœ¨ä½¿ç”¨ä¸­ã®ã‚«ãƒ¡ãƒ©ã¯å‚ç…§ç”¨ãªã®ã§deleteã—ãªã„
 	m_pCamera = nullptr;
 
-	// ƒvƒŒƒCƒ„[‚ª•Û‚µ‚Ä‚¢‚éƒJƒƒ‰‚Ö‚ÌQÆ‚à
-	// ƒvƒŒƒCƒ„[íœ‚Ég—p‚³‚ê‚é‰Â”\«‚ª‚ ‚é‚½‚ßA
-	// æ‚ÉƒvƒŒƒCƒ„[‚ğ‰ğ•ú‚·‚é
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãŒä¿æŒã—ã¦ã„ã‚‹ã‚«ãƒ¡ãƒ©ã¸ã®å‚ç…§ã‚‚
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼å‰Šé™¤æ™‚ã«ä½¿ç”¨ã•ã‚Œã‚‹å¯èƒ½æ€§ãŒã‚ã‚‹ãŸã‚ã€
+	// å…ˆã«ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚’è§£æ”¾ã™ã‚‹
 
 	//==================================================
-	// ƒvƒŒƒCƒ„[
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼
 	//==================================================
 	if (m_pPlayer)
 	{
@@ -151,7 +179,7 @@ void SceneManeger::Destructor()
 	}
 
 	//==================================================
-	// ”­Ë‘O‚ÌƒJƒƒ‰
+	// ç™ºå°„å‰ã®ã‚«ãƒ¡ãƒ©
 	//==================================================
 	if (m_pPlayerCamera)
 	{
@@ -160,7 +188,7 @@ void SceneManeger::Destructor()
 	}
 
 	//==================================================
-	// ”­ËŒã‚ÌƒJƒƒ‰
+	// ç™ºå°„å¾Œã®ã‚«ãƒ¡ãƒ©
 	//==================================================
 	if (m_pFollowCamera)
 	{
@@ -169,7 +197,7 @@ void SceneManeger::Destructor()
 	}
 
 	//==================================================
-	// ’n–Ê
+	// åœ°é¢
 	//==================================================
 	if (m_pGround)
 	{
@@ -179,7 +207,7 @@ void SceneManeger::Destructor()
 
 
 	//==================================================
-	// ƒpƒ[ƒQ[ƒW
+	// ãƒ‘ãƒ¯ãƒ¼ã‚²ãƒ¼ã‚¸
 	//==================================================
 	if (m_pPowerGauge)
 	{
@@ -188,7 +216,7 @@ void SceneManeger::Destructor()
 	}
 
 	//==================================================
-	// ƒgƒbƒvƒJƒƒ‰
+	// ãƒˆãƒƒãƒ—ã‚«ãƒ¡ãƒ©
 	//==================================================
 	if (m_tCamera)
 	{
@@ -197,7 +225,7 @@ void SceneManeger::Destructor()
 	}
 
 	//==================================================
-	// ’‹“_
+	// æ³¨è¦–ç‚¹
 	//==================================================
 	if (fPoint)
 	{
@@ -206,7 +234,7 @@ void SceneManeger::Destructor()
 	}
 
 	//==================================================
-	// •Ç
+	// å£
 	//==================================================
 	if (m_pWall)
 	{
@@ -215,7 +243,7 @@ void SceneManeger::Destructor()
 	}
 
 	//==================================================
-	// “G
+	// æ•µ
 	//==================================================
 	if (m_pEnemy)
 	{
@@ -224,7 +252,7 @@ void SceneManeger::Destructor()
 	}
 
 	//==================================================
-	// UI—p[“xƒXƒe[ƒg
+	// UIç”¨æ·±åº¦ã‚¹ãƒ†ãƒ¼ãƒˆ
 	//==================================================
 	if (pUIDepthState)
 	{
@@ -233,7 +261,7 @@ void SceneManeger::Destructor()
 	}
 
 	//==================================================
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒJƒƒ‰
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚«ãƒ¡ãƒ©
 	//==================================================
 	if (m_aCamera)
 	{
@@ -242,12 +270,18 @@ void SceneManeger::Destructor()
 	}
 
 	//==================================================
-	// ó‘Ô‰Šú‰»
+	// ã‚¿ã‚¤ãƒ ãƒ¡ãƒ¼ã‚¿ãƒ¼
+	//==================================================
+	delete m_timeMeter;
+	m_timeMeter = nullptr;
+
+	//==================================================
+	// çŠ¶æ…‹åˆæœŸåŒ–
 	//==================================================
 	m_isFollowCamera = false;
 }
 
-// XV
+// æ›´æ–°
 void SceneManeger::UpdateManeger()
 {
 	if (m_AnimeStep == true)
@@ -255,7 +289,7 @@ void SceneManeger::UpdateManeger()
 		switch (m_cameraPattern)
 		{
 		case 1:
-			// Pattern1FƒvƒŒƒCƒ„[‚ÌüˆÍ‚ğ‰ñ“]
+			// Pattern1ï¼šãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®å‘¨å›²ã‚’å›è»¢
 			m_aCamera->PatternUpdate4();
 
 			if (m_aCamera->Anime == false)
@@ -266,7 +300,7 @@ void SceneManeger::UpdateManeger()
 			break;
 
 		case 2:
-			// Pattern2F“G‚©‚çƒvƒŒƒCƒ„[‚ÖˆÚ“®
+			// Pattern2ï¼šæ•µã‹ã‚‰ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¸ç§»å‹•
 			m_aCamera->PatternUpdate3();
 
 			if (m_aCamera->Anime == false)
@@ -284,6 +318,7 @@ void SceneManeger::UpdateManeger()
 				m_AnimeStep = false;
 				m_nScene = ShotMode;
 				m_pCamera = m_pPlayerCamera;
+				if (m_timeMeter) m_timeMeter->Start();
 			}
 			break;
 
@@ -294,11 +329,11 @@ void SceneManeger::UpdateManeger()
 		switch (m_sceneType)
 		{
 		case SceneType::SCENE_TITLE:
-			// ƒ^ƒCƒgƒ‹‚ÌXV
+			// ã‚¿ã‚¤ãƒˆãƒ«ã®æ›´æ–°
 			return;
 
 		case SceneType::SCENE_RESULT:
-			// ƒŠƒUƒ‹ƒg‚ÌXV
+			// ãƒªã‚¶ãƒ«ãƒˆã®æ›´æ–°
 			m_pSceneResult->Update();
 			if (m_pSceneResult->IsRestart())
 			{
@@ -307,35 +342,35 @@ void SceneManeger::UpdateManeger()
 			return;
 
 		case SceneType::SCENE_GAME:
-			// Šù‘¶‚ÌƒQ[ƒ€XVˆ—‚Öi‚Ş
+			// æ—¢å­˜ã®ã‚²ãƒ¼ãƒ æ›´æ–°å‡¦ç†ã¸é€²ã‚€
 			break;
 		}
 
-		//ËŒ‚ƒ‚[ƒh‚ÆƒJƒƒ‰ƒ‚[ƒh‚ÌØ‚è‘Ö‚¦
+		//å°„æ’ƒãƒ¢ãƒ¼ãƒ‰ã¨ã‚«ãƒ¡ãƒ©ãƒ¢ãƒ¼ãƒ‰ã®åˆ‡ã‚Šæ›¿ãˆ
 		if (IsKeyTrigger('M'))
 		{
 			if (m_nScene == ShotMode)
 			{
-				// Šp“x’²®’†‚Ì‚İTopCamera‚ÉˆÚs‰Â”\
+				// è§’åº¦èª¿æ•´ä¸­ã®ã¿TopCameraã«ç§»è¡Œå¯èƒ½
 				if (m_pPlayer->IsAngleAdjusting())
 				{
 					m_nScene = F_CameraMode;
 
-					// —\‘ª‹O“¹‚Ìn“_‚É–ß‚·
+					// äºˆæ¸¬è»Œé“ã®å§‹ç‚¹ã«æˆ»ã™
 					m_tCamera->RestPathPosition();
 				}
 			}
 			else if (m_nScene == F_CameraMode)
 			{
-				// ËŒ‚ƒ‚[ƒh‚É–ß‚é
+				// å°„æ’ƒãƒ¢ãƒ¼ãƒ‰ã«æˆ»ã‚‹
 				m_nScene = ShotMode;
 			}
 		}
-		//ƒV[ƒ“Ø‚è‘Ö‚¦
+		//ã‚·ãƒ¼ãƒ³åˆ‡ã‚Šæ›¿ãˆ
 		switch (m_nScene)
 		{
 
-			//³–Ê‚ÌƒgƒbƒvƒJƒƒ‰
+			//æ­£é¢ã®ãƒˆãƒƒãƒ—ã‚«ãƒ¡ãƒ©
 		case F_CameraMode:
 			m_tCamera->Update();
 			m_pPlayer->Update();
@@ -347,19 +382,19 @@ void SceneManeger::UpdateManeger()
 			m_pGround->Update();
 			m_pPlayer->Update();
 
-			// ”­ËŒã‚Í’Ç]ƒJƒƒ‰‚ÉØ‚è‘Ö‚¦‚é
+			// ç™ºå°„å¾Œã¯è¿½å¾“ã‚«ãƒ¡ãƒ©ã«åˆ‡ã‚Šæ›¿ãˆã‚‹
 			if (m_pPlayer->IsFlying())
 			{
 				m_isFollowCamera = true;
 			}
 
-			// ”­Ë‘O‚Ìó‘Ô‚É–ß‚Á‚½‚ç’ÊíƒJƒƒ‰‚É–ß‚·
+			// ç™ºå°„å‰ã®çŠ¶æ…‹ã«æˆ»ã£ãŸã‚‰é€šå¸¸ã‚«ãƒ¡ãƒ©ã«æˆ»ã™
 			if (m_pPlayer->IsAiming())
 			{
 				m_isFollowCamera = false;
 			}
 
-			// g—p‚·‚éƒJƒƒ‰‚ğ‘I‘ğ
+			// ä½¿ç”¨ã™ã‚‹ã‚«ãƒ¡ãƒ©ã‚’é¸æŠ
 			if (m_isFollowCamera)
 			{
 				m_pCamera = m_pFollowCamera;
@@ -369,7 +404,7 @@ void SceneManeger::UpdateManeger()
 				m_pCamera = m_pPlayerCamera;
 			}
 
-			// ‘I‘ğ‚µ‚½ƒJƒƒ‰‚ğXV
+			// é¸æŠã—ãŸã‚«ãƒ¡ãƒ©ã‚’æ›´æ–°
 			m_pCamera->Update();
 
 			m_pWall->Update();
@@ -377,12 +412,12 @@ void SceneManeger::UpdateManeger()
 
 		}
 
-		// “G‚ÌXV
+		// æ•µã®æ›´æ–°
 		if (m_pEnemy && m_pEnemy->IsAlive())
 		{
 			m_pEnemy->Update();
 
-			// ƒvƒŒƒCƒ„[‚Æ“G‚Ì“–‚½‚è”»’è
+			// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¨æ•µã®å½“ãŸã‚Šåˆ¤å®š
 			Collision::Box playerCollision =
 				m_pPlayer->GetCollisionBox();
 
@@ -394,7 +429,7 @@ void SceneManeger::UpdateManeger()
 
 			if (result.isHit)
 			{
-				// “G‚ğÁ‚·
+				// æ•µã‚’æ¶ˆã™
 				m_pEnemy->Hit();
 			}
 		}
@@ -406,34 +441,40 @@ void SceneManeger::UpdateManeger()
 			m_pPowerGauge->Update();
 		}
 
-		//‚»‚ê‚¼‚ê‚Ì“–‚½‚è”»’è‚ğæ“¾
+		//ãã‚Œãã‚Œã®å½“ãŸã‚Šåˆ¤å®šã‚’å–å¾—
 		Collision::Box playerCollision = m_pPlayer->GetCollisionBox();
 		Collision::Box wallCollision = m_pWall->GetCollisionBox();
 
-		//“–‚½‚è”»’è‚ğ‚à‚Æ‚ÉÕ“Ë”»’è‚ğÀ{
+		//å½“ãŸã‚Šåˆ¤å®šã‚’ã‚‚ã¨ã«è¡çªåˆ¤å®šã‚’å®Ÿæ–½
 		Collision::Result result = Collision::Hit(playerCollision, wallCollision);
 
 		if (result.isHit) {
 			m_pPlayer->Hit();
 		}
 
-		//ƒQ[ƒ€ƒNƒŠƒA”»’è
-		if (/* ƒS[ƒ‹‚É“’B‚µ‚½ê‡ */0)
+		if (m_timeMeter)
+		{
+			// ä»®ï¼š60FPSå›ºå®š
+			m_timeMeter->Update(1.0f / 60.0f);
+		}
+
+		//ï¼ï¼ï¼ã‚²ãƒ¼ãƒ ã‚¯ãƒªã‚¢åˆ¤å®šï¼ï¼ï¼
+		if (/* ã‚´ãƒ¼ãƒ«ã«åˆ°é”ã—ãŸå ´åˆ */0)
 		{
 			m_pGameManager->GameClear();
 		}
 
-		//ƒQ[ƒ€ƒI[ƒo[”»’è
-		if (/* ƒQ[ƒ€ƒI[ƒo[ğŒ‚ğ–‚½‚µ‚½ê‡ */0)
+		//ï¼ï¼ï¼ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼åˆ¤å®šï¼ï¼ï¼
+		if (/* ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼æ¡ä»¶ã‚’æº€ãŸã—ãŸå ´åˆ */0)
 		{
 			m_pGameManager->GameOver();
 		}
 
-		//ƒŠƒUƒ‹ƒgƒV[ƒ“‚Ö‚ÌØ‚è‘Ö‚¦
+		//ï¼ï¼ï¼ãƒªã‚¶ãƒ«ãƒˆã‚·ãƒ¼ãƒ³ã¸ã®åˆ‡ã‚Šæ›¿ãˆï¼ï¼ï¼
 		if (m_pGameManager->IsGameClear() ||
 			m_pGameManager->IsGameOver())
 		{
-			// SceneResult‚ÖØ‚è‘Ö‚¦‚éˆ—
+			// SceneResultã¸åˆ‡ã‚Šæ›¿ãˆã‚‹å‡¦ç†
 			ChangeScene(SceneType::SCENE_RESULT);
 			return;
 		}
@@ -458,7 +499,7 @@ void SceneManeger::DrawManeger()
 
 		case F_CameraMode:
 
-			// TopCamera‚Ìƒrƒ…[s—ñ
+			// TopCameraã®ãƒ“ãƒ¥ãƒ¼è¡Œåˆ—
 			Geometory::SetView(
 				m_tCamera->GetViewMatrix(true)
 			);
@@ -481,7 +522,7 @@ void SceneManeger::DrawManeger()
 
 		case ShotMode:
 
-			// ËŒ‚ƒ‚[ƒh‚ÌƒJƒƒ‰
+			// å°„æ’ƒãƒ¢ãƒ¼ãƒ‰ã®ã‚«ãƒ¡ãƒ©
 			Geometory::SetView(
 				m_pCamera->GetViewMatrix(true)
 			);
@@ -499,19 +540,14 @@ void SceneManeger::DrawManeger()
 			);
 		}
 		
-// ƒfƒoƒbƒO—pƒ‰ƒCƒ“
+// ãƒ‡ãƒãƒƒã‚°ç”¨ãƒ©ã‚¤ãƒ³
 #ifdef _DEBUG
 		Geometory::DrawLines();
 #endif
 
 
-		//UI‚ÍÅŒã‚É•\¦‚·‚é
-		if (m_nScene == ShotMode)
-		{
-			UIDraw();
-		}
 
-		// ƒŠƒZƒbƒg
+		// ãƒªã‚»ãƒƒãƒˆ
 		if (IsKeyTrigger(VK_ESCAPE))
 		{
 			if (m_pEnemy)
@@ -520,19 +556,25 @@ void SceneManeger::DrawManeger()
 			}
 		}
 	}
-	//í‚É•\¦‚·‚é‚à‚Ì
+	//å¸¸ã«è¡¨ç¤ºã™ã‚‹ã‚‚ã®
 	m_pGround->Draw();
 	m_pPlayer->Draw();
 	m_pWall->Draw();
 
-	//“–‚½‚Á‚½‚çÁ‚¦‚é‚à‚Ì
+	//å½“ãŸã£ãŸã‚‰æ¶ˆãˆã‚‹ã‚‚ã®
 	if (m_pEnemy)
 	{
 		m_pEnemy->Draw();
 	}
+
+	// 3Dæç”»å¾Œã«UIã‚’è¡¨ç¤º
+	if (!m_AnimeStep && m_sceneType == SceneType::SCENE_GAME)
+	{
+		UIDraw();
+	}
 }
 
-// ƒV[ƒ“‘JˆÚ
+// ã‚·ãƒ¼ãƒ³é·ç§»
 void SceneManeger::ChangeScene(SceneType nextScene)
 {
 	m_sceneType = nextScene;
@@ -544,17 +586,17 @@ int SceneManeger::GetScene()
 }
 
 
-// UI—p[“xƒeƒXƒg‰Šú‰»
+// UIç”¨æ·±åº¦ãƒ†ã‚¹ãƒˆåˆæœŸåŒ–
 void SceneManeger::UIDepthInit()
 {
-	// UI—p[“xƒXƒe[ƒg‚Ìİ’è
+	// UIç”¨æ·±åº¦ã‚¹ãƒ†ãƒ¼ãƒˆã®è¨­å®š
 	D3D11_DEPTH_STENCIL_DESC desc = {};
 
 	desc.DepthEnable = FALSE;
 	desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
 	desc.DepthFunc = D3D11_COMPARISON_ALWAYS;
 
-	// [“xƒXƒe[ƒg¶¬
+	// æ·±åº¦ã‚¹ãƒ†ãƒ¼ãƒˆç”Ÿæˆ
 	HRESULT hr = GetDevice()->CreateDepthStencilState(
 		&desc,
 		&pUIDepthState
@@ -564,8 +606,8 @@ void SceneManeger::UIDepthInit()
 	{
 		MessageBox(
 			NULL,
-			"UI—p[“xƒXƒe[ƒg‚Ì¶¬‚É¸”s‚µ‚Ü‚µ‚½",
-			"ƒGƒ‰[",
+			"UIç”¨æ·±åº¦ã‚¹ãƒ†ãƒ¼ãƒˆã®ç”Ÿæˆã«å¤±æ•—ã—ã¾ã—ãŸ",
+			"ã‚¨ãƒ©ãƒ¼",
 			MB_OK | MB_ICONERROR
 		);
 	}
@@ -573,10 +615,10 @@ void SceneManeger::UIDepthInit()
 
 void SceneManeger::UIDraw()
 {
-	// [“xƒeƒXƒg•ÏX
+	// æ·±åº¦ãƒ†ã‚¹ãƒˆå¤‰æ›´
 	ID3D11DeviceContext* context = GetContext();
 
-	// Œ³‚Ì[“xİ’è‚ğ•Û‘¶
+	// å…ƒã®æ·±åº¦è¨­å®šã‚’ä¿å­˜
 	ID3D11DepthStencilState* oldState = nullptr;
 	UINT oldStencilRef = 0;
 
@@ -585,22 +627,29 @@ void SceneManeger::UIDraw()
 		&oldStencilRef
 	);
 
-	// UI—p‚Ì[“xİ’è
+	// UIç”¨ã®æ·±åº¦è¨­å®š
 	context->OMSetDepthStencilState(
 		pUIDepthState,
 		0
 	);
 
 	//--------------------------------------------------
-	// •`‰æ
+	// æç”»
 	//--------------------------------------------------
-	if (m_pPowerGauge)
+	// ãƒ‘ãƒ¯ãƒ¼ã‚²ãƒ¼ã‚¸ã®æç”»
+	if (m_nScene == ShotMode && m_pPowerGauge)
 	{
 		m_pPowerGauge->Draw();
 	}
+
+	// ã‚¿ã‚¤ãƒ ãƒ¡ãƒ¼ã‚¿ãƒ¼ã®æç”»
+	if (m_timeMeter)
+	{
+		m_timeMeter->Draw();
+	}
 	//--------------------------------------------------
 
-	// Œ³‚Ìİ’è‚É–ß‚·
+	// å…ƒã®è¨­å®šã«æˆ»ã™
 	context->OMSetDepthStencilState(
 		oldState,
 		oldStencilRef
@@ -610,17 +659,24 @@ void SceneManeger::UIDraw()
 		oldState->Release();
 }
 
-// ƒŠƒXƒ^[ƒg
+// ãƒªã‚¹ã‚¿ãƒ¼ãƒˆ
 void SceneManeger::RestartGame()
 {
-	// ƒQ[ƒ€‚Ìisó‘Ô‚ğƒŠƒZƒbƒg
+	// ã‚²ãƒ¼ãƒ ã®é€²è¡ŒçŠ¶æ…‹ã‚’ãƒªã‚»ãƒƒãƒˆ
 	m_pGameManager->Reset();
 
-	// ƒvƒŒƒCƒ„[‚Ìó‘Ô‚ğƒŠƒZƒbƒg
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®çŠ¶æ…‹ã‚’ãƒªã‚»ãƒƒãƒˆ
 
-	// “G‚Ìó‘Ô‚ğƒŠƒZƒbƒg
+	// æ•µã®çŠ¶æ…‹ã‚’ãƒªã‚»ãƒƒãƒˆ
 	m_pEnemy->Reset();
 
-	// ƒQ[ƒ€ƒV[ƒ“‚ÖØ‚è‘Ö‚¦
+	// ã‚¿ã‚¤ãƒ ãƒ¡ãƒ¼ã‚¿ãƒ¼ã®ãƒªã‚»ãƒƒãƒˆ
+	if (m_timeMeter)
+	{
+		m_timeMeter->Reset();
+		m_timeMeter->Start();
+	}
+
+	// ã‚²ãƒ¼ãƒ ã‚·ãƒ¼ãƒ³ã¸åˆ‡ã‚Šæ›¿ãˆ
 	ChangeScene(SceneType::SCENE_GAME);
 }
