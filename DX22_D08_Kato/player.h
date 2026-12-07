@@ -185,6 +185,16 @@ public:
 	bool IsAngleAdjusting() const;
 
 	void SetSceneManeger(SceneManeger* manager);
+
+	// トランポリン
+	bool Bounce(
+		const Collision::Box& trampoline,
+		const DirectX::XMFLOAT3& oldPos
+	);
+
+	// 消火栓
+	bool ChangeDirection(float angle);
+
 private:
 	// 予測線用のモデル情報
 	struct PredictArrow

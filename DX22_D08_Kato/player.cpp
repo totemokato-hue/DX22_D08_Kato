@@ -1120,6 +1120,110 @@ void Player::DrawArrowPart(const PredictArrow& arrow, const DirectX::XMFLOAT3& s
 
 
 }
+bool Player::Bounce(
+	const Collision::Box& trampoline,
+	const DirectX::XMFLOAT3& oldPos)
+{
+	// 発射後の移動中のみ反応
+	if (m_shotStep != SHOT_MOVE)
+	{
+		return false;
+	}
+
+	// 上昇中は反応しない
+	if (m_move.y > 0.0f)
+	{
+		return false;
+	}
+
+	// トランポリンの上面
+	float top = trampoline.center.y
+		+ trampoline.size.y * 0.5f;
+
+	// プレイヤーの高さの半分
+	float halfHeight = m_collision.size.y * 0.5f;
+
+	// 現在と移動前の底面
+	float bottom = m_pos.y - halfHeight;
+	float oldBottom = oldPos.y - halfHeight;
+
+	// 上から乗ったか判定
+	if (oldBottom < top || bottom > top)
+	{
+		return false;
+	}
+
+	// X方向とZ方向の距離
+	float dx = fabsf(m_pos.x - trampoline.center.x);
+	float dz = fabsf(m_pos.z - trampoline.center.z);
+
+	float width =
+		(m_collision.size.x + trampoline.size.x) * 0.5f;
+
+	float depth =
+		(m_collision.size.z + trampoline.size.z) * 0.5f;
+
+	// トランポリンの範囲外なら反応しない
+	if (dx > width || dz > depth)
+	{
+		return false;
+	}
+
+	// 座標補正
+	m_pos.y = top + halfHeight;
+
+	// 発射パワーの半分で跳ね返る
+	m_move.y = m_shotPower * 0.5f;
+
+	// 停止状態を解除
+	m_isHit = false;
+	m_isStop = false;
+
+	// 移動状態を維持
+	m_shotStep = SHOT_MOVE;
+
+	// 当たり判定の更新
+	m_collision.center = m_pos;
+
+	return true;
+}
+
+// 消火栓の方向転換処理
+bool Player::ChangeDirection(float angle)
+{
+	if (m_shotStep != SHOT_MOVE ||
+		m_isHit || m_isStop)
+	{
+		return false;
+	}
+
+	using namespace DirectX;
+
+	XMVECTOR velocity = XMLoadFloat3(&m_move);
+
+	if (XMVectorGetX(XMVector3LengthSq(velocity))
+		< 0.000001f)
+	{
+		return false;
+	}
+
+	// Y軸を中心に回転
+	float rad = XMConvertToRadians(angle);
+
+	XMMATRIX rotation = XMMatrixRotationY(rad);
+
+	velocity = XMVector3TransformNormal(
+		velocity, rotation
+	);
+
+	// 速度を維持したまま方向転換
+	XMStoreFloat3(&m_move, velocity);
+
+	m_oldmove = m_move;
+
+	return true;
+}
+
 
 void Player::UpdateCollision()
 {

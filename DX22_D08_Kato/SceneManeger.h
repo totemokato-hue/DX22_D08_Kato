@@ -16,6 +16,7 @@
 #include "CameraFollow.h"
 #include "wall.h"
 #include "Enemy.h"
+#include "Gimmick.h"
 #include "GamePad.h"
 #include"AnimationCamera.h"
 
@@ -81,6 +82,8 @@ private:
 	ID3D11DepthStencilState* pUIDepthState;			// UI用深度テストの設定のポインタ
 	Wall* m_pWall;									// 壁オブジェクト
 	Enemy* m_pEnemy;								// 敵オブジェクト
+	Gimmick* m_pTrampoline;							//ギミック　トランポリン
+	Gimmick* m_pFireHydrant;						//ギミック　消火栓
 	GamePad* m_pGamePad;							// ゲームパッドのポインタ
 	AnimeCamera* m_aCamera;
 	bool m_AnimeStep;

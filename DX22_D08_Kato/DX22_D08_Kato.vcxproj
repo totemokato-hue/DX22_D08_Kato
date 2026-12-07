@@ -155,6 +155,7 @@
     <ClCompile Include="GameManager.cpp" />
     <ClCompile Include="GamePad.cpp" />
     <ClCompile Include="Geometory.cpp" />
+    <ClCompile Include="Gimmick.cpp" />
     <ClCompile Include="Goal.cpp" />
     <ClCompile Include="Ground.cpp" />
     <ClCompile Include="Input.cpp" />
@@ -191,6 +192,7 @@
     <ClInclude Include="GameManager.h" />
     <ClInclude Include="GamePad.h" />
     <ClInclude Include="Geometory.h" />
+    <ClInclude Include="Gimmick.h" />
     <ClInclude Include="Goal.h" />
     <ClInclude Include="Ground.h" />
     <ClInclude Include="Input.h" />

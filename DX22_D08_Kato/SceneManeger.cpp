@@ -18,6 +18,8 @@ SceneManeger::SceneManeger()
 	, pUIDepthState(nullptr)
 	, m_pWall(nullptr)
 	, m_pEnemy(nullptr)
+	, m_pTrampoline(nullptr)
+	, m_pFireHydrant(nullptr)
 	,m_aCamera(nullptr)
 	,m_AnimeStep(true)
 	,m_cameraPattern(1)
@@ -28,7 +30,19 @@ SceneManeger::SceneManeger()
 // デストラクタ
 SceneManeger::~SceneManeger()
 {
+	// トランポリン解放
+	if (m_pTrampoline)
+	{
+		delete m_pTrampoline;
+		m_pTrampoline = nullptr;
+	}
 
+	// 消火栓解放
+	if (m_pFireHydrant)
+	{
+		delete m_pFireHydrant;
+		m_pFireHydrant = nullptr;
+	}
 }
 
 // 初期化
@@ -110,6 +124,24 @@ void SceneManeger::InitManeger()
 	m_pEnemy->SetPos(5.0f, 1.0f, 20.0f);
 	m_pEnemy->SetScale(0.075f, 0.075f, 0.075f);
 	m_aCamera->SetEnemy(m_pEnemy);
+
+	//==================================================
+	// ギミック
+	//==================================================
+	// トランポリン生成
+	m_pTrampoline = new Gimmick(Gimmick::TRAMPOLINE);
+
+	m_pTrampoline->SetPos(-3.0f, 0.5f, 20.0f);
+	m_pTrampoline->SetScale(2.0f, 0.5f, 2.0f);
+
+	// 消火栓生成
+	m_pFireHydrant = new Gimmick(Gimmick::FIRE_HYDRANT);
+
+	m_pFireHydrant->SetPos(2.0f, 1.0f, 23.0f);
+	m_pFireHydrant->SetScale(1.0f, 2.0f, 1.0f);
+
+	// 右に90度方向転換
+	m_pFireHydrant->SetAngle(90.0f);
 
 	//==================================================
 	// UI用深度ステート
@@ -347,6 +379,10 @@ void SceneManeger::UpdateManeger()
 			m_pGround->Update();
 			m_pPlayer->Update();
 
+			// 移動前の座標を保存
+			DirectX::XMFLOAT3 oldPos =
+				m_pPlayer->GetPos();
+
 			// 発射後は追従カメラに切り替える
 			if (m_pPlayer->IsFlying())
 			{
@@ -367,6 +403,22 @@ void SceneManeger::UpdateManeger()
 			else
 			{
 				m_pCamera = m_pPlayerCamera;
+			}
+
+			// トランポリン更新
+			if (m_pTrampoline)
+			{
+				m_pTrampoline->Update(
+					m_pPlayer, oldPos
+				);
+			}
+
+			// 消火栓更新
+			if (m_pFireHydrant)
+			{
+				m_pFireHydrant->Update(
+					m_pPlayer, oldPos
+				);
 			}
 
 			// 選択したカメラを更新
@@ -524,12 +576,15 @@ void SceneManeger::DrawManeger()
 	m_pGround->Draw();
 	m_pPlayer->Draw();
 	m_pWall->Draw();
+	m_pTrampoline->Draw();
+	m_pFireHydrant->Draw();
 
 	//当たったら消えるもの
 	if (m_pEnemy)
 	{
 		m_pEnemy->Draw();
 	}
+
 }
 
 // シーン遷移
