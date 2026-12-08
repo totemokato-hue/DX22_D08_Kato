@@ -1376,6 +1376,7 @@ bool Player::Bounce(
 
 	return true;
 }
+
 // 消火栓の方向転換処理
 bool Player::ChangeDirection(float angle)
 {
@@ -1409,9 +1410,19 @@ bool Player::ChangeDirection(float angle)
 
 	m_oldmove = m_move;
 
+	// ★プレイヤーモデルの向きも変更
+	m_rotate.y += angle;
+
+	// 回転角度を0～360度に収める
+	m_rotate.y = fmodf(m_rotate.y, 360.0f);
+
+	if (m_rotate.y < 0.0f)
+	{
+		m_rotate.y += 360.0f;
+	}
+
 	return true;
 }
-
 
 void Player::UpdateCollision()
 {

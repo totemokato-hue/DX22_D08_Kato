@@ -2,6 +2,7 @@
 #include "player.h"
 #include "Geometory.h"
 #include "Input.h"
+#include <cmath>
 
 using namespace DirectX;
 
@@ -66,12 +67,18 @@ void Gimmick::Update(
     // 消火栓
     case FIRE_HYDRANT:
     {
+        // 水のアニメーション
+        m_waterTime += 0.1f;
+
+        // 水の当たり判定を更新
+        UpdateWaterCollision();
+
         Collision::Box playerBox =
             player->GetCollisionBox();
 
-        // プレイヤーとの当たり判定
+        // 消火栓本体ではなく水との当たり判定
         Collision::Result result =
-            Collision::Hit(playerBox, m_collision);
+            Collision::Hit(playerBox, m_waterCollision);
 
         if (result.isHit)
         {
@@ -86,7 +93,7 @@ void Gimmick::Update(
         }
         else
         {
-            // 離れたら再使用可能
+            // 水から離れたら再使用可能
             m_isTouch = false;
         }
 
@@ -129,11 +136,17 @@ void Gimmick::Draw()
     switch (m_type)
     {
     case TRAMPOLINE:
+
         Geometory::DrawBox();
         break;
 
     case FIRE_HYDRANT:
+
         Geometory::DrawBox();
+        break;
+
+        // 噴き出す水
+        DrawWater();
         break;
     }
 }
@@ -142,6 +155,7 @@ void Gimmick::Draw()
 void Gimmick::Reset()
 {
     m_isTouch = false;
+    m_waterTime = 0.0f;
 }
 
 // 座標設定
@@ -160,4 +174,84 @@ void Gimmick::SetScale(float x, float y, float z)
 
     // 当たり判定の大きさも更新
     m_collision.size = m_scale;
+}
+
+void Gimmick::UpdateWaterCollision()
+{
+    // 消火栓の上面座標
+    float top = m_pos.y + m_scale.y * 0.5f;
+
+    // 水の当たり判定の中心
+    m_waterCollision.center = XMFLOAT3(
+        m_pos.x,
+        top + m_waterHeight * 0.5f,
+        m_pos.z
+    );
+
+    // 水の当たり判定のサイズ
+    m_waterCollision.size = XMFLOAT3(
+        m_waterWidth,
+        m_waterHeight,
+        m_waterWidth
+    );
+}
+
+void Gimmick::DrawWater()
+{
+    UpdateWaterCollision();
+
+    // 水の噴出口
+    float top = m_pos.y + m_scale.y * 0.5f;
+
+    // 水の描画本数
+    constexpr int WATER_COUNT = 60;
+
+    for (int i = 0; i < WATER_COUNT; i++)
+    {
+        float angle =
+            i * XM_2PI / WATER_COUNT;
+
+        // 水の広がり
+        float radius = m_waterWidth * 0.4f;
+
+        // 水が上に流れるアニメーション
+        float height = fmodf(
+            m_waterTime + i * 0.17f,
+            m_waterHeight
+        );
+
+        float x = m_pos.x + cosf(angle) * radius;
+        float z = m_pos.z + sinf(angle) * radius;
+
+        XMFLOAT3 start(
+            x,
+            top + height,
+            z
+        );
+
+        XMFLOAT3 end(
+            x,
+            top + fminf(height + 0.4f, m_waterHeight),
+            z
+        );
+
+        // 水色の線を描画
+        Geometory::AddLine(
+            start,
+            end,
+            XMFLOAT4(0.2f, 0.7f, 1.0f, 1.0f)
+        );
+    }
+
+#ifdef _DEBUG
+
+    // 水の当たり判定を表示
+    Collision::Draw(
+        m_waterCollision,
+        XMFLOAT4(0.0f, 1.0f, 1.0f, 1.0f)
+    );
+
+#endif
+
+    Geometory::DrawLines();
 }
