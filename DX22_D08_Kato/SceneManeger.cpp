@@ -506,30 +506,39 @@ void SceneManeger::UpdateManeger()
 		}
 
 		// 敵の更新
-		if (m_pEnemy && m_pEnemy->IsAlive())
+		if (m_pEnemy)
 		{
+			// 倒された後も更新する
 			m_pEnemy->Update();
 
-			// プレイヤーと敵の当たり判定
-			Collision::Box playerCollision =
-				m_pPlayer->GetCollisionBox();
-
-			Collision::Box enemyCollision =
-				m_pEnemy->GetCollisionBox();
-
-			Collision::Result result =
-				Collision::Hit(playerCollision, enemyCollision);
-
-			if (result.isHit)
+			// 倒される前だけ当たり判定を行う
+			if (m_pEnemy->IsAlive() &&
+				m_pPlayer->IsFlying())
 			{
-				//0.5秒止める(プレイヤーとカメラのUpdate)
-				m_pHitStop->StartHitStop(0.5f);
-				// 敵を消す
-				m_pEnemy->Hit();
+				Collision::Box playerCollision =
+					m_pPlayer->GetCollisionBox();
+
+				Collision::Box enemyCollision =
+					m_pEnemy->GetCollisionBox();
+
+				Collision::Result result =
+					Collision::Hit(
+						playerCollision,
+						enemyCollision
+					);
+
+				if (result.isHit)
+				{
+					// ヒットストップ
+					m_pHitStop->StartHitStop(0.5f);
+
+					// プレイヤーの進行方向に敵を吹き飛ばす
+					m_pEnemy->Hit(
+						m_pPlayer->GetVelocity()
+					);
+				}
 			}
 		}
-
-
 
 		if (m_pPowerGauge)
 		{

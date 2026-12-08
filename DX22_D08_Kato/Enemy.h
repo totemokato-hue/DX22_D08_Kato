@@ -18,6 +18,14 @@ private:
 
     HitStop* m_pHitStop;
 
+    // 吹き飛び処理用
+    DirectX::XMFLOAT3 m_velocity{};
+    DirectX::XMFLOAT3 m_rotate{};
+    DirectX::XMFLOAT3 m_startPos{};
+
+    // 吹き飛び中か
+    bool m_isFlying = false;
+
 public:
     Enemy();
     ~Enemy();
@@ -38,7 +46,7 @@ public:
         return m_isAlive;
     }
 
-    void Hit();   //プレイヤーに当たったか
+    void Hit(const DirectX::XMFLOAT3& velocity);
     void Reset(); // 敵を復活させる
 
     void SetHitStop(HitStop* pHitStop);
