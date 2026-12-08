@@ -58,21 +58,40 @@ void CameraPlayer::Update()
     // カメラ設定
 
 
+    // カメラ設定
+    float targetRadius = m_radius;
+    float targetHeight = height;
+    float targetLookHeight = lookHeight;
+    float targetLookRadius = lookRadius;
+
     if (m_Shot == 1) //SHOT_ANGLE
     {
-        m_radius = 7.0f;
-        lookHeight = 0.5f;
-        height = 2.5;
-        lookRadius = 10.0f;
+        targetRadius = 7.0f;
+        targetHeight = 2.5f;
+        targetLookHeight = 0.5f;
+        targetLookRadius = 10.0f;
     }
 
     if (m_Shot == 2)//SHOT_POWER
     {
-        m_radius = 4.0f;
-        lookHeight = 1.5f;
-        height = 3.0f;
-        lookRadius = 20.0f;
+        targetRadius = 4.0f;
+        targetHeight = 3.0f;
+        targetLookHeight = 1.5f;
+        targetLookRadius = 20.0f;
     }
+    // 補間速度
+    constexpr float fixedspeed = 0.1f;
+
+    // 現在値から目標値へ徐々に近づける
+    m_radius += (targetRadius - m_radius) * fixedspeed;
+
+    height += (targetHeight - height) * fixedspeed;
+
+    lookHeight +=
+        (targetLookHeight - lookHeight) * fixedspeed;
+
+    lookRadius +=
+        (targetLookRadius - lookRadius) * fixedspeed;
     // カメラ位置
     // プレイヤーの後ろ、少し右、少し上
     m_pos.x =

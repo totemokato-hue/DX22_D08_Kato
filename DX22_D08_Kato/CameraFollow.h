@@ -51,4 +51,6 @@ private:
     float m_distance;               // プレイヤーからの距離
     float m_height;                 // プレイヤーからの高さ
     Player* m_pPlayer;              // プレイヤーのポインター
+    bool m_isDown;                  // 下降が始まったか
+    float m_descentStartY = 1.0f;   //下降開始時のプレイヤーの高さ
 };

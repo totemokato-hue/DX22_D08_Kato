@@ -34,7 +34,8 @@ private:
 	float m_time;                    // パワーゲージの現在値
 	bool plus;                       // ゲージ増加・減少の切り替え
 	Collision::Box m_collision;      // 当たり判定ボックス
-
+	int m_flyFrame;					 //何フレーム飛んでいるか
+	int m_totalFrame;				 //全体で何フレーム飛んでいるか
 	// 当たり判定のサイズ
 	static constexpr float COLLISION_WIDTH = 1.0f;
 	static constexpr float COLLISION_HEIGHT = 2.5f;
@@ -196,6 +197,10 @@ public:
 	// 消火栓
 	bool ChangeDirection(float angle);
 
+	//Hitしたか判定
+	bool GetHit();
+
+	float GetflyLength();
 private:
 	// 予測線用のモデル情報
 	struct PredictArrow

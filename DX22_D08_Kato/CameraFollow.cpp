@@ -59,12 +59,65 @@ void CameraFollow::Update()
         m_direction.y = 0.0f;
         m_direction.z = velocity.z / length;
     }
+    // 発射前は通常の距離に戻す
+    if (m_pPlayer->IsAiming())
+    {
+        m_isDown = false;
+        m_distance = 4.0f;
+    }
+    if (m_pPlayer->IsFlying())
+    {
+        if (velocity.y > 0.0f)
+        {
+            m_isDown = false;
+            m_distance = 7.0f;
+        }
+        // 下降を開始した瞬間
+        if (velocity.y < 0.0f && !m_isDown)
+        {
+            m_isDown = true;
+            m_descentStartY = pos.y;
+            m_distance = 7.0f;
+        }
 
-    // プレイヤーの後ろにカメラを配置
-    m_pos.x = pos.x - m_direction.x * m_distance;
-    m_pos.y = pos.y + m_height;
-    m_pos.z = pos.z - m_direction.z * m_distance;
+        // 下降中だけズームする
+        if (m_isDown)
+        {
+            constexpr float groundY = 1.0f;
 
-    // プレイヤーを見る
-    m_look = pos;
+            // 下降開始から着地までの高さ
+            float totalHeight =
+                m_descentStartY - groundY;
+
+            float t = 0.0f;
+
+            if (totalHeight > 0.0001f)
+            {
+                t = (m_descentStartY - pos.y)
+                    / totalHeight;
+            }
+
+            // 0.0～1.0に制限
+            if (t < 0.0f) t = 0.0f;
+            if (t > 1.0f) t = 1.0f;
+
+            // 滑らかにズーム
+            float ease = t * t * (3.0f - 2.0f * t);
+
+            m_distance = 7.0f - 3.0f * ease;
+
+            // 着地したら距離4にする
+            if (m_pPlayer->GetHit())
+            {
+                m_distance = 4.0f;
+            }
+        }
+        // プレイヤーの後ろにカメラを配置
+        m_pos.x = pos.x - m_direction.x * m_distance;
+        m_pos.y = pos.y + m_height;
+        m_pos.z = pos.z - m_direction.z * m_distance;
+
+        // プレイヤーを見る
+        m_look = pos;
+    }
 }

@@ -47,6 +47,8 @@ Player::Player()
 	, m_rotateset(0.0f)
 	, m_Maneger(nullptr)
 	,m_cRotate(0.0f, 0.0f, 0.0f)
+	,m_flyFrame(0)
+	,m_totalFrame(1)
 {
 	m_pModel = new Model();
 
@@ -127,6 +129,8 @@ void Player::initialize()
 	Player::SetPos(0.0f, 1.0f, -6.0f);
 	m_collision = { DirectX::XMFLOAT3(0.0f,1.0f,-6.0f),DirectX::XMFLOAT3(1.0f,1.0f,1.0f) };
 	m_rotateset = 0.0f;
+	m_flyFrame = 0;
+	m_totalFrame = 1;
 }
 
 /**
@@ -1415,6 +1419,25 @@ bool Player::ChangeDirection(float angle)
 	m_rotate.y = angle;
 
 	return true;
+}
+bool Player::GetHit()
+{
+	return m_isHit;
+}
+float Player::GetflyLength()
+{
+	if (m_totalFrame <= 0)
+	{
+		return 0.0f;
+	}
+
+	float t = static_cast<float>(m_flyFrame) / m_totalFrame;
+
+	if (t > 1.0f)
+	{
+		t = 1.0f;
+	}
+	return t;
 }
 void Player::UpdateCollision()
 {

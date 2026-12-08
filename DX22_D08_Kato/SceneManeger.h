@@ -98,6 +98,7 @@ private:
 	float m_currentTime;                            //現在の時間
 	float m_prevTime;                               //前の時間
 	float m_deltaTime;                              //経過時間
+	bool GameClear;									//ゲームがクリアされているかどうか
 
 	//==================================================
 	// メンバ関数

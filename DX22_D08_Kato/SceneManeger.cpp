@@ -47,6 +47,7 @@ SceneManeger::SceneManeger()
 	, m_pFireHydrant(nullptr)
 	,m_pHitStop(nullptr)
 	,m_cameraPattern(1)
+	,GameClear(false)
 {
 
 }
@@ -346,244 +347,250 @@ void SceneManeger::Destructor()
 // 更新
 void SceneManeger::UpdateManeger()
 {
+	if (IsKeyTrigger(VK_ESCAPE))
+	{
+		RestartGame();
+	}
 	m_prevTime = m_currentTime;
 	m_currentTime = timeGetTime();
 	m_deltaTime = (m_currentTime - m_prevTime) / 1000;
 	m_pHitStop->Update(m_deltaTime);
 
-	if (m_AnimeStep == true)
+	if (GameClear == false)
 	{
-		switch (m_cameraPattern)
+		if (m_AnimeStep == true)
 		{
-		case 1:
-			// Pattern1：プレイヤーの周囲を回転
-			m_aCamera->PatternUpdate4();
-
-			if (m_aCamera->Anime == false)
+			switch (m_cameraPattern)
 			{
-				m_aCamera->StartAnime();
-				m_cameraPattern = 2;
-			}
-			break;
+			case 1:
+				// Pattern1：プレイヤーの周囲を回転
+				m_aCamera->PatternUpdate4();
 
-		case 2:
-			// Pattern2：敵からプレイヤーへ移動
-			m_aCamera->PatternUpdate3();
-
-			if (m_aCamera->Anime == false)
-			{
-				m_aCamera->StartAnime();
-				m_cameraPattern = 3;
-
-			}
-			break;
-		case 3:
-			m_aCamera->PatternUpdate1();
-			if (m_aCamera->Anime == false)
-			{
-				m_aCamera->StartAnime();
-				m_AnimeStep = false;
-				m_nScene = ShotMode;
-				m_pCamera = m_pPlayerCamera;
-				if (m_timeMeter) m_timeMeter->Start();
-			}
-			break;
-
-		}
-	}
-	if (m_AnimeStep == false)
-	{
-		switch (m_sceneType)
-		{
-		case SceneType::SCENE_TITLE:
-			// タイトルの更新
-			return;
-
-		case SceneType::SCENE_RESULT:
-			// リザルトの更新
-			m_pSceneResult->Update();
-			if (m_pSceneResult->IsRestart())
-			{
-				RestartGame();
-			}
-			return;
-
-		case SceneType::SCENE_GAME:
-			// 既存のゲーム更新処理へ進む
-			break;
-		}
-
-		//射撃モードとカメラモードの切り替え
-		if (IsKeyTrigger('M'))
-		{
-			if (m_nScene == ShotMode)
-			{
-				// 角度調整中のみTopCameraに移行可能
-				if (m_pPlayer->IsAngleAdjusting())
+				if (m_aCamera->Anime == false)
 				{
-					m_nScene = F_CameraMode;
+					m_aCamera->StartAnime();
+					m_cameraPattern = 2;
+				}
+				break;
 
-					// 予測軌道の始点に戻す
-					m_tCamera->RestPathPosition();
+			case 2:
+				// Pattern2：敵からプレイヤーへ移動
+				m_aCamera->PatternUpdate3();
+
+				if (m_aCamera->Anime == false)
+				{
+					m_aCamera->StartAnime();
+					m_cameraPattern = 3;
+
+				}
+				break;
+			case 3:
+				m_aCamera->PatternUpdate1();
+				if (m_aCamera->Anime == false)
+				{
+					m_aCamera->StartAnime();
+					m_AnimeStep = false;
+					m_nScene = ShotMode;
+					m_pCamera = m_pPlayerCamera;
+					if (m_timeMeter) m_timeMeter->Start();
+				}
+				break;
+
+			}
+		}
+		if (m_AnimeStep == false)
+		{
+			switch (m_sceneType)
+			{
+			case SceneType::SCENE_TITLE:
+				// タイトルの更新
+				return;
+
+			case SceneType::SCENE_RESULT:
+				// リザルトの更新
+				m_pSceneResult->Update();
+				if (m_pSceneResult->IsRestart())
+				{
+					RestartGame();
+				}
+				return;
+
+			case SceneType::SCENE_GAME:
+				// 既存のゲーム更新処理へ進む
+				break;
+			}
+
+			//射撃モードとカメラモードの切り替え
+			if (IsKeyTrigger('M'))
+			{
+				if (m_nScene == ShotMode)
+				{
+					// 角度調整中のみTopCameraに移行可能
+					if (m_pPlayer->IsAngleAdjusting())
+					{
+						m_nScene = F_CameraMode;
+
+						// 予測軌道の始点に戻す
+						m_tCamera->RestPathPosition();
+					}
+				}
+				else if (m_nScene == F_CameraMode)
+				{
+					// 射撃モードに戻る
+					m_nScene = ShotMode;
 				}
 			}
-			else if (m_nScene == F_CameraMode)
+			//シーン切り替え
+			switch (m_nScene)
 			{
-				// 射撃モードに戻る
-				m_nScene = ShotMode;
-			}
-		}
-		//シーン切り替え
-		switch (m_nScene)
-		{
 
-			//正面のトップカメラ
-		case F_CameraMode:
-			m_tCamera->Update();
-			m_pPlayer->Update();
-			break;
-
-
-
-		case ShotMode:
-			m_pGround->Update();
-
-			// プレイヤーが移動する前に座標を保存
-			DirectX::XMFLOAT3 oldPos =
-				m_pPlayer->GetPos();
-
-			if (!m_pHitStop->IsHitStopActive())
-			{
+				//正面のトップカメラ
+			case F_CameraMode:
+				m_tCamera->Update();
 				m_pPlayer->Update();
-			}
+				break;
 
-			// 発射後は追従カメラに切り替える
-			if (m_pPlayer->IsFlying())
-			{
-				m_isFollowCamera = true;
-			}
 
-			// 発射前の状態に戻ったら通常カメラに戻す
-			if (m_pPlayer->IsAiming())
-			{
-				m_isFollowCamera = false;
-			}
 
-			// 使用するカメラを選択
-			if (m_isFollowCamera)
-			{
-				m_pCamera = m_pFollowCamera;
-			}
-			else
-			{
-				m_pCamera = m_pPlayerCamera;
-			}
+			case ShotMode:
+				m_pGround->Update();
 
-			// トランポリン更新
-			if (m_pTrampoline)
-			{
-				m_pTrampoline->Update(
-					m_pPlayer, oldPos
-				);
-			}
+				// プレイヤーが移動する前に座標を保存
+				DirectX::XMFLOAT3 oldPos =
+					m_pPlayer->GetPos();
 
-			// 消火栓更新
-			if (m_pFireHydrant)
-			{
-				m_pFireHydrant->Update(
-					m_pPlayer, oldPos
-				);
-			}
-
-			if (!m_pHitStop->IsHitStopActive()) {
-				// 選択したカメラを更新
-				m_pCamera->Update();
-			}
-
-			m_pWall->Update();
-			break;
-
-		}
-
-		// 敵の更新
-		if (m_pEnemy)
-		{
-			// 倒された後も更新する
-			m_pEnemy->Update();
-
-			// 倒される前だけ当たり判定を行う
-			if (m_pEnemy->IsAlive() &&
-				m_pPlayer->IsFlying())
-			{
-				Collision::Box playerCollision =
-					m_pPlayer->GetCollisionBox();
-
-				Collision::Box enemyCollision =
-					m_pEnemy->GetCollisionBox();
-
-				Collision::Result result =
-					Collision::Hit(
-						playerCollision,
-						enemyCollision
-					);
-
-				if (result.isHit)
+				if (!m_pHitStop->IsHitStopActive())
 				{
-					// ヒットストップ
-					m_pHitStop->StartHitStop(0.5f);
+					m_pPlayer->Update();
+				}
 
-					// プレイヤーの進行方向に敵を吹き飛ばす
-					m_pEnemy->Hit(
-						m_pPlayer->GetVelocity()
+				// 発射後は追従カメラに切り替える
+				if (m_pPlayer->IsFlying())
+				{
+					m_isFollowCamera = true;
+				}
+
+				// 発射前の状態に戻ったら通常カメラに戻す
+				if (m_pPlayer->IsAiming())
+				{
+					m_isFollowCamera = false;
+				}
+
+				// 使用するカメラを選択
+				if (m_isFollowCamera)
+				{
+					m_pCamera = m_pFollowCamera;
+				}
+				else
+				{
+					m_pCamera = m_pPlayerCamera;
+				}
+
+				// トランポリン更新
+				if (m_pTrampoline)
+				{
+					m_pTrampoline->Update(
+						m_pPlayer, oldPos
 					);
 				}
+
+				// 消火栓更新
+				if (m_pFireHydrant)
+				{
+					m_pFireHydrant->Update(
+						m_pPlayer, oldPos
+					);
+				}
+
+				if (!m_pHitStop->IsHitStopActive()) {
+					// 選択したカメラを更新
+					m_pCamera->Update();
+				}
+
+				m_pWall->Update();
+				break;
+
+			}
+
+			// 敵の更新
+			if (m_pEnemy)
+			{
+				// 倒された後も更新する
+				m_pEnemy->Update();
+
+				// 倒される前だけ当たり判定を行う
+				if (m_pEnemy->IsAlive() &&
+					m_pPlayer->IsFlying())
+				{
+					Collision::Box playerCollision =
+						m_pPlayer->GetCollisionBox();
+
+					Collision::Box enemyCollision =
+						m_pEnemy->GetCollisionBox();
+
+					Collision::Result result =
+						Collision::Hit(
+							playerCollision,
+							enemyCollision
+						);
+
+					if (result.isHit)
+					{
+						// ヒットストップ
+						m_pHitStop->StartHitStop(0.5f);
+
+						// プレイヤーの進行方向に敵を吹き飛ばす
+						m_pEnemy->Hit(
+							m_pPlayer->GetVelocity()
+						);
+					}
+				}
+			}
+
+			if (m_pPowerGauge)
+			{
+				m_pPowerGauge->Update();
+			}
+
+			//それぞれの当たり判定を取得
+			Collision::Box playerCollision = m_pPlayer->GetCollisionBox();
+			Collision::Box wallCollision = m_pWall->GetCollisionBox();
+
+			//当たり判定をもとに衝突判定を実施
+			Collision::Result result = Collision::Hit(playerCollision, wallCollision);
+
+			if (result.isHit) {
+				m_pPlayer->Hit();
+			}
+
+			if (m_timeMeter)
+			{
+				// 仮：60FPS固定
+				m_timeMeter->Update(1.0f / 60.0f);
+			}
+
+			//＝＝＝ゲームクリア判定＝＝＝
+			if (/* ゴールに到達した場合 */0)
+			{
+				m_pGameManager->GameClear();
+			}
+
+			//＝＝＝ゲームオーバー判定＝＝＝
+			if (/* ゲームオーバー条件を満たした場合 */0)
+			{
+				m_pGameManager->GameOver();
+			}
+
+			//＝＝＝リザルトシーンへの切り替え＝＝＝
+			if (m_pGameManager->IsGameClear() ||
+				m_pGameManager->IsGameOver())
+			{
+				// SceneResultへ切り替える処理
+				ChangeScene(SceneType::SCENE_RESULT);
+				return;
 			}
 		}
-
-		if (m_pPowerGauge)
-		{
-			m_pPowerGauge->Update();
-		}
-
-		//それぞれの当たり判定を取得
-		Collision::Box playerCollision = m_pPlayer->GetCollisionBox();
-		Collision::Box wallCollision = m_pWall->GetCollisionBox();
-
-		//当たり判定をもとに衝突判定を実施
-		Collision::Result result = Collision::Hit(playerCollision, wallCollision);
-
-		if (result.isHit) {
-			m_pPlayer->Hit();
-		}
-
-		if (m_timeMeter)
-		{
-			// 仮：60FPS固定
-			m_timeMeter->Update(1.0f / 60.0f);
-		}
-
-		//＝＝＝ゲームクリア判定＝＝＝
-		if (/* ゴールに到達した場合 */0)
-		{
-			m_pGameManager->GameClear();
-		}
-
-		//＝＝＝ゲームオーバー判定＝＝＝
-		if (/* ゲームオーバー条件を満たした場合 */0)
-		{
-			m_pGameManager->GameOver();
-		}
-
-		//＝＝＝リザルトシーンへの切り替え＝＝＝
-		if (m_pGameManager->IsGameClear() ||
-			m_pGameManager->IsGameOver())
-		{
-			// SceneResultへ切り替える処理
-			ChangeScene(SceneType::SCENE_RESULT);
-			return;
-		}
 	}
-
 }
 
 void SceneManeger::DrawManeger()
@@ -773,11 +780,17 @@ void SceneManeger::UIDraw()
 // リスタート
 void SceneManeger::RestartGame()
 {
+	//クリア状態リセット
+	GameClear = false;
 	// ゲームの進行状態をリセット
 	m_pGameManager->Reset();
 
-	// プレイヤーの状態をリセット
+	//カメラリセット
+	m_isFollowCamera = false;
+	m_pCamera = m_pPlayerCamera;
 
+	// プレイヤーの状態をリセット
+	m_pPlayer->initialize();
 	// 敵の状態をリセット
 	m_pEnemy->Reset();
 
@@ -787,7 +800,8 @@ void SceneManeger::RestartGame()
 		m_timeMeter->Reset();
 		m_timeMeter->Start();
 	}
-
+	// 射撃モードへ戻す
+	m_nScene = ShotMode;
 	// ゲームシーンへ切り替え
 	ChangeScene(SceneType::SCENE_GAME);
 }

@@ -6,7 +6,7 @@
 
 
 TopCamera::TopCamera()
-    :m_Point(nullptr), m_pPlayer(nullptr), m_pathDistance(0.0f), m_fixedY(8.0f), m_currentSpeed(0.0f)
+    :m_Point(nullptr), m_pPlayer(nullptr), m_pathDistance(0.0f), m_fixedY(10.0f), m_currentSpeed(0.0f)
     , m_acceleration(0.01f)
     , m_maxSpeed(1.0f)
     , m_previousDirection(0)
@@ -144,9 +144,9 @@ void TopCamera::Update()
     //----------------------------------
 
     // 始点より前には進まない
-    if (m_pathDistance < 0.0f)
+    if (m_pathDistance < -5.0f)
     {
-        m_pathDistance = 0.0f;
+        m_pathDistance = -5.0f;
     }
 
     // 終点より先には進まない
@@ -162,11 +162,42 @@ void TopCamera::Update()
     auto Sample = [&](float distance) -> XMFLOAT3
         {
             // 始点
-            if (distance <= 0.0f)
+            if (distance < 0.0f)
+            {
+                // 最初の水平方向に進んでいる区間を探す
+                std::size_t next = 1;
+
+                while (next < points.size() &&
+                    distances[next] < 0.0001f)
+                {
+                    ++next;
+                }
+
+                if (next >= points.size())
+                {
+                    return points.front();
+                }
+
+                // 予測線の開始方向を逆向きに延長
+                float t = distance / distances[next];
+
+                XMFLOAT3 result;
+
+                result.x = points.front().x +
+                    (points[next].x - points.front().x) * t;
+
+                result.y = points.front().y;
+
+                result.z = points.front().z +
+                    (points[next].z - points.front().z) * t;
+
+                return result;
+            }
+            // 開始地点
+            if (distance == 0.0f)
             {
                 return points.front();
             }
-
             // 終点
             if (distance >= totalLength)
             {
@@ -297,18 +328,32 @@ void TopCamera::Update()
     }
 
     // カメラの見下ろす角度（度）
-    constexpr float cameraAngle = 45.0f;
+    static float cameraAngle = 37.0f;
+    // カメラの見下ろす角度（度）
+    if (IsKeyPress('K'))
+    {
+        cameraAngle += 1;
+
+    }
+    if (IsKeyPress('I'))
+    {
+        cameraAngle -= 1;
+    }
+
+    //下限補正
+    if (cameraAngle < 30)
+    {
+        cameraAngle = 30;
+    }
+    //上限補正
+    if (cameraAngle > 60)
+    {
+        cameraAngle = 60;
+    }
 
     // 角度から注視点のY座標を計算
     m_look.y = m_pos.y -
         tanf(DirectX::XMConvertToRadians(cameraAngle)) * lookAhead;
-
-
-    
-
-    
-
-
 }
 void TopCamera::SetForcus(ForcusPoint* point)
 {
