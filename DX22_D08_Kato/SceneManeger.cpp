@@ -437,13 +437,14 @@ void SceneManeger::UpdateManeger()
 		case ShotMode:
 			m_pGround->Update();
 
-			if (!m_pHitStop->IsHitStopActive()) {
-				m_pPlayer->Update();
-			}
-
-			// 移動前の座標を保存
+			// プレイヤーが移動する前に座標を保存
 			DirectX::XMFLOAT3 oldPos =
 				m_pPlayer->GetPos();
+
+			if (!m_pHitStop->IsHitStopActive())
+			{
+				m_pPlayer->Update();
+			}
 
 			// 発射後は追従カメラに切り替える
 			if (m_pPlayer->IsFlying())

@@ -1308,14 +1308,14 @@ bool Player::Bounce(
 	const Collision::Box& trampoline,
 	const DirectX::XMFLOAT3& oldPos)
 {
-	// 発射後の移動中のみ反応
+	// 発射後のみ反応する
 	if (m_shotStep != SHOT_MOVE)
 	{
 		return false;
 	}
 
-	// 上昇中は反応しない
-	if (m_move.y > 0.0f)
+	// 落下中のみ反応する
+	if (m_pos.y >= oldPos.y)
 	{
 		return false;
 	}
@@ -1331,13 +1331,13 @@ bool Player::Bounce(
 	float bottom = m_pos.y - halfHeight;
 	float oldBottom = oldPos.y - halfHeight;
 
-	// 上から乗ったか判定
+	// 上面を通過したか判定
 	if (oldBottom < top || bottom > top)
 	{
 		return false;
 	}
 
-	// X方向とZ方向の距離
+	// XZ方向の距離
 	float dx = fabsf(m_pos.x - trampoline.center.x);
 	float dz = fabsf(m_pos.z - trampoline.center.z);
 
@@ -1347,23 +1347,28 @@ bool Player::Bounce(
 	float depth =
 		(m_collision.size.z + trampoline.size.z) * 0.5f;
 
-	// トランポリンの範囲外なら反応しない
+	// 範囲外なら反応しない
 	if (dx > width || dz > depth)
 	{
 		return false;
 	}
 
-	// 座標補正
+	// トランポリンの上に座標を補正
 	m_pos.y = top + halfHeight;
 
-	// 発射パワーの半分で跳ね返る
+	// 地面判定で消された移動量を復元
+	if (m_isHit)
+	{
+		m_move.x = m_oldmove.x;
+		m_move.z = m_oldmove.z;
+	}
+
+	// 最初の発射パワーの半分で跳ねる
 	m_move.y = m_shotPower * 0.5f;
 
 	// 停止状態を解除
 	m_isHit = false;
 	m_isStop = false;
-
-	// 移動状態を維持
 	m_shotStep = SHOT_MOVE;
 
 	// 当たり判定の更新
@@ -1371,7 +1376,6 @@ bool Player::Bounce(
 
 	return true;
 }
-
 // 消火栓の方向転換処理
 bool Player::ChangeDirection(float angle)
 {
