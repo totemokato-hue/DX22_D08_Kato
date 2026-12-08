@@ -110,12 +110,15 @@ void Enemy::SetPos(float x, float y, float z)
 {
     m_pos = XMFLOAT3(x, y, z);
     m_collision.center = m_pos;
+    m_collision.center.y += 1.0f;
 }
 
 void Enemy::SetScale(float x, float y, float z)
 {
     m_scale = XMFLOAT3(x, y, z);
-    m_collision.size = m_scale;
+    m_collision.size.x = 10.0f * m_scale.x;
+    m_collision.size.y = 30.0f * m_scale.y;
+    m_collision.size.z = 10.0f * m_scale.z;
 }
 
 void Enemy::Hit()
