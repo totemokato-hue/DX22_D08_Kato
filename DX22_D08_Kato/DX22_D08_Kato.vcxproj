@@ -152,7 +152,9 @@
     <ClCompile Include="DirectX.cpp" />
     <ClCompile Include="Enemy.cpp" />
     <ClCompile Include="ForcusPoint.cpp" />
+    <ClCompile Include="GameClear.cpp" />
     <ClCompile Include="GameManager.cpp" />
+    <ClCompile Include="GameOver.cpp" />
     <ClCompile Include="GamePad.cpp" />
     <ClCompile Include="Geometory.cpp" />
     <ClCompile Include="Gimmick.cpp" />
@@ -191,7 +193,9 @@
     <ClInclude Include="DirectX.h" />
     <ClInclude Include="Enemy.h" />
     <ClInclude Include="ForcusPoint.h" />
+    <ClInclude Include="GameClear.h" />
     <ClInclude Include="GameManager.h" />
+    <ClInclude Include="GameOver.h" />
     <ClInclude Include="GamePad.h" />
     <ClInclude Include="Geometory.h" />
     <ClInclude Include="Gimmick.h" />

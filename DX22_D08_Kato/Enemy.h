@@ -50,5 +50,6 @@ public:
     void Reset(); // “G‚ð•œŠˆ‚³‚¹‚é
 
     void SetHitStop(HitStop* pHitStop);
+    bool GetHit();
 };
 

@@ -250,3 +250,8 @@ void Enemy::SetHitStop(HitStop* pHitStop)
 {
     m_pHitStop = pHitStop;
 }
+
+bool Enemy::GetHit()
+{
+    return m_isAlive;
+}

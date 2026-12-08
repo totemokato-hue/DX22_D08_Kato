@@ -3,7 +3,8 @@
 //＝＝＝インクルード＝＝＝
 #include "Scene.h"
 #include"Gimmick.h"
-
+#include"GameClear.h"
+#include"GameOver.h"
 //＝＝＝前方宣言＝＝＝
 class GameManager;
 class SceneResult;
@@ -93,6 +94,8 @@ private:
 	AnimeCamera* m_aCamera;							// アニメーションカメラ
 	TimeMeter* m_timeMeter;							// タイムメーター
 	HitStop* m_pHitStop;                            //ヒットストップ
+	GameClearUI* m_GameClearUI;						//ゲームクリアUI
+	GameOverUI* m_GameOverUI;						//ゲームオーバーUI
 	bool m_AnimeStep;								// 開始演出のフラグ
 	int m_cameraPattern = 1;						// カメラ演出パターン
 	float m_currentTime;                            //現在の時間

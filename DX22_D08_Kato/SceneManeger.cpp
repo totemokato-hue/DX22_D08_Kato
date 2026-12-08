@@ -48,6 +48,8 @@ SceneManeger::SceneManeger()
 	,m_pHitStop(nullptr)
 	,m_cameraPattern(1)
 	,GameClear(false)
+	,m_GameClearUI(nullptr)
+	,m_GameOverUI(nullptr)
 {
 
 }
@@ -197,6 +199,15 @@ void SceneManeger::InitManeger()
 	//==================================================
 	UIDepthInit();
 
+	//==================================================
+	//ゲームクリアUI
+	//==================================================
+	m_GameClearUI = new GameClearUI;
+
+	//==================================================
+	//ゲームオーバーUI
+	//==================================================
+	m_GameOverUI = new GameOverUI;
 }
 
 // デストラクタ(実質)
@@ -342,6 +353,24 @@ void SceneManeger::Destructor()
 	// 状態初期化
 	//==================================================
 	m_isFollowCamera = false;
+
+	//==================================================
+	// ゲームクリアUI
+	//==================================================
+	if (m_GameClearUI)
+	{
+		delete m_GameClearUI;
+		m_GameClearUI = nullptr;
+	}
+	//==================================================
+	// ゲームオーバーUI
+	//==================================================
+
+	if (m_GameOverUI)
+	{
+		delete m_GameOverUI;
+		m_GameOverUI = nullptr;
+	}
 }
 
 // 更新
@@ -351,6 +380,8 @@ void SceneManeger::UpdateManeger()
 	{
 		RestartGame();
 	}
+	bool pHit = m_pPlayer->GetHit();
+	bool eAlive = m_pEnemy->GetHit();
 	m_prevTime = m_currentTime;
 	m_currentTime = timeGetTime();
 	m_deltaTime = (m_currentTime - m_prevTime) / 1000;
@@ -512,40 +543,7 @@ void SceneManeger::UpdateManeger()
 
 			}
 
-			// 敵の更新
-			if (m_pEnemy)
-			{
-				// 倒された後も更新する
-				m_pEnemy->Update();
-
-				// 倒される前だけ当たり判定を行う
-				if (m_pEnemy->IsAlive() &&
-					m_pPlayer->IsFlying())
-				{
-					Collision::Box playerCollision =
-						m_pPlayer->GetCollisionBox();
-
-					Collision::Box enemyCollision =
-						m_pEnemy->GetCollisionBox();
-
-					Collision::Result result =
-						Collision::Hit(
-							playerCollision,
-							enemyCollision
-						);
-
-					if (result.isHit)
-					{
-						// ヒットストップ
-						m_pHitStop->StartHitStop(0.5f);
-
-						// プレイヤーの進行方向に敵を吹き飛ばす
-						m_pEnemy->Hit(
-							m_pPlayer->GetVelocity()
-						);
-					}
-				}
-			}
+			
 
 			if (m_pPowerGauge)
 			{
@@ -570,17 +568,18 @@ void SceneManeger::UpdateManeger()
 			}
 
 			//＝＝＝ゲームクリア判定＝＝＝
-			if (/* ゴールに到達した場合 */0)
+			if (pHit == true && eAlive == false)
 			{
-				m_pGameManager->GameClear();
+				//m_pGameManager->GameClear();
+				GameClear = true;
 			}
 
 			//＝＝＝ゲームオーバー判定＝＝＝
-			if (/* ゲームオーバー条件を満たした場合 */0)
+			if (pHit == true && eAlive == true)
 			{
-				m_pGameManager->GameOver();
+				//m_pGameManager->GameOver();
+				GameClear = false;
 			}
-
 			//＝＝＝リザルトシーンへの切り替え＝＝＝
 			if (m_pGameManager->IsGameClear() ||
 				m_pGameManager->IsGameOver())
@@ -591,10 +590,45 @@ void SceneManeger::UpdateManeger()
 			}
 		}
 	}
+	// 敵の更新
+	if (m_pEnemy)
+	{
+		// 倒された後も更新する
+		m_pEnemy->Update();
+
+		// 倒される前だけ当たり判定を行う
+		if (m_pEnemy->IsAlive() &&
+			m_pPlayer->IsFlying())
+		{
+			Collision::Box playerCollision =
+				m_pPlayer->GetCollisionBox();
+
+			Collision::Box enemyCollision =
+				m_pEnemy->GetCollisionBox();
+
+			Collision::Result result =
+				Collision::Hit(
+					playerCollision,
+					enemyCollision
+				);
+
+			if (result.isHit)
+			{
+				// ヒットストップ
+				m_pHitStop->StartHitStop(0.5f);
+
+				// プレイヤーの進行方向に敵を吹き飛ばす
+				m_pEnemy->Hit(
+					m_pPlayer->GetVelocity()
+				);
+			}
+		}
+	}
 }
 
 void SceneManeger::DrawManeger()
 {
+	bool m_pHit = m_pPlayer->GetHit();
 	SetDepthTest(DEPTH_ENABLE);
 	if (m_AnimeStep == true)
 	{
@@ -680,6 +714,68 @@ void SceneManeger::DrawManeger()
 		m_pEnemy->Draw();
 	}
 
+	if (GameClear == true)
+	{
+		DirectX::XMFLOAT4X4 view, proj;
+		DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH(
+			DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 1.0f),
+			DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
+			DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
+		);
+		DirectX::XMMATRIX mProj =
+			DirectX::XMMatrixOrthographicOffCenterLH(
+				0.0f,
+				1280.0f,
+				720.0f,
+				0.0f,
+				0.1f,
+				100.0f
+			);
+
+		// 行列を転置して格納
+		DirectX::XMStoreFloat4x4(
+			&view, DirectX::XMMatrixTranspose(mView));
+
+		DirectX::XMStoreFloat4x4(
+			&proj, DirectX::XMMatrixTranspose(mProj));
+		// 2D表示時は深度テストを無効にする
+		SetDepthTest(DEPTH_DISABLE);
+		// スプライトにカメラ行列を設定
+		Sprite::SetView(view);
+		Sprite::SetProjection(proj);
+		m_GameClearUI->Draw();
+	}
+	if (m_pHit == true && GameClear == false)
+	{
+		DirectX::XMFLOAT4X4 view, proj;
+		DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH(
+			DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 1.0f),
+			DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
+			DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
+		);
+		DirectX::XMMATRIX mProj =
+			DirectX::XMMatrixOrthographicOffCenterLH(
+				0.0f,
+				1280.0f,
+				720.0f,
+				0.0f,
+				0.1f,
+				100.0f
+			);
+
+		// 行列を転置して格納
+		DirectX::XMStoreFloat4x4(
+			&view, DirectX::XMMatrixTranspose(mView));
+
+		DirectX::XMStoreFloat4x4(
+			&proj, DirectX::XMMatrixTranspose(mProj));
+		// 2D表示時は深度テストを無効にする
+		SetDepthTest(DEPTH_DISABLE);
+		// スプライトにカメラ行列を設定
+		Sprite::SetView(view);
+		Sprite::SetProjection(proj);
+		m_GameOverUI->Draw();
+	}
 	// 3D描画後にUIを表示
 	if (!m_AnimeStep && m_sceneType == SceneType::SCENE_GAME)
 	{
