@@ -1,6 +1,7 @@
 #include "Enemy.h"
 #include "ShaderList.h"
 #include "Geometory.h"
+#include "HitStop.h"
 
 using namespace DirectX;
 
@@ -13,6 +14,7 @@ Enemy::Enemy()
     }
     , m_isAlive(true)
     , m_pModel(nullptr)
+    , m_pHitStop(nullptr)
 {
 
     m_pModel = new Model();
@@ -39,6 +41,7 @@ void Enemy::Update()
 
 void Enemy::Draw()
 {
+    if (!m_pHitStop->IsHitStopActive())
     // “G‚ªÁ‚¦‚Ä‚¢‚éA‚Ü‚½‚Íƒ‚ƒfƒ‹‚ª‚È‚¢ê‡‚Í•`‰æ‚µ‚È‚¢
     if (!m_isAlive || m_pModel == nullptr)
     {
@@ -124,4 +127,9 @@ void Enemy::Hit()
 void Enemy::Reset()
 {
     m_isAlive = true;
+}
+
+void Enemy::SetHitStop(HitStop* pHitStop)
+{
+    m_pHitStop = pHitStop;
 }

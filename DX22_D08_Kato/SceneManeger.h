@@ -21,6 +21,7 @@ class Enemy;
 class GamePad;
 class AnimeCamera;
 class TimeMeter;
+class HitStop;
 struct ID3D11DepthStencilState;
 
 
@@ -91,8 +92,12 @@ private:
 	GamePad* m_pGamePad;							// ゲームパッドのポインタ
 	AnimeCamera* m_aCamera;							// アニメーションカメラ
 	TimeMeter* m_timeMeter;							// タイムメーター
+	HitStop* m_pHitStop;                            //ヒットストップ
 	bool m_AnimeStep;								// 開始演出のフラグ
 	int m_cameraPattern = 1;						// カメラ演出パターン
+	float m_currentTime;                            //現在の時間
+	float m_prevTime;                               //前の時間
+	float m_deltaTime;                              //経過時間
 
 	//==================================================
 	// メンバ関数

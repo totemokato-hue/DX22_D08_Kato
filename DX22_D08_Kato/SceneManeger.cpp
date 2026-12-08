@@ -18,6 +18,7 @@
 #include "GamePad.h"
 #include "AnimationCamera.h"
 #include "TimeMeter.h"
+#include "HitStop.h"
 #include "Sprite.h"
 #include "Collision.h"
 #include <d3d11.h>
@@ -44,6 +45,7 @@ SceneManeger::SceneManeger()
 	, m_AnimeStep(true)
 	, m_pTrampoline(nullptr)
 	, m_pFireHydrant(nullptr)
+	,m_pHitStop(nullptr)
 	,m_cameraPattern(1)
 {
 
@@ -133,6 +135,11 @@ void SceneManeger::InitManeger()
 	m_aCamera->SetPlayer(m_pPlayer);
 
 	//==================================================
+	// ヒットストップ
+	//==================================================
+	m_pHitStop = new HitStop();
+
+	//==================================================
 	// 壁
 	//==================================================
 	m_pWall = new Wall;
@@ -146,6 +153,7 @@ void SceneManeger::InitManeger()
 	m_pEnemy->SetPos(5.0f, 1.0f, 20.0f);
 	m_pEnemy->SetScale(0.075f, 0.075f, 0.075f);
 	m_aCamera->SetEnemy(m_pEnemy);
+	m_pEnemy->SetHitStop(m_pHitStop);
 
 	//==================================================
 	// 時間ゲージ
@@ -176,6 +184,7 @@ void SceneManeger::InitManeger()
 	// UI用深度ステート
 	//==================================================
 	UIDepthInit();
+
 }
 
 // デストラクタ(実質)
@@ -303,6 +312,15 @@ void SceneManeger::Destructor()
 	}
 
 	//==================================================
+	// ヒットストップ
+	//==================================================
+	if (m_pHitStop)
+	{
+		delete m_pHitStop;
+		m_pHitStop = nullptr;
+	}
+
+	//==================================================
 	// タイムメーター
 	//==================================================
 	delete m_timeMeter;
@@ -317,6 +335,11 @@ void SceneManeger::Destructor()
 // 更新
 void SceneManeger::UpdateManeger()
 {
+	m_prevTime = m_currentTime;
+	m_currentTime = timeGetTime();
+	m_deltaTime = (m_currentTime - m_prevTime) / 1000;
+	m_pHitStop->Update(m_deltaTime);
+
 	if (m_AnimeStep == true)
 	{
 		switch (m_cameraPattern)
@@ -413,7 +436,10 @@ void SceneManeger::UpdateManeger()
 
 		case ShotMode:
 			m_pGround->Update();
-			m_pPlayer->Update();
+
+			if (!m_pHitStop->IsHitStopActive()) {
+				m_pPlayer->Update();
+			}
 
 			// 移動前の座標を保存
 			DirectX::XMFLOAT3 oldPos =
@@ -457,8 +483,10 @@ void SceneManeger::UpdateManeger()
 				);
 			}
 
-			// 選択したカメラを更新
-			m_pCamera->Update();
+			if (!m_pHitStop->IsHitStopActive()) {
+				// 選択したカメラを更新
+				m_pCamera->Update();
+			}
 
 			m_pWall->Update();
 			break;
@@ -482,6 +510,8 @@ void SceneManeger::UpdateManeger()
 
 			if (result.isHit)
 			{
+				//0.5秒止める(プレイヤーとカメラのUpdate)
+				m_pHitStop->StartHitStop(0.5f);
 				// 敵を消す
 				m_pEnemy->Hit();
 			}

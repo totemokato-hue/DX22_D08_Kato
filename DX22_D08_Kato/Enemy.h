@@ -4,6 +4,8 @@
 #include "Collision.h"
 #include "Model.h"
 
+class HitStop;
+
 class Enemy
 {
 private:
@@ -13,6 +15,8 @@ private:
     Collision::Box m_collision;
 
     bool m_isAlive;
+
+    HitStop* m_pHitStop;
 
 public:
     Enemy();
@@ -36,5 +40,7 @@ public:
 
     void Hit();   //ƒvƒŒƒCƒ„[‚É“–‚½‚Á‚½‚©
     void Reset(); // “G‚ğ•œŠˆ‚³‚¹‚é
+
+    void SetHitStop(HitStop* pHitStop);
 };
 
