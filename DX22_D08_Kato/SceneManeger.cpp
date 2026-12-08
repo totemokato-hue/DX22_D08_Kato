@@ -163,21 +163,26 @@ void SceneManeger::InitManeger()
 	// 開始演出が終わるまで待機
 
 	//==================================================
-	// ギミック
-	//==================================================
-	// トランポリン生成
-	m_pTrampoline = new Gimmick(Gimmick::TRAMPOLINE);
+// ギミック
+//==================================================
 
+// トランポリン
+	m_pTrampoline = new Gimmick(Gimmick::TRAMPOLINE);
 	m_pTrampoline->SetPos(-3.0f, 0.5f, 20.0f);
 	m_pTrampoline->SetScale(2.0f, 0.5f, 2.0f);
+	m_pTrampoline->SetModelScale(1.0f, 1.0f, 1.0f);
+	m_pTrampoline->SetRotate(0.0f, 0.0f, 0.0f);
 
-	// 消火栓生成
+	// 消火栓
 	m_pFireHydrant = new Gimmick(Gimmick::FIRE_HYDRANT);
-
 	m_pFireHydrant->SetPos(2.0f, 1.0f, 23.0f);
 	m_pFireHydrant->SetScale(1.0f, 2.0f, 1.0f);
+	m_pFireHydrant->SetModelScale(1.0f, 1.0f, 1.0f);
+	m_pFireHydrant->SetRotate(0.0f, 0.0f, 0.0f);
 
-	// 右に90度方向転換
+	// 水の太さ・高さ
+	m_pFireHydrant->SetWaterSize(1.0f, 5.0f);
+	// 方向転換する角度
 	m_pFireHydrant->SetAngle(90.0f);
 
 	//==================================================

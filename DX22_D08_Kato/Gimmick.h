@@ -1,72 +1,97 @@
 #pragma once
 #include <DirectXMath.h>
-#include "collision.h"
+#include "Collision.h"
+#include "Model.h"
 
 class Player;
 
 class Gimmick
 {
-
 public:
-	//ギミックの種類
-	enum Type
-	{
-		TRAMPOLINE,		//トランポリン
-		FIRE_HYDRANT	//消火栓
-	};
 
-	Gimmick(Type type);
-		~Gimmick();
+    // ギミックの種類
+    enum Type
+    {
+        TRAMPOLINE,
+        FIRE_HYDRANT
+    };
 
-	void Update(
-		Player* player,
-		const DirectX::XMFLOAT3& oldPos
-	);
+    Gimmick(Type type);
+    ~Gimmick();
 
-	void Draw();
-	void Reset();
+    void Update(
+        Player* player,
+        const DirectX::XMFLOAT3& oldPos
+    );
 
-	void SetPos(float x, float y, float z);
-	void SetScale(float x, float y, float z);
+    void Draw();
+    void Reset();
 
-	void SetAngle(float angle)
-	{
-		m_angle = angle;
-	}
+    // 座標設定
+    void SetPos(float x, float y, float z);
 
-	const Collision::Box& GetCollisionBox() const
-	{
-		return m_collision;
-	}
+    // 当たり判定のサイズ設定
+    void SetScale(float x, float y, float z);
+
+    // モデルのサイズ設定
+    void SetModelScale(float x, float y, float z);
+
+    // モデルの回転設定
+    void SetRotate(float x, float y, float z);
+
+    // 水のサイズ設定
+    void SetWaterSize(float width, float height);
+
+    // 方向転換する角度
+    void SetAngle(float angle)
+    {
+        m_angle = angle;
+    }
+
+    const Collision::Box& GetCollisionBox() const
+    {
+        return m_collision;
+    }
 
 private:
 
-	Type m_type;
+    Type m_type;
 
-	DirectX::XMFLOAT3 m_pos;
-	DirectX::XMFLOAT3 m_scale;
+    // モデル
+    Model* m_pModel;
+    Model* m_pWaterModel;
 
-	Collision::Box m_collision;
+    // 座標・サイズ・回転
+    DirectX::XMFLOAT3 m_pos;
+    DirectX::XMFLOAT3 m_scale;
+    DirectX::XMFLOAT3 m_modelScale;
+    DirectX::XMFLOAT3 m_rotate;
 
-	// 水専用の当たり判定
-	Collision::Box m_waterCollision;
+    // 本体の当たり判定
+    Collision::Box m_collision;
 
-	// 水の高さ
-	float m_waterHeight = 5.0f;
+    // 水の当たり判定
+    Collision::Box m_waterCollision;
 
-	// 水の太さ
-	float m_waterWidth = 1.0f;
+    float m_angle;
+    bool m_isTouch;
 
-	// 水のアニメーション用
-	float m_waterTime = 0.0f;
+    // 水の設定
+    float m_waterHeight;
+    float m_waterWidth;
+    float m_waterTime;
 
-	// 水の当たり判定を更新
-	void UpdateWaterCollision();
+    // モデル読み込み
+    Model* LoadModel(const char* file);
 
-	// 水の描画
-	void DrawWater();
+    // 共通モデル描画
+    void DrawModel(
+        Model* model,
+        const DirectX::XMFLOAT3& pos,
+        const DirectX::XMFLOAT3& scale,
+        const DirectX::XMFLOAT3& rotate
+    );
 
-	float m_angle;
-	bool m_isTouch;
-
+    void UpdateWaterCollision();
+    void DrawWater();
 };
