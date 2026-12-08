@@ -1380,6 +1380,7 @@ bool Player::Bounce(
 // 消火栓の方向転換処理
 bool Player::ChangeDirection(float angle)
 {
+	// 移動中のみ方向転換
 	if (m_shotStep != SHOT_MOVE ||
 		m_isHit || m_isStop)
 	{
@@ -1388,42 +1389,33 @@ bool Player::ChangeDirection(float angle)
 
 	using namespace DirectX;
 
-	XMVECTOR velocity = XMLoadFloat3(&m_move);
+	// 現在の水平方向の速度を取得
+	float speed = sqrtf(
+		m_move.x * m_move.x +
+		m_move.z * m_move.z
+	);
 
-	if (XMVectorGetX(XMVector3LengthSq(velocity))
-		< 0.000001f)
+	if (speed < 0.000001f)
 	{
 		return false;
 	}
 
-	// Y軸を中心に回転
+	// 水の噴出角度
 	float rad = XMConvertToRadians(angle);
 
-	XMMATRIX rotation = XMMatrixRotationY(rad);
+	// 水の噴出方向に移動量を変更
+	m_move.x = sinf(rad) * speed;
+	m_move.z = cosf(rad) * speed;
 
-	velocity = XMVector3TransformNormal(
-		velocity, rotation
-	);
-
-	// 速度を維持したまま方向転換
-	XMStoreFloat3(&m_move, velocity);
+	// 上下方向の速度は変更しない
 
 	m_oldmove = m_move;
 
-	// ★プレイヤーモデルの向きも変更
-	m_rotate.y += angle;
-
-	// 回転角度を0～360度に収める
-	m_rotate.y = fmodf(m_rotate.y, 360.0f);
-
-	if (m_rotate.y < 0.0f)
-	{
-		m_rotate.y += 360.0f;
-	}
+	// プレイヤーモデルも水の方向を向く
+	m_rotate.y = angle;
 
 	return true;
 }
-
 void Player::UpdateCollision()
 {
 }

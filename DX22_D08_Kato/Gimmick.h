@@ -48,6 +48,18 @@ public:
         m_angle = angle;
     }
 
+    // 水の噴出距離
+    void SetWaterDistance(float distance)
+    {
+        m_waterDistance = distance;
+    }
+
+    // 水の噴出方向
+    void SetWaterAngle(float angle)
+    {
+        m_waterAngle = angle;
+    }
+
     const Collision::Box& GetCollisionBox() const
     {
         return m_collision;
@@ -70,9 +82,6 @@ private:
     // 本体の当たり判定
     Collision::Box m_collision;
 
-    // 水の当たり判定
-    Collision::Box m_waterCollision;
-
     float m_angle;
     bool m_isTouch;
 
@@ -92,6 +101,20 @@ private:
         const DirectX::XMFLOAT3& rotate
     );
 
-    void UpdateWaterCollision();
+    // 水の噴出距離
+    float m_waterDistance = 6.0f;
+
+    // 水の噴出方向（Y軸の角度）
+    float m_waterAngle = 0.0f;
+
+    // 水のモデルの個数
+    static constexpr int WATER_COUNT = 40;
+
+    // 放物線上の座標を取得
+    DirectX::XMFLOAT3 GetWaterPos(float t) const;
+
+    // 水との当たり判定
+    bool CheckWaterCollision(Player* player);
+
     void DrawWater();
 };

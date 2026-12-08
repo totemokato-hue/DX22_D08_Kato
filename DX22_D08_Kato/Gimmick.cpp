@@ -10,7 +10,6 @@ using namespace DirectX;
 //==================================================
 // コンストラクタ
 //==================================================
-
 Gimmick::Gimmick(Type type)
     : m_type(type)
     , m_pModel(nullptr)
@@ -23,7 +22,6 @@ Gimmick::Gimmick(Type type)
         XMFLOAT3(0.0f, 0.0f, 0.0f),
         XMFLOAT3(1.0f, 1.0f, 1.0f)
     }
-    , m_waterCollision{}
     , m_angle(90.0f)
     , m_isTouch(false)
     , m_waterHeight(5.0f)
@@ -62,13 +60,11 @@ Gimmick::Gimmick(Type type)
         break;
     }
 
-    UpdateWaterCollision();
 }
 
 //==================================================
 // デストラクタ
 //==================================================
-
 Gimmick::~Gimmick()
 {
     delete m_pModel;
@@ -81,7 +77,6 @@ Gimmick::~Gimmick()
 //==================================================
 // モデル読み込み
 //==================================================
-
 Model* Gimmick::LoadModel(const char* file)
 {
     Model* model = new Model();
@@ -105,7 +100,6 @@ Model* Gimmick::LoadModel(const char* file)
 //==================================================
 // 更新処理
 //==================================================
-
 void Gimmick::Update(
     Player* player,
     const XMFLOAT3& oldPos)
@@ -131,30 +125,18 @@ void Gimmick::Update(
 
         break;
     }
-
     case FIRE_HYDRANT:
     {
         // 水のアニメーション
         m_waterTime += 0.1f;
 
-        // 水の当たり判定を更新
-        UpdateWaterCollision();
-
-        Collision::Box playerBox =
-            player->GetCollisionBox();
-
-        Collision::Result result =
-            Collision::Hit(
-                playerBox,
-                m_waterCollision
-            );
-
-        if (result.isHit)
+        // 水との当たり判定
+        if (CheckWaterCollision(player))
         {
-            // 水に触れた瞬間だけ方向転換
             if (!m_isTouch)
             {
-                if (player->ChangeDirection(m_angle))
+                // 水の噴出方向に方向転換
+                if (player->ChangeDirection(m_waterAngle))
                 {
                     m_isTouch = true;
                 }
@@ -162,7 +144,6 @@ void Gimmick::Update(
         }
         else
         {
-            // 水から離れたら再使用可能
             m_isTouch = false;
         }
 
@@ -174,7 +155,6 @@ void Gimmick::Update(
 //==================================================
 // 描画処理
 //==================================================
-
 void Gimmick::Draw()
 {
     // ギミック本体のモデル描画
@@ -185,7 +165,7 @@ void Gimmick::Draw()
         m_rotate
     );
 
-    // 消火栓の場合は水も描画
+    // 水のモデル描画
     if (m_type == FIRE_HYDRANT)
     {
         DrawWater();
@@ -193,30 +173,46 @@ void Gimmick::Draw()
 
 #ifdef _DEBUG
 
-    // 本体の当たり判定
-    Collision::Draw(
-        m_collision,
-        XMFLOAT4(1.0f, 0.0f, 0.0f, 1.0f)
-    );
-
-    // 水の当たり判定
-    if (m_type == FIRE_HYDRANT)
+    // トランポリンの当たり判定
+    if (m_type == TRAMPOLINE)
     {
         Collision::Draw(
-            m_waterCollision,
-            XMFLOAT4(0.0f, 1.0f, 1.0f, 1.0f)
+            m_collision,
+            XMFLOAT4(1.0f, 0.0f, 0.0f, 1.0f)
         );
+    }
+
+    // 放物線状の水の当たり判定
+    if (m_type == FIRE_HYDRANT)
+    {
+        for (int i = 0; i <= WATER_COUNT; i++)
+        {
+            float t = (float)i / WATER_COUNT;
+
+            Collision::Box waterBox;
+
+            waterBox.center = GetWaterPos(t);
+
+            waterBox.size = XMFLOAT3(
+                m_waterWidth,
+                m_waterWidth,
+                m_waterWidth
+            );
+
+            Collision::Draw(
+                waterBox,
+                XMFLOAT4(0.0f, 1.0f, 1.0f, 1.0f)
+            );
+        }
     }
 
     Geometory::DrawLines();
 
 #endif
 }
-
 //==================================================
 // 共通モデル描画
 //==================================================
-
 void Gimmick::DrawModel(
     Model* model,
     const XMFLOAT3& pos,
@@ -306,34 +302,8 @@ void Gimmick::DrawModel(
 }
 
 //==================================================
-// 水の当たり判定
-//==================================================
-
-void Gimmick::UpdateWaterCollision()
-{
-    // 消火栓の上面
-    float top =
-        m_pos.y + m_scale.y * 0.5f;
-
-    // 水の中心座標
-    m_waterCollision.center = XMFLOAT3(
-        m_pos.x,
-        top + m_waterHeight * 0.5f,
-        m_pos.z
-    );
-
-    // 水の当たり判定サイズ
-    m_waterCollision.size = XMFLOAT3(
-        m_waterWidth,
-        m_waterHeight,
-        m_waterWidth
-    );
-}
-
-//==================================================
 // 水のモデル描画
 //==================================================
-
 void Gimmick::DrawWater()
 {
     if (m_pWaterModel == nullptr)
@@ -341,41 +311,108 @@ void Gimmick::DrawWater()
         return;
     }
 
-    // 水の中心座標
-    XMFLOAT3 waterPos =
-        m_waterCollision.center;
+    for (int i = 0; i < WATER_COUNT; i++)
+    {
+        // 水を放物線に沿って移動させる
+        float t = fmodf(
+            (float)i / WATER_COUNT
+            + m_waterTime * 0.15f,
+            1.0f
+        );
 
-    // 水の太さを少し変化させる
-    float wave =
-        1.0f + sinf(m_waterTime) * 0.1f;
+        // 水の座標
+        XMFLOAT3 waterPos = GetWaterPos(t);
 
-    // 水の表示サイズ
-    XMFLOAT3 waterScale(
-        m_waterWidth * wave,
-        m_waterHeight,
-        m_waterWidth * wave
-    );
+        // 水の進行方向を計算
+        float nextT = fminf(t + 0.001f, 1.0f);
+        float prevT = fmaxf(t - 0.001f, 0.0f);
 
-    // 水を回転させる
-    XMFLOAT3 waterRotate(
-        0.0f,
-        m_waterTime * 20.0f,
-        0.0f
-    );
+        XMFLOAT3 nextPos = GetWaterPos(nextT);
+        XMFLOAT3 prevPos = GetWaterPos(prevT);
 
-    // 水のモデルを描画
-    DrawModel(
-        m_pWaterModel,
-        waterPos,
-        waterScale,
-        waterRotate
-    );
+        float dx = nextPos.x - prevPos.x;
+        float dy = nextPos.y - prevPos.y;
+        float dz = nextPos.z - prevPos.z;
+
+        float horizontal = sqrtf(dx * dx + dz * dz);
+
+        // 水の進行方向にモデルを傾ける
+        float pitch = XMConvertToDegrees(
+            atan2f(horizontal, dy)
+        );
+
+        float yaw = XMConvertToDegrees(
+            atan2f(dx, dz)
+        );
+
+        // 水の表示サイズ
+        XMFLOAT3 waterScale(
+            m_waterWidth * 0.3f,
+            m_waterWidth * 0.6f,
+            m_waterWidth * 0.3f
+        );
+
+        // 水の回転
+        XMFLOAT3 waterRotate(
+            pitch,
+            yaw,
+            0.0f
+        );
+
+        // 水のモデルを描画
+        DrawModel(
+            m_pWaterModel,
+            waterPos,
+            waterScale,
+            waterRotate
+        );
+    }
+}
+
+bool Gimmick::CheckWaterCollision(Player* player)
+{
+    if (player == nullptr)
+    {
+        return false;
+    }
+
+    Collision::Box playerBox =
+        player->GetCollisionBox();
+
+    bool isHit = false;
+
+    for (int i = 0; i <= WATER_COUNT; i++)
+    {
+        float t = (float)i / WATER_COUNT;
+
+        Collision::Box waterBox;
+
+        // 放物線上の座標
+        waterBox.center = GetWaterPos(t);
+
+        // 水の当たり判定サイズ
+        waterBox.size = XMFLOAT3(
+            m_waterWidth,
+            m_waterWidth,
+            m_waterWidth
+        );
+
+        Collision::Result result =
+            Collision::Hit(playerBox, waterBox);
+
+        if (result.isHit)
+        {
+            isHit = true;
+            break;
+        }
+    }
+
+    return isHit;
 }
 
 //==================================================
 // リセット
 //==================================================
-
 void Gimmick::Reset()
 {
     m_isTouch = false;
@@ -385,33 +422,28 @@ void Gimmick::Reset()
 //==================================================
 // 座標設定
 //==================================================
-
 void Gimmick::SetPos(float x, float y, float z)
 {
     m_pos = XMFLOAT3(x, y, z);
 
     m_collision.center = m_pos;
 
-    UpdateWaterCollision();
 }
 
 //==================================================
 // 当たり判定サイズ設定
 //==================================================
-
 void Gimmick::SetScale(float x, float y, float z)
 {
     m_scale = XMFLOAT3(x, y, z);
 
     m_collision.size = m_scale;
 
-    UpdateWaterCollision();
 }
 
 //==================================================
 // モデルサイズ設定
 //==================================================
-
 void Gimmick::SetModelScale(
     float x, float y, float z)
 {
@@ -421,7 +453,6 @@ void Gimmick::SetModelScale(
 //==================================================
 // モデル回転設定
 //==================================================
-
 void Gimmick::SetRotate(float x, float y, float z)
 {
     m_rotate = XMFLOAT3(x, y, z);
@@ -430,11 +461,34 @@ void Gimmick::SetRotate(float x, float y, float z)
 //==================================================
 // 水のサイズ設定
 //==================================================
-
 void Gimmick::SetWaterSize(float width, float height)
 {
     m_waterWidth = fmaxf(width, 0.01f);
     m_waterHeight = fmaxf(height, 0.01f);
 
-    UpdateWaterCollision();
+}
+
+XMFLOAT3 Gimmick::GetWaterPos(float t) const
+{
+    // 消火栓の上面
+    float top = m_pos.y + m_scale.y * 0.5f;
+
+    // 水の噴出方向
+    float rad = XMConvertToRadians(m_waterAngle);
+
+    // 水平方向の移動距離
+    float distance = m_waterDistance * t;
+
+    // 放物線の高さ
+    float height =
+        4.0f * m_waterHeight * t * (1.0f - t);
+
+    // 最終的に地面に落ちるようにする
+    float y = top * (1.0f - t) + height;
+
+    return XMFLOAT3(
+        m_pos.x + sinf(rad) * distance,
+        y,
+        m_pos.z + cosf(rad) * distance
+    );
 }

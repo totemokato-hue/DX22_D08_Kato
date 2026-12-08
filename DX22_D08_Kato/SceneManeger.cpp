@@ -173,17 +173,23 @@ void SceneManeger::InitManeger()
 	m_pTrampoline->SetModelScale(1.0f, 1.0f, 1.0f);
 	m_pTrampoline->SetRotate(0.0f, 0.0f, 0.0f);
 
-	// 消火栓
+	// 消火栓生成
 	m_pFireHydrant = new Gimmick(Gimmick::FIRE_HYDRANT);
-	m_pFireHydrant->SetPos(2.0f, 1.0f, 23.0f);
+	m_pFireHydrant->SetPos(5.0f, 1.0f, 10.0f);
 	m_pFireHydrant->SetScale(1.0f, 2.0f, 1.0f);
 	m_pFireHydrant->SetModelScale(1.0f, 1.0f, 1.0f);
-	m_pFireHydrant->SetRotate(0.0f, 0.0f, 0.0f);
 
-	// 水の太さ・高さ
-	m_pFireHydrant->SetWaterSize(1.0f, 5.0f);
-	// 方向転換する角度
-	m_pFireHydrant->SetAngle(90.0f);
+	// 水の太さ・放物線の高さ
+	m_pFireHydrant->SetWaterSize(1.0f, 4.0f);
+
+	// 水の噴出距離
+	m_pFireHydrant->SetWaterDistance(8.0f);
+
+	// 水の噴出方向
+	m_pFireHydrant->SetWaterAngle(0.0f);
+
+	// プレイヤーの方向転換角度
+	m_pFireHydrant->SetAngle(0.0f);
 
 	//==================================================
 	// UI用深度ステート
