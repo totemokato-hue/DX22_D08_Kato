@@ -22,6 +22,7 @@
 #include "Sprite.h"
 #include "Collision.h"
 #include <d3d11.h>
+#include "SoundManager.h"
 
 // コンストラクタ
 SceneManeger::SceneManeger()
@@ -51,12 +52,12 @@ SceneManeger::SceneManeger()
 	,m_GameClearUI(nullptr)
 	,m_GameOverUI(nullptr)
 {
-
 }
 
 // デストラクタ
 SceneManeger::~SceneManeger()
 {
+
 	// トランポリン解放
 	if (m_pTrampoline)
 	{
@@ -209,11 +210,20 @@ void SceneManeger::InitManeger()
 	//ゲームオーバーUI
 	//==================================================
 	m_GameOverUI = new GameOverUI;
+
+	SoundManager::GetInstance().LoadAcb("Main", "sounds/acb/CueSheet_Test.acb", "sounds/acb/CueSheet_Test.awb");
+	SoundManager::GetInstance().SetCategoryVolume("Master", 1.0f);
+	SoundManager::GetInstance().PlayBGM("Main", "bgm", 1000);
+
+
 }
 
 // デストラクタ(実質)
 void SceneManeger::Destructor()
 {
+	SoundManager::GetInstance().StopBGM();
+	SoundManager::GetInstance().UnloadAcb("Main");
+
 	//==================================================
 	// ゲームマネージャー
 	//==================================================
@@ -377,6 +387,7 @@ void SceneManeger::Destructor()
 // 更新
 void SceneManeger::UpdateManeger()
 {
+
 	if (IsKeyTrigger(VK_ESCAPE))
 	{
 		RestartGame();

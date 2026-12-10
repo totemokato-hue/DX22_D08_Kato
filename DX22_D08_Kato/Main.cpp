@@ -7,6 +7,7 @@
 #include "SceneGame.h"
 #include "Defines.h"
 #include "ShaderList.h"
+#include "SoundManager.h"
 //テスト
 //--- グローバル変数
 Scene* g_pScene;
@@ -24,6 +25,8 @@ HRESULT Init(HWND hWnd, UINT width, UINT height)
 	InitInput();
 	ShaderList::Init();
 
+	SoundManager::GetInstance().Initialize("sounds/acf/Test.acf");
+
 	// シーン
 	g_pScene = new SceneGame();
 
@@ -33,6 +36,8 @@ HRESULT Init(HWND hWnd, UINT width, UINT height)
 void Uninit()
 {
 	if (g_pScene) delete g_pScene;
+
+	SoundManager::GetInstance().Finalize();
 
 	ShaderList::Uninit();
 	UninitInput();
@@ -44,6 +49,7 @@ void Uninit()
 void Update()
 {
 	UpdateInput();
+	SoundManager::GetInstance().Update();
 	g_pScene->RootUpdate();
 }
 
