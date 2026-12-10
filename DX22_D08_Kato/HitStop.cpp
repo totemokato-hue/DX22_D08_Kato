@@ -36,3 +36,18 @@ bool HitStop::IsHitStopActive() const
 {
 	return isHitStopActive;
 }
+
+float HitStop::GetProgress() const
+{
+	if (hitStopDuration <= 0.0f)
+	{
+		return 1.0f;
+	}
+
+	float t = hitStopTimer / hitStopDuration;
+
+	if (t < 0.0f) t = 0.0f;
+	if (t > 1.0f) t = 1.0f;
+
+	return t;
+}

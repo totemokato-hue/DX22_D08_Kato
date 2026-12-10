@@ -2,7 +2,7 @@
 #include "Input.h"
 #include<cmath>
 CameraPlayer::CameraPlayer()
-	: m_radXZ(0.0f), m_radius(2.5f), m_pPlayer(nullptr), height(2.5f), lookRadius(10.0f), lookHeight(0.5f), side(0.0f), m_pGamePad(nullptr)
+	: m_radXZ(0.0f), m_radius(7.0f), m_pPlayer(nullptr), height(2.5f), lookRadius(10.0f), lookHeight(0.5f), side(0.0f), m_pGamePad(nullptr)
 {
 }
 

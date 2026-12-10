@@ -22,4 +22,7 @@ public:
 
 	//ヒットストップフラグ
 	bool IsHitStopActive() const;
+
+	//ヒットストップの進行度を取得
+	float GetProgress() const;
 };

@@ -141,6 +141,7 @@ void SceneManeger::InitManeger()
 	// ヒットストップ
 	//==================================================
 	m_pHitStop = new HitStop();
+	m_pFollowCamera->SetHitStop(m_pHitStop);
 
 	//==================================================
 	// 壁
@@ -533,10 +534,10 @@ void SceneManeger::UpdateManeger()
 					);
 				}
 
-				if (!m_pHitStop->IsHitStopActive()) {
+			
 					// 選択したカメラを更新
 					m_pCamera->Update();
-				}
+				
 
 				m_pWall->Update();
 				break;

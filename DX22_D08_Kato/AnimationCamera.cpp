@@ -18,56 +18,99 @@ void AnimeCamera::Update()
 
 void AnimeCamera::PatternUpdate1()
 {
-	if (Start == true)
-	{
-		m_radius = 7.0f;
-		m_radXZ = DirectX::XMConvertToRadians(180.0f);
-		height = 2.0f;
-		m_radY = 0.3f;
-	}
-	if (m_pPlayer == nullptr || Anime == false)
-	{
-		return;
-	}
-	m_look = m_pPlayer->GetPos();
-	Anime = true;
-	Start = false;
-	m_AnimeFrame++;
-	float rotationSpeed = 0.0f;
-	float maxSpeed = 2.0f;
+    using namespace DirectX;
+
+    if (m_pPlayer == nullptr || Anime == false)
+    {
+        return;
+    }
+
+    // アニメーション開始時
+    if (Start == true)
+    {
+        m_AnimeFrame = 0;
+        Start = false;
+    }
+
+    // プレイヤーの座標を取得
+    XMFLOAT3 playerPos = m_pPlayer->GetPos();
+
+    // アニメーション時間
+    constexpr int maxFrame = 180;
+
+    // 開始角度：プレイヤーの斜め前
+    constexpr float startAngle =
+        XMConvertToRadians(-135.0f);
+
+    // 終了角度：CameraPlayerの初期角度
+    constexpr float endAngle = 0.0f;
+
+    // SHOT_ANGLEと同じカメラ設定
+    constexpr float targetRadius = 7.0f;
+    constexpr float targetHeight = 2.5f;
+    constexpr float targetLookRadius = 10.0f;
+    constexpr float targetLookHeight = 0.5f;
+    
     if (IsKeyPress(VK_SPACE))
     {
         Anime = false;
     }
-    if (Anime == true)
+    // アニメーション進行度
+    float t = static_cast<float>(m_AnimeFrame)
+        / static_cast<float>(maxFrame - 1);
+
+    if (t > 1.0f)
     {
-        switch (m_AnimeFrame)
-        {
-        default:
-            if (0 <= m_AnimeFrame && m_AnimeFrame <= 70)
-            {
-                rotationSpeed =
-                    maxSpeed * (m_AnimeFrame / 50.0f);
-            }
+        t = 1.0f;
+    }
 
-            if (70 < m_AnimeFrame && m_AnimeFrame <= 140)
-            {
-                rotationSpeed =
-                    maxSpeed * ((140 - m_AnimeFrame) / 60.0f);
-            }
+    // 最初と最後をゆっくりにする
+    float ease = t * t * (3.0f - 2.0f * t);
 
+    // プレイヤーの周りを回転
+    m_radXZ = startAngle +
+        (endAngle - startAngle) * ease;
 
-            break;
-        case 140:
-            Anime = false;
-            Start = true;
-            rotationSpeed = 0.0f;
-            break;
-        }
-        m_radXZ += DirectX::XMConvertToRadians(rotationSpeed);
-        m_pos.x = cos(m_radY) * -sin(m_radXZ) * m_radius + m_look.x;
-        m_pos.y = sin(m_radY) * m_radius + m_look.y + 0.5F;
-        m_pos.z = cos(m_radY) * -cos(m_radXZ) * m_radius + m_look.z;
+    // カメラの距離・高さ
+    m_radius = targetRadius;
+    height = targetHeight;
+
+    // 回転方向を求める
+    float dirX = sinf(m_radXZ);
+    float dirZ = cosf(m_radXZ);
+
+    // ====================================
+    // カメラ位置
+    // ====================================
+
+    m_pos.x = playerPos.x - dirX * m_radius;
+    m_pos.y = playerPos.y + height;
+    m_pos.z = playerPos.z - dirZ * m_radius;
+
+    // ====================================
+    // 注視点
+    // ====================================
+
+    // 最初はプレイヤー自身を見る
+    // 最後はSHOT_ANGLEと同じ位置を見る
+    float lookDistance = targetLookRadius * ease;
+    float lookHeight = targetLookHeight * ease;
+
+    m_look.x = playerPos.x + dirX * lookDistance;
+    m_look.y = playerPos.y + lookHeight;
+    m_look.z = playerPos.z + dirZ * lookDistance;
+
+    // 上方向
+    m_up = { 0.0f, 1.0f, 0.0f };
+
+    // アニメーション更新
+    m_AnimeFrame++;
+
+    // アニメーション終了
+    if (m_AnimeFrame >= maxFrame)
+    {
+        Anime = false;
+        Start = true;
     }
     
 }

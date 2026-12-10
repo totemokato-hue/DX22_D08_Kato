@@ -15,11 +15,11 @@
 //＝＝＝インクルード＝＝＝
 #include "Camera.h"
 #include "Player.h"
-
+#include"HitStop.h"
 //＝＝＝クラス宣言＝＝＝
-/**
-* @brief    追従カメラ
-*/
+class HitStop;
+//* @brief    追従カメラ
+
 class CameraFollow : public Camera
 {
 public:
@@ -43,11 +43,13 @@ public:
     */
     void SetPlayer(Player* pPlayer);
 
+    void SetHitStop(HitStop* pHitStop);
 private:
     //==================================================
     // メンバー変数
     //==================================================
     DirectX::XMFLOAT3 m_direction;  // カメラの水平方向
+    HitStop* m_pHitStop = nullptr;  // ヒットストップへの参照
     float m_distance;               // プレイヤーからの距離
     float m_height;                 // プレイヤーからの高さ
     Player* m_pPlayer;              // プレイヤーのポインター

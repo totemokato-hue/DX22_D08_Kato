@@ -23,6 +23,7 @@ CameraFollow::CameraFollow()
     , m_distance(4.0f)
     , m_height(2.0f)
     , m_direction(0.0f, 0.0f, 1.0f)
+    ,m_isDown(false)
 {
 }
 
@@ -33,6 +34,11 @@ CameraFollow::~CameraFollow()
 void CameraFollow::SetPlayer(Player* pPlayer)
 {
     m_pPlayer = pPlayer;
+}
+
+void CameraFollow::SetHitStop(HitStop* pHitStop)
+{
+    m_pHitStop = pHitStop;
 }
 
 void CameraFollow::Update()
@@ -119,5 +125,40 @@ void CameraFollow::Update()
 
         // プレイヤーを見る
         m_look = pos;
+        // =========================================
+// ヒットストップ中のカメラシェイク
+// =========================================
+        if (m_pHitStop &&
+            m_pHitStop->IsHitStopActive())
+        {
+            // ヒットストップの進行度
+            float t = m_pHitStop->GetProgress();
+
+            // 時間経過とともに揺れを弱める
+            float fade = 1.0f - t;
+
+            // 揺れの強さ
+            const float shakePower = 0.18f;
+
+            float power = shakePower * fade;
+
+            // 横方向・縦方向の揺れ
+            float shakeX = sinf(t * 40.0f) * power;
+            float shakeY = cosf(t * 53.0f) * power * 0.7f;
+
+            // カメラから見た右方向
+            float rightX = m_direction.z;
+            float rightZ = -m_direction.x;
+
+            // カメラ位置を揺らす
+            m_pos.x += rightX * shakeX;
+            m_pos.y += shakeY;
+            m_pos.z += rightZ * shakeX;
+
+            // 注視点も同じだけ移動させる
+            m_look.x += rightX * shakeX;
+            m_look.y += shakeY;
+            m_look.z += rightZ * shakeX;
+        }
     }
 }
