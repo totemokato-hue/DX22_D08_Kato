@@ -144,6 +144,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AnimationCamera.cpp" />
+    <ClCompile Include="Bush.cpp" />
     <ClCompile Include="camera.cpp" />
     <ClCompile Include="CameraDebug.cpp" />
     <ClCompile Include="CameraFollow.cpp" />
@@ -165,27 +166,36 @@
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="MeshBuffer.cpp" />
     <ClCompile Include="Model.cpp" />
+    <ClCompile Include="Paul.cpp" />
     <ClCompile Include="player.cpp" />
     <ClCompile Include="PowerGauge.cpp" />
+    <ClCompile Include="RedHouse.cpp" />
     <ClCompile Include="Scene.cpp" />
     <ClCompile Include="SceneGame.cpp" />
     <ClCompile Include="SceneManeger.cpp" />
     <ClCompile Include="SceneResult.cpp" />
     <ClCompile Include="Shader.cpp" />
     <ClCompile Include="ShaderList.cpp" />
+    <ClCompile Include="Siso.cpp" />
     <ClCompile Include="Sound.cpp" />
     <ClCompile Include="SoundManager.cpp" />
     <ClCompile Include="Sprite.cpp" />
+    <ClCompile Include="StageObject.cpp" />
     <ClCompile Include="Startup.cpp" />
+    <ClCompile Include="Suberidai.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="TimeMeter.cpp" />
     <ClCompile Include="TopCamera.cpp" />
+    <ClCompile Include="UPaul.cpp" />
     <ClCompile Include="wall.cpp" />
+    <ClCompile Include="Wood.cpp" />
+    <ClCompile Include="WoodFence.cpp" />
     <ClCompile Include="_geometory.cpp" />
     <ClCompile Include="_model.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AnimationCamera.h" />
+    <ClInclude Include="Bush.h" />
     <ClInclude Include="camera.h" />
     <ClInclude Include="CameraDebug.h" />
     <ClInclude Include="CameraFollow.h" />
@@ -208,21 +218,29 @@
     <ClInclude Include="Main.h" />
     <ClInclude Include="MeshBuffer.h" />
     <ClInclude Include="Model.h" />
+    <ClInclude Include="Paul.h" />
     <ClInclude Include="player.h" />
     <ClInclude Include="PowerGauge.h" />
+    <ClInclude Include="RedHouse.h" />
     <ClInclude Include="Scene.h" />
     <ClInclude Include="SceneGame.h" />
     <ClInclude Include="SceneManeger.h" />
     <ClInclude Include="SceneResult.h" />
     <ClInclude Include="Shader.h" />
     <ClInclude Include="ShaderList.h" />
+    <ClInclude Include="Siso.h" />
     <ClInclude Include="Sound.h" />
     <ClInclude Include="SoundManager.h" />
     <ClInclude Include="Sprite.h" />
+    <ClInclude Include="StageObject.h" />
+    <ClInclude Include="Suberidai.h" />
     <ClInclude Include="Texture.h" />
     <ClInclude Include="TimeMeter.h" />
     <ClInclude Include="TopCamera.h" />
+    <ClInclude Include="UPaul.h" />
     <ClInclude Include="wall.h" />
+    <ClInclude Include="Wood.h" />
+    <ClInclude Include="WoodFence.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
