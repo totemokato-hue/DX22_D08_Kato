@@ -212,7 +212,7 @@ void SceneManeger::InitManeger()
 	m_GameOverUI = new GameOverUI;
 
 	SoundManager::GetInstance().LoadAcb("Main", "sounds/acb/SceneGameCueSheet.acb", "sounds/acb/SceneGameCueSheet.awb");
-	SoundManager::GetInstance().SetCategoryVolume("Main", 1.0f);
+	SoundManager::GetInstance().SetCategoryVolume("BGM", 0.2f);
 	SoundManager::GetInstance().PlayBGM("Main", "GameBGM", 1000);
 
 
@@ -222,7 +222,7 @@ void SceneManeger::InitManeger()
 void SceneManeger::Destructor()
 {
 	SoundManager::GetInstance().StopBGM();
-	SoundManager::GetInstance().UnloadAcb("SceneGame");
+	SoundManager::GetInstance().UnloadAcb("Main");
 
 	//==================================================
 	// ゲームマネージャー
