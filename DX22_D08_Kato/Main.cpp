@@ -25,7 +25,7 @@ HRESULT Init(HWND hWnd, UINT width, UINT height)
 	InitInput();
 	ShaderList::Init();
 
-	SoundManager::GetInstance().Initialize("sounds/acf/Test.acf");
+	SoundManager::GetInstance().Initialize("sounds/acf/HEW.acf");
 
 	// ÉVÅ[Éì
 	g_pScene = new SceneGame();
