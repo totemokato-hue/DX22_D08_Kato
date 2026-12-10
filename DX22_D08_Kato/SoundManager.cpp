@@ -1,243 +1,307 @@
 #include "SoundManager.h"
-#include "Sound.h"
+#include <cstdlib>
+#include <cstdio>
 
-
-SoundManager::SoundManager()
-    : m_pBGMVoice(NULL)
-    , m_currentScene(-1)
-    , m_prevScene(-1)
-    , m_initialized(false)
+/* 内部用：メモリ確保・解放・エラー関数 */
+namespace
 {
+    void* UserAlloc(void* obj, CriUint32 size)
+    { 
+        return std::malloc(size);
+    }
+
+    void UserFree(void* obj, void* ptr)
+    { 
+        std::free(ptr);
+    }
+
+    void UserErrorCallback(const CriChar8* errid, CriUint32 p1, CriUint32 p2, CriUint32* parray)
+    {
+        const CriChar8* errmsg = criErr_ConvertIdToMessage(errid, p1, p2);
+        std::printf("%s\n", errmsg);
+    }
 }
 
-SoundManager::~SoundManager()
+/* プレーヤー生成用ヘルパー関数 */
+CriAtomExPlayerHn SoundManager::CreatePlayer(bool attach_fader)
 {
-    Uninit();
+    CriAtomExPlayerHn player = criAtomExPlayer_Create(NULL, NULL, 0);
+    if (player)
+    {
+        if (attach_fader)
+        {
+            criAtomExPlayer_AttachFader(player, NULL, NULL, 0);
+        }
+        m_players.push_back(player);
+    }
+    return player;
 }
 
-bool SoundManager::Init()
+/* 初期化処理 */
+void SoundManager::Initialize(const char* acf_path)
 {
-    if (m_initialized)
+    /* エラーコールバック関数の登録 */
+    criErr_SetCallback(UserErrorCallback);
+    /* メモリアロケーターの登録 */
+    criAtomEx_SetUserAllocator(UserAlloc, UserFree, NULL);
+    /* ライブラリの初期化 */
+    criAtomEx_Initialize_WASAPI(NULL, NULL, 0);
+
+    /* ACFの読み込み */
+    if (acf_path)
+    {
+        criAtomEx_RegisterAcfFile(NULL, acf_path, NULL, 0);
+    }
+
+    /* D-BAS(ストリーミング再生用)の作成 */
+    m_dbas_id = criAtomExDbas_Create(NULL, NULL, 0);
+
+    /* ボイスプールの作成 */
+    CriAtomExStandardVoicePoolConfig vp_config;
+    criAtomExVoicePool_SetDefaultConfigForStandardVoicePool(&vp_config);
+    vp_config.num_voices = 16;                          // 同時発音数
+    vp_config.player_config.streaming_flag = CRI_TRUE;  // ストリーミング再生を有効化
+    m_voice_pool = criAtomExVoicePool_AllocateStandardVoicePool(&vp_config, NULL, 0);
+
+    /* プレーヤーの作成 */
+    m_se_player  = CreatePlayer(false);   // SE用（フェーダーなし）
+    m_bgm_player = CreatePlayer(true);    // BGM用（フェーダーあり）
+}
+
+/* 毎フレーム更新処理 */
+void SoundManager::Update()
+{
+    /* CRI ADXの内部状態を更新（毎フレーム必須）*/
+    criAtomEx_ExecuteMain();
+}
+
+/* 終了処理 */
+void SoundManager::Finalize()
+{
+    /* 全プレーヤーの解放 */
+    for (auto player : m_players)
+    {
+        if (player) criAtomExPlayer_Destroy(player);
+    }
+    m_players.clear();
+    m_se_player = nullptr;
+    m_bgm_player = nullptr;
+
+    /* 全ACB（＋AWB）の解放 */
+    UnloadAllAcb();
+
+    /* ACFの解放 */
+    criAtomEx_UnregisterAcf();
+
+    /* ボイスプールの解放 */
+    if (m_voice_pool)
+    { 
+        criAtomExVoicePool_Free(m_voice_pool);
+        m_voice_pool = nullptr;
+    }
+
+    /* D-BASの解放 */
+    if(m_dbas_id != CRIATOMDBAS_ILLEGAL_ID)
+    { 
+        criAtomExDbas_Destroy(m_dbas_id);
+        m_dbas_id = CRIATOMDBAS_ILLEGAL_ID;
+    }
+
+    /* ライブラリの終了 */
+    criAtomEx_Finalize_WASAPI();
+}
+
+/* ACBファイルの読み込み */
+bool SoundManager::LoadAcb(const std::string& key, const char* acb_path, const char* awb_path)
+{
+    if (!acb_path) return false;
+
+    /* すでに同じキーで読み込み済みなら何もしない */
+    if (m_acb_map.find(key) != m_acb_map.end())
     {
         return true;
     }
 
-    if (FAILED(InitSound()))
+    CriAtomExAcbHn acb_hn = criAtomExAcb_LoadAcbFile(NULL, acb_path, NULL, awb_path, NULL, 0);
+    if (acb_hn == nullptr)
     {
-        return false;
+        return false;   // 読み込み失敗
     }
 
-    m_initialized = true;
+    m_acb_map[key] = acb_hn;
     return true;
 }
 
-void SoundManager::Uninit()
+/* 指定したACBファイルの解放 */
+void SoundManager::UnloadAcb(const std::string& key)
 {
-    if (!m_initialized)
+    auto it = m_acb_map.find(key);
+    if (it != m_acb_map.end())
     {
-        return;
-    }
-
-    StopAll();
-    UnloadSceneSounds();
-    UninitSound();
-
-    m_currentScene = -1;
-    m_prevScene = -1;
-    m_initialized = false;
-}
-
-void SoundManager::Update(int currentScene)
-{
-    if (!m_initialized)
-    {
-        return;
-    }
-
-    if (m_currentScene != currentScene)
-    {
-        StopAll();
-
-        if (m_currentScene != -1)
+        if (it->second)
         {
-            UnloadSceneSounds();
+            criAtomExAcb_Release(it->second);
         }
-
-        m_prevScene = m_currentScene;
-        m_currentScene = currentScene;
-
-        LoadSceneSounds(m_currentScene);
+        m_acb_map.erase(it);
     }
-
-    CleanupSE();
 }
 
-bool SoundManager::LoadSceneSounds(int scene)
+/* 全ACBファイルの解放 */
+void SoundManager::UnloadAllAcb()
 {
-    // Add LoadSceneSoundFile("path/to/file.wav") calls for each scene here.
-    switch (scene)
+    for (auto& pair : m_acb_map)
     {
-    case SOUND_SCENE_TITLE:
-        break;
-
-    case SOUND_SCENE_GAME:
-        break;
-
-    case SOUND_SCENE_RESULT:
-        break;
-
-    default:
-        break;
-    }
-
-    return true;
-}
-
-bool SoundManager::LoadSceneSoundFile(const char* file)
-{
-    if (file == NULL)
-    {
-        return false;
-    }
-    for (int i = 0; i < static_cast<int>(m_sceneSoundFiles.size()); ++i)
-    {
-        if (m_sceneSoundFiles[i] == file)
+        if (pair.second)
         {
-            return true;
+            criAtomExAcb_Release(pair.second);
         }
     }
-
-    if (LoadSound(file) == NULL)
-    {
-        return false;
-    }
-
-    m_sceneSoundFiles.push_back(file);
-    return true;
+    m_acb_map.clear();
 }
 
-void SoundManager::UnloadSceneSounds()
+/* SEの再生（キュー名指定）*/
+CriAtomExPlaybackId SoundManager::PlaySE(const std::string& acb_key, const char* cue_name)
 {
-    for (int i = 0; i < static_cast<int>(m_sceneSoundFiles.size()); ++i)
+    auto it = m_acb_map.find(acb_key);
+    if (!m_se_player || it == m_acb_map.end() || !it->second)
     {
-        UnloadSound(m_sceneSoundFiles[i].c_str());
+        return CRIATOMEX_INVALID_PLAYBACK_ID;
     }
 
-    m_sceneSoundFiles.clear();
+    /* プレーヤーに音声データをセット */
+    criAtomExPlayer_SetCueName(m_se_player, it->second, cue_name);
+
+    /* 再生IDを返す */
+    return criAtomExPlayer_Start(m_se_player);
 }
 
-bool SoundManager::PlayBGM(const char* file)
+/* SEの再生（キューID指定）*/
+CriAtomExPlaybackId SoundManager::PlaySE(const std::string& acb_key, CriAtomExCueId cue_id)
 {
-    if (!m_initialized || file == NULL)
+    auto it = m_acb_map.find(acb_key);
+    if (!m_se_player || it == m_acb_map.end() || !it->second)
     {
-        return false;
+        return CRIATOMEX_INVALID_PLAYBACK_ID;
     }
 
-    StopBGM();
-
-    XAUDIO2_BUFFER* pBuffer = LoadSound(file);
-    if (pBuffer == NULL)
-    {
-        return false;
-    }
-
-    m_pBGMVoice = PlaySound(pBuffer, true);
-    return (m_pBGMVoice != NULL);
+    criAtomExPlayer_SetCueId(m_se_player, it->second, cue_id);
+    return criAtomExPlayer_Start(m_se_player);
 }
 
-void SoundManager::StopBGM()
+/* BGMの再生（キュー名指定）*/
+CriAtomExPlaybackId SoundManager::PlayBGM(const std::string& acb_key, const char* cue_name, CriSint32 fade_in_ms, CriSint32 fade_out_ms)
 {
-    if (m_pBGMVoice != NULL)
+    auto it = m_acb_map.find(acb_key);
+    if (!m_bgm_player || it == m_acb_map.end() || !it->second)
     {
-        m_pBGMVoice->Stop();
-        m_pBGMVoice->DestroyVoice();
-        m_pBGMVoice = NULL;
+        return CRIATOMEX_INVALID_PLAYBACK_ID;
     }
+
+    /* フェードイン時間を設定 */
+    criAtomExPlayer_SetFadeInTime(m_bgm_player, fade_in_ms);
+    /* フェードアウト時間を設定（前回のBGMが鳴っていれば、自動でフェードアウトして切り替わる）*/
+    criAtomExPlayer_SetFadeOutTime(m_bgm_player, fade_out_ms);
+
+    criAtomExPlayer_SetCueName(m_bgm_player, it->second, cue_name);
+    return criAtomExPlayer_Start(m_bgm_player);
 }
 
-bool SoundManager::PlaySE(const char* file)
+/* BGMの再生（キューID指定）*/
+CriAtomExPlaybackId SoundManager::PlayBGM(const std::string& acb_key, CriAtomExCueId cue_id, CriSint32 fade_in_ms, CriSint32 fade_out_ms)
 {
-    if (!m_initialized || file == NULL)
+    auto it = m_acb_map.find(acb_key);
+    if (!m_bgm_player || it == m_acb_map.end() || !it->second)
     {
-        return false;
+        return CRIATOMEX_INVALID_PLAYBACK_ID;
     }
 
-    XAUDIO2_BUFFER* pBuffer = LoadSound(file);
-    if (pBuffer == NULL)
-    {
-        return false;
-    }
+    criAtomExPlayer_SetFadeInTime(m_bgm_player, fade_in_ms);
+    criAtomExPlayer_SetFadeOutTime(m_bgm_player, fade_out_ms);
 
-    IXAudio2SourceVoice* pVoice = PlaySound(pBuffer);
-    if (pVoice == NULL)
-    {
-        return false;
-    }
-
-    m_seVoices.push_back(pVoice);
-    return true;
+    criAtomExPlayer_SetCueId(m_bgm_player, it->second, cue_id);
+    return criAtomExPlayer_Start(m_bgm_player);
 }
 
+/* 特定の音を停止（キューID指定） */
+void SoundManager::StopSpecificSound(CriAtomExPlaybackId playback_id)
+{
+    /* 無効なIDでなければ停止を実行 */
+    if (playback_id != CRIATOMEX_INVALID_PLAYBACK_ID)
+    {
+        criAtomExPlayback_Stop(playback_id);
+    }
+}
+
+/* 全てのSEを停止 */
 void SoundManager::StopSE()
 {
-    for (int i = 0; i < static_cast<int>(m_seVoices.size()); ++i)
+    if (m_se_player)
     {
-        if (m_seVoices[i] != NULL)
-        {
-            m_seVoices[i]->Stop();
-            m_seVoices[i]->DestroyVoice();
-        }
-    }
-
-    m_seVoices.clear();
-}
-
-void SoundManager::StopAll()
-{
-    StopBGM();
-    StopSE();
-}
-
-void SoundManager::CleanupSE()
-{
-    int i = 0;
-
-    while (i < static_cast<int>(m_seVoices.size()))
-    {
-        IXAudio2SourceVoice* pVoice = m_seVoices[i];
-
-        if (pVoice == NULL)
-        {
-            m_seVoices.erase(m_seVoices.begin() + i);
-            continue;
-        }
-
-        XAUDIO2_VOICE_STATE state;
-        pVoice->GetState(&state);
-
-        if (state.BuffersQueued == 0)
-        {
-            pVoice->DestroyVoice();
-            m_seVoices.erase(m_seVoices.begin() + i);
-        }
-        else
-        {
-            ++i;
-        }
+        criAtomExPlayer_Stop(m_se_player);
     }
 }
 
-bool SoundManager::IsInitialized() const
+/* 全てのBGMを停止 */
+void SoundManager::StopBGM(CriSint32 fade_out_ms)
 {
-    return m_initialized;
+    if (m_bgm_player)
+    {
+        criAtomExPlayer_SetFadeOutTime(m_bgm_player, fade_out_ms);
+        criAtomExPlayer_Stop(m_bgm_player);
+    }
 }
 
-int SoundManager::GetCurrentScene() const
+/* 特定の音（再生ID指定）が現在再生中か判定 */
+bool SoundManager::IsPlaying(CriAtomExPlaybackId playback_id) const
 {
-    return m_currentScene;
+    if (playback_id == CRIATOMEX_INVALID_PLAYBACK_ID)
+    {
+        return false;
+    }
+
+    CriAtomExPlaybackStatus status = criAtomExPlayback_GetStatus(playback_id);
+
+    /* "再生準備中"または"再生中"なら true を返す */
+    return (status == CRIATOMEXPLAYBACK_STATUS_PREP || status == CRIATOMEXPLAYBACK_STATUS_PLAYING);
 }
 
-int SoundManager::GetPreviousScene() const
+/* カテゴリごとの音量を設定 */
+void SoundManager::SetCategoryVolume(const char* category_name, float volume)
 {
-    return m_prevScene;
+    if (!category_name) return;
+
+    /* 0.0f ～ 1.0fの範囲に収める */
+    float clamped_vol = (volume < 0.0f) ? 0.0f : (volume > 1.0f ? 1.0f : volume);
+
+    /* カテゴリを指定して音量を変更（再生中の音にも即座に反映される）*/
+    criAtomExCategory_SetVolumeByName(category_name, clamped_vol);
+}
+
+/* カテゴリごとの音量を取得 */
+float SoundManager::GetCategoryVolume(const char* category_name) const
+{
+    if (!category_name) return 0.0f;
+
+    return criAtomExCategory_GetVolumeByName(category_name);
+}
+
+/* 特定の音（キューID指定）の音量を設定 */
+void SoundManager::SetSpecificSoundVolume(CriAtomExPlaybackId playback_id, float volume)
+{
+    if (playback_id == CRIATOMEX_INVALID_PLAYBACK_ID) return;
+
+    float clamped_vol = (volume < 0.0f) ? 0.0f : (volume > 1.0f ? 1.0f : volume);
+
+    /* 登録されている全プレーヤーに対してループ処理 */
+    for (auto player : m_players)
+    {
+        if (player)
+        {
+            criAtomExPlayer_SetVolume(player, clamped_vol);
+            criAtomExPlayer_Update(player, playback_id);
+
+            /* 次の再生時に設定した音量が引き継がれないよう、プレーヤーの基本音量を1.0fに戻しておく */
+            criAtomExPlayer_SetVolume(player, 1.0f);
+        }
+    }
 }

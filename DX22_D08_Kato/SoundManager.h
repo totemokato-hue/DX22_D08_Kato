@@ -1,53 +1,68 @@
 #pragma once
-
-#include <xaudio2.h>
+#include <cri_le_atom_ex.h>
+#include <cri_le_atom_wasapi.h>
 #include <vector>
 #include <string>
-
-enum SOUND_SCENE
-{
-    SOUND_SCENE_TITLE = 0,
-    SOUND_SCENE_GAME = 1,
-    SOUND_SCENE_RESULT = 2
-};
+#include <unordered_map>
 
 class SoundManager
 {
 public:
-    SoundManager();
-    ~SoundManager();
+    /* シングルトン取得 */
+    static SoundManager& GetInstance()
+    {
+        static SoundManager instance;
+        return instance;
+    }
 
-    bool Init();
-    void Uninit();
-    void Update(int currentScene);
+    /* 初期化・更新・終了処理 */
+    void Initialize(const char* acf_path);
+    void Update();
+    void Finalize();
 
-    bool PlayBGM(const char* file);
-    void StopBGM();
+    /* ACBファイルの読み込みと解放 */
+    bool LoadAcb(const std::string& key, const char* acb_path, const char* awb_path = nullptr);
+    void UnloadAcb(const std::string& key);
+    void UnloadAllAcb();
 
-    bool PlaySE(const char* file);
-    void StopSE();
-    void StopAll();
+    /* SEの再生（ACBキー + キュー名[キューID]）*/
+    CriAtomExPlaybackId PlaySE(const std::string& acb_key, const char* cue_name);
+    CriAtomExPlaybackId PlaySE(const std::string& acb_key, CriAtomExCueId cue_id);
 
-    bool IsInitialized() const;
-    int GetCurrentScene() const;
-    int GetPreviousScene() const;
+    /* BGMの再生（フェードイン・クロスフェード対応）*/
+    CriAtomExPlaybackId PlayBGM(const std::string& acb_key, const char* cue_name, CriSint32 fade_in_ms = 0, CriSint32 fade_out_ms = 0);
+    CriAtomExPlaybackId PlayBGM(const std::string& acb_key, CriAtomExCueId cue_id, CriSint32 fade_in_ms = 0, CriSint32 fade_out_ms = 0);
+
+    /* 再生の停止処理 */
+    void StopSpecificSound(CriAtomExPlaybackId playback_id);    // 特定のサウンドのみ停止
+    void StopSE();                                              // 全てのSEを停止
+    void StopBGM(CriSint32 fade_out_ms = 0);                    // BGMをフェードアウト（または即時）停止
+
+    /* 再生状態の判定（true：再生中 / false：停止・終了済み） */
+    bool IsPlaying(CriAtomExPlaybackId playback_id) const;
+
+    /* カテゴリごとの音量設定・取得（0.0f ～ 1.0f）*/
+    void  SetCategoryVolume(const char* category_name, float volume);
+    float GetCategoryVolume(const char* category_name) const;
+
+    /* 特定の音（キューID指定）の音量を設定（0.0f ～ 1.0f）*/
+    void SetSpecificSoundVolume(CriAtomExPlaybackId playback_id, float volume);
 
 private:
-    SoundManager(const SoundManager&);
-    SoundManager& operator=(const SoundManager&);
+    SoundManager() = default;
+    ~SoundManager() = default;
 
-    bool LoadSceneSounds(int scene);
-    void UnloadSceneSounds();
-    bool LoadSceneSoundFile(const char* file);
-    void CleanupSE();
+    /* プレーヤー生成用ヘルパー関数（作成と同時にリストへ自動登録する）*/
+    CriAtomExPlayerHn CreatePlayer(bool attach_fader = false);
 
-private:
-    IXAudio2SourceVoice* m_pBGMVoice;
-    std::vector<IXAudio2SourceVoice*> m_seVoices;
+    CriAtomDbasId        m_dbas_id    = CRIATOMDBAS_ILLEGAL_ID;
+    CriAtomExVoicePoolHn m_voice_pool = nullptr;
+    CriAtomExPlayerHn    m_se_player  = nullptr;
+    CriAtomExPlayerHn    m_bgm_player = nullptr;
 
-    int m_currentScene;
-    int m_prevScene;
+    /* 全プレーヤーを一括管理するリスト */
+    std::vector<CriAtomExPlayerHn> m_players;
 
-    std::vector<std::string> m_sceneSoundFiles;
-    bool m_initialized;
+    /* 複数のACBハンドルをキー付きで管理 */
+    std::unordered_map<std::string, CriAtomExAcbHn> m_acb_map;
 };
