@@ -493,7 +493,29 @@ void SceneManeger::UpdateManeger()
 
 				if (!m_pHitStop->IsHitStopActive())
 				{
+					// 更新前の接地状態
+					bool wasHit = m_pPlayer->GetHit();
+
+					// 更新前に下降していたか
+					bool wasFalling =
+						m_pPlayer->IsFlying() &&
+						m_pPlayer->GetVelocity().y < 0.0f;
+
+					// プレイヤーを更新
 					m_pPlayer->Update();
+
+					// 空中から地面に着地した瞬間だけ判定
+					bool justLanded =
+						!wasHit &&
+						wasFalling &&
+						m_pPlayer->GetHit() &&
+						m_pPlayer->GetPos().y <= 1.001f;
+
+					if (justLanded)
+					{
+						// 着地時の短いヒットストップ
+						m_pHitStop->StartHitStop(0.05f);
+					}
 				}
 
 				// 発射後は追従カメラに切り替える
@@ -527,12 +549,12 @@ void SceneManeger::UpdateManeger()
 				}
 
 				// 消火栓更新
-				if (m_pFireHydrant)
+				/*if (m_pFireHydrant)
 				{
 					m_pFireHydrant->Update(
 						m_pPlayer, oldPos
 					);
-				}
+				}*/
 
 			
 					// 選択したカメラを更新
@@ -591,6 +613,7 @@ void SceneManeger::UpdateManeger()
 			}
 		}
 	}
+	
 	// 敵の更新
 	if (m_pEnemy)
 	{
@@ -616,13 +639,14 @@ void SceneManeger::UpdateManeger()
 			if (result.isHit)
 			{
 				// ヒットストップ
-				m_pHitStop->StartHitStop(0.5f);
+				m_pHitStop->StartHitStop(0.35f);
 
 				// プレイヤーの進行方向に敵を吹き飛ばす
 				m_pEnemy->Hit(
 					m_pPlayer->GetVelocity()
 				);
 			}
+			
 		}
 	}
 }
@@ -707,7 +731,7 @@ void SceneManeger::DrawManeger()
 	m_pPlayer->Draw();
 	m_pWall->Draw();
 	m_pTrampoline->Draw();
-	m_pFireHydrant->Draw();
+	//m_pFireHydrant->Draw();
 
 	//当たったら消えるもの
 	if (m_pEnemy)
