@@ -242,7 +242,7 @@ void Player::Draw()
 		MaxDrawPrediction();
 		if (m_Anime == false)
 		{
-			DrawLandingCircle(7.0f);
+			DrawLandingCircle(6.0f);
 		}
 	}
 
@@ -459,7 +459,7 @@ void Player::UpdatePower()
 		plus = true;
 	}
 
-	m_shotPower = (m_time / 10.0f) + 1.0f;//固定パワー１０＋ゲージ(一秒でマックス)の2倍
+	m_shotPower = (m_time / 12.0f) + 1.0f;//固定パワー１０＋ゲージ(一秒でマックス)の2倍
 
 }
 

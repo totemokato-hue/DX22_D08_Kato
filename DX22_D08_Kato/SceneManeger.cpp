@@ -320,6 +320,12 @@ void SceneManeger::InitManeger()
 	m_pStageObject[38]->SetScale(1.0f, 1.0f, 1.0f);
 
 	//木
+	m_pStageObject[39] = new Wood();
+	m_pStageObject[39]->SetPos(-7.0f, 0.0f, 11.0f);
+	m_pStageObject[39]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[40] = new Wood();
+	m_pStageObject[40]->SetPos(8.0f, 0.0f, 11.0f);
+	m_pStageObject[40]->SetScale(1.0f, 1.0f, 1.0f);
 
 
 
