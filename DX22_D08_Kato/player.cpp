@@ -1522,7 +1522,8 @@ void Player::UpdateAnimation()
 
 	Model::AnimeNo nextAnime = m_idleAnime;
 
-	// プレイヤーの状態によって切り替える
+	bool isLoop = true;
+
 	switch (m_shotStep)
 	{
 	case SHOT_IDLE:
@@ -1530,18 +1531,20 @@ void Player::UpdateAnimation()
 
 		// 待機アニメーション
 		nextAnime = m_idleAnime;
+		isLoop = true;
 		break;
 
 	case SHOT_POWER:
 
 		// チャージアニメーション
 		nextAnime = m_chargeAnime;
+		isLoop = false;
 		break;
 
 	case SHOT_SHOT:
 	case SHOT_MOVE:
 
-		// 発射・飛行中はアニメーションを停止
+		// 発射・飛行中は停止
 		return;
 	}
 
@@ -1553,9 +1556,9 @@ void Player::UpdateAnimation()
 	// アニメーションが変わった時だけ再生
 	if (m_pModel->GetPlayNo() != nextAnime)
 	{
-		m_pModel->Play(nextAnime, true, 1.0f);
+		m_pModel->Play(nextAnime, isLoop, 1.0f);
 	}
 
-	// 60FPSでアニメーション更新
+	// アニメーション更新
 	m_pModel->Step(1.0f / 60.0f);
 }
