@@ -1,5 +1,6 @@
 #include "StageObject.h"
 #include "ShaderList.h"
+#include <utility> 
 
 StageObject::StageObject(const char* modelname)
     : m_pos(0.0f, 0.0f, 0.0f)
@@ -111,9 +112,7 @@ void StageObject::SetRotate(float x, float y, float z)
 
 	if (y == 90.0f || y == -90.0f)
 	{
-		float tmp = m_collision.size.x;
-		m_collision.size.x = m_collision.size.z;
-		m_collision.size.z = tmp;
+		std::swap(m_collision.size.x, m_collision.size.z);
 	}
 }
 

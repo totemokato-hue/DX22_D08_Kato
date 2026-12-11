@@ -23,6 +23,16 @@
 #include "Collision.h"
 #include <d3d11.h>
 #include "SoundManager.h"
+#include "RedHouse.h"
+#include "Bush.h"
+#include "Wood.h"
+#include "WoodFence.h"
+#include "Siso.h"
+#include "Suberidai.h"
+#include "UPaul.h"
+#include "Paul.h"
+
+
 
 // コンストラクタ
 SceneManeger::SceneManeger()
@@ -46,11 +56,15 @@ SceneManeger::SceneManeger()
 	, m_AnimeStep(true)
 	, m_pTrampoline(nullptr)
 	, m_pFireHydrant(nullptr)
-	,m_pHitStop(nullptr)
-	,m_cameraPattern(1)
-	,GameClear(false)
-	,m_GameClearUI(nullptr)
-	,m_GameOverUI(nullptr)
+	, m_pHitStop(nullptr)
+	, m_cameraPattern(1)
+	, GameClear(false)
+	, m_GameClearUI(nullptr)
+	, m_GameOverUI(nullptr)
+	, m_pStageObject{}
+	, m_currentTime(0.0f)
+	, m_prevTime(0.0f)
+	, m_deltaTime(0.0f)
 {
 }
 
@@ -98,7 +112,7 @@ void SceneManeger::InitManeger()
 	// プレイヤー
 	//==================================================
 	m_pPlayer = new Player;
-	m_pPlayer->SetPos(0.0f, 1.0f, -6.0f);
+	m_pPlayer->SetPos(0.0f, 4.3f, -6.0f);
 	m_pPlayer->SetSceneManeger(this);
 	//==================================================
 	// パワーゲージ
@@ -147,9 +161,9 @@ void SceneManeger::InitManeger()
 	//==================================================
 	// 壁
 	//==================================================
-	m_pWall = new Wall;
-	m_pWall->SetPos(0.0f, 0.0f, 0.0f);
-	m_pWall->SetScale(10.0f, 4.0f, 1.0f);
+	//m_pWall = new Wall;
+	//m_pWall->SetPos(0.0f, 0.0f, 0.0f);
+	//m_pWall->SetScale(10.0f, 4.0f, 1.0f);
 
 	//==================================================
 	// 敵
@@ -159,6 +173,166 @@ void SceneManeger::InitManeger()
 	m_pEnemy->SetScale(0.075f, 0.075f, 0.075f);
 	m_aCamera->SetEnemy(m_pEnemy);
 	m_pEnemy->SetHitStop(m_pHitStop);
+
+	//==================================================
+	// オブジェクト
+	//==================================================
+	//家
+	m_pStageObject[0] = new RedHouse();
+	m_pStageObject[0]->SetPos(-5.0f, 0.0f, -6.0f);
+	m_pStageObject[0]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[1] = new RedHouse();
+	m_pStageObject[1]->SetPos(0.0f, 0.0f, -6.0f);
+	m_pStageObject[1]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[2] = new RedHouse();
+	m_pStageObject[2]->SetPos(5.0f, 0.0f, -6.0f);
+	m_pStageObject[2]->SetScale(1.0f, 1.0f, 1.0f);
+
+	//木柵
+	m_pStageObject[3] = new WoodFence();
+	m_pStageObject[3]->SetPos(-8.0f, 0.0f, -1.0f);
+	m_pStageObject[3]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[4] = new WoodFence();
+	m_pStageObject[4]->SetPos(-4.0f, 0.0f, -1.0f);
+	m_pStageObject[4]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[5] = new WoodFence();
+	m_pStageObject[5]->SetPos(0.0f, 0.0f, -1.0f);
+	m_pStageObject[5]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[6] = new WoodFence();
+	m_pStageObject[6]->SetPos(4.0f, 0.0f, -1.0f);
+	m_pStageObject[6]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[7] = new WoodFence();
+	m_pStageObject[7]->SetPos(8.0f, 0.0f, -1.0f);
+	m_pStageObject[7]->SetScale(1.0f, 1.0f, 1.0f);
+
+	//草
+	m_pStageObject[8] = new Bush();
+	m_pStageObject[8]->SetPos(-6.0f, 0.0f, -4.5f);
+	m_pStageObject[8]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[9] = new Bush();
+	m_pStageObject[9]->SetPos(-1.0f, 0.0f, -4.5f);
+	m_pStageObject[9]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[10] = new Bush();
+	m_pStageObject[10]->SetPos(4.0f, 0.0f, -4.5f);
+	m_pStageObject[10]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[11] = new Bush();
+	m_pStageObject[11]->SetPos(-8.0f, 0.0f, 0.0f);
+	m_pStageObject[11]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[12] = new Bush();
+	m_pStageObject[12]->SetPos(-5.5f, 0.0f, 0.0f);
+	m_pStageObject[12]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[13] = new Bush();
+	m_pStageObject[13]->SetPos(-3.0f, 0.0f, 0.0f);
+	m_pStageObject[13]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[14] = new Bush();
+	m_pStageObject[14]->SetPos(-0.5f, 0.0f, 0.0f);
+	m_pStageObject[14]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[15] = new Bush();
+	m_pStageObject[15]->SetPos(2.0f, 0.0f, 0.0f);
+	m_pStageObject[15]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[16] = new Bush();
+	m_pStageObject[16]->SetPos(4.5f, 0.0f, 0.0f);
+	m_pStageObject[16]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[17] = new Bush();
+	m_pStageObject[17]->SetPos(7.0f, 0.0f, 0.0f);
+	m_pStageObject[17]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[18] = new Bush();
+	m_pStageObject[18]->SetPos(9.0f, 0.0f, 1.0f);
+	m_pStageObject[18]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[18]->SetRotate(1.0f, 90.0f, 1.0f);
+	m_pStageObject[19] = new Bush();
+	m_pStageObject[19]->SetPos(9.0f, 0.0f, 6.0f);
+	m_pStageObject[19]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[19]->SetRotate(1.0f, 90.0f, 1.0f);
+	m_pStageObject[20] = new Bush();
+	m_pStageObject[20]->SetPos(9.0f, 0.0f, 8.5f);
+	m_pStageObject[20]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[20]->SetRotate(1.0f, 90.0f, 1.0f);
+	m_pStageObject[21] = new Bush();
+	m_pStageObject[21]->SetPos(9.0f, 0.0f, 11.0f);
+	m_pStageObject[21]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[21]->SetRotate(1.0f, 90.0f, 1.0f);
+	m_pStageObject[22] = new Bush();
+	m_pStageObject[22]->SetPos(-9.0f, 0.0f, 2.0f);
+	m_pStageObject[22]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[22]->SetRotate(1.0f, 90.0f, 1.0f);
+	m_pStageObject[23] = new Bush();
+	m_pStageObject[23]->SetPos(-9.0f, 0.0f, 4.5f);
+	m_pStageObject[23]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[23]->SetRotate(1.0f, 90.0f, 1.0f);
+	m_pStageObject[24] = new Bush();
+	m_pStageObject[24]->SetPos(-9.0f, 0.0f, 7.0f);
+	m_pStageObject[24]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[24]->SetRotate(1.0f, 90.0f, 1.0f);
+	m_pStageObject[25] = new Bush();
+	m_pStageObject[25]->SetPos(-9.0f, 0.0f, 12.0f);
+	m_pStageObject[25]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[25]->SetRotate(1.0f, 90.0f, 1.0f);
+	m_pStageObject[26] = new Bush();
+	m_pStageObject[26]->SetPos(-7.0f, 0.0f, 13.0f);
+	m_pStageObject[26]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[27] = new Bush();
+	m_pStageObject[27]->SetPos(-4.5f, 0.0f, 13.0f);
+	m_pStageObject[27]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[28] = new Bush();
+	m_pStageObject[28]->SetPos(-2.0f, 0.0f, 13.0f);
+	m_pStageObject[28]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[29] = new Bush();
+	m_pStageObject[29]->SetPos(0.5f, 0.0f, 13.0f);
+	m_pStageObject[29]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[30] = new Bush();
+	m_pStageObject[30]->SetPos(3.0f, 0.0f, 13.0f);
+	m_pStageObject[30]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[31] = new Bush();
+	m_pStageObject[31]->SetPos(5.5f, 0.0f, 13.0f);
+	m_pStageObject[31]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[32] = new Bush();
+	m_pStageObject[32]->SetPos(8.0f, 0.0f, 13.0f);
+	m_pStageObject[32]->SetScale(1.0f, 1.0f, 1.0f);
+
+	//ポール
+	m_pStageObject[33] = new Paul();
+	m_pStageObject[33]->SetPos(-9.0f, 0.0f, 10.0f);
+	m_pStageObject[33]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[34] = new Paul();
+	m_pStageObject[34]->SetPos(-9.0f, 0.0f, 9.0f);
+	m_pStageObject[34]->SetScale(1.0f, 1.0f, 1.0f);
+
+	//Uポール
+	m_pStageObject[35] = new UPaul();
+	m_pStageObject[35]->SetPos(9.0f, 0.0f, 3.0f);
+	m_pStageObject[35]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[35]->SetRotate(0.0f, 90.0f, 0.0f);
+	m_pStageObject[36] = new UPaul();
+	m_pStageObject[36]->SetPos(9.0f, 0.0f, 4.0f);
+	m_pStageObject[36]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[36]->SetRotate(0.0f, 90.0f, 0.0f);
+
+	//シーソー
+	m_pStageObject[37] = new Siso();
+	m_pStageObject[37]->SetPos(-4.0f, 0.0f, 7.0f);
+	m_pStageObject[37]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[37]->SetRotate(0.0f, 90.0f, 0.0f);
+
+	//滑り台
+	m_pStageObject[38] = new Suberidai();
+	m_pStageObject[38]->SetPos(4.0f, 0.0f, 6.0f);
+	m_pStageObject[38]->SetScale(1.0f, 1.0f, 1.0f);
+
+	//木
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	//==================================================
 	// 時間ゲージ
@@ -312,11 +486,11 @@ void SceneManeger::Destructor()
 	//==================================================
 	// 壁
 	//==================================================
-	if (m_pWall)
-	{
-		delete m_pWall;
-		m_pWall = nullptr;
-	}
+	//if (m_pWall)
+	//{
+	//	delete m_pWall;
+	//	m_pWall = nullptr;
+	//}
 
 	//==================================================
 	// 敵
@@ -326,6 +500,21 @@ void SceneManeger::Destructor()
 		delete m_pEnemy;
 		m_pEnemy = nullptr;
 	}
+
+
+	//==================================================
+	// オブジェクト
+	//==================================================
+	if (m_pStageObject)
+	{
+		for (int i = 0; i < max_object; i++)
+		{
+			if (m_pStageObject[i] == nullptr) continue;
+			delete m_pStageObject[i];
+			m_pStageObject[i] = nullptr;
+		}
+	}
+
 
 	//==================================================
 	// UI用深度ステート
@@ -586,14 +775,26 @@ void SceneManeger::UpdateManeger()
 
 			//それぞれの当たり判定を取得
 			Collision::Box playerCollision = m_pPlayer->GetCollisionBox();
-			Collision::Box wallCollision = m_pWall->GetCollisionBox();
+			//Collision::Box wallCollision = m_pWall->GetCollisionBox();
 
 			//当たり判定をもとに衝突判定を実施
-			Collision::Result result = Collision::Hit(playerCollision, wallCollision);
+			//Collision::Result result = Collision::Hit(playerCollision, wallCollision);
+			Collision::Result result;
+			Collision::Box groundCollision;
 
-			if (result.isHit) {
-				m_pPlayer->Hit();
+			for (int i = 0;i < max_object;i++)
+			{
+				if (m_pStageObject[i] == nullptr) continue;
+				groundCollision = m_pStageObject[i]->GetCollisionBox();
+				//当たり判定をもとに衝突判定を実施
+				result = Collision::Hit(playerCollision, groundCollision);
+
+				if (result.isHit) {
+					m_pPlayer->Hit();
+				}
+
 			}
+
 
 			if (m_timeMeter)
 			{
@@ -622,6 +823,17 @@ void SceneManeger::UpdateManeger()
 				ChangeScene(SceneType::SCENE_RESULT);
 				return;
 			}
+		}
+	}
+
+	
+	// オブジェクト
+	if (m_pStageObject)
+	{
+		for (int i = 0; i < max_object; i++)
+		{
+			if (m_pStageObject[i] == nullptr) continue;
+			m_pStageObject[i]->Update();
 		}
 	}
 	
@@ -740,9 +952,19 @@ void SceneManeger::DrawManeger()
 	//常に表示するもの
 	m_pGround->Draw();
 	m_pPlayer->Draw();
-	m_pWall->Draw();
+	//m_pWall->Draw();
 	m_pTrampoline->Draw();
 	//m_pFireHydrant->Draw();
+
+	// オブジェクト
+	if (m_pStageObject)
+	{
+		for (int i = 0; i < max_object; i++)
+		{
+			if (m_pStageObject[i] == nullptr) continue;
+			m_pStageObject[i]->Draw();
+		}
+	}
 
 	//当たったら消えるもの
 	if (m_pEnemy)
