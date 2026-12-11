@@ -9,7 +9,7 @@ Ground::Ground()
 	, m_scale(1.0f, 1.0f, 1.0f)
 {
 	m_pModel = new Model();
-	if (!m_pModel->Load("Assets/Model/Map/tileLarge_desert.fbx", 0.5f)) {  //”{—¦‚Æ”½“]‚ÍÈ—ª‰Â
+	if (!m_pModel->Load("Assets/Model/Map/tileLarge_desert.fbx", 1.0f)) {  //”{—¦‚Æ”½“]‚ÍÈ—ª‰Â
 		MessageBox(NULL, "ƒ‚ƒfƒ‹‚Ì“Ç‚İ‚İ¸”s", "ƒGƒ‰[", MB_OK);
 	}
 

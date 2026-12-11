@@ -34,7 +34,7 @@ Gimmick::Gimmick(Type type)
 
         // ƒgƒ‰ƒ“ƒ|ƒŠƒ“‚Ìƒ‚ƒfƒ‹
         m_pModel = LoadModel(
-            "Assets/Model/Gimmick/Trampoline.fbx"
+            "Assets/Model/Gimmick/tire.fbx"
         );
 
         SetScale(2.0f, 0.5f, 2.0f);

@@ -187,6 +187,8 @@ void Enemy::SetScale(float x, float y, float z)
     m_collision.size.x = 10.0f * m_scale.x;
     m_collision.size.y = 30.0f * m_scale.y;
     m_collision.size.z = 10.0f * m_scale.z;
+
+    m_collision.center.y += m_collision.size.y / 2;
 }
 
 void Enemy::Hit(const XMFLOAT3& velocity)

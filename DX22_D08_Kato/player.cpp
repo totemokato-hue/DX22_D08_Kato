@@ -594,7 +594,7 @@ void Player::DrawPrediction()
 void Player::MaxDrawPrediction()
 {
 	// 放物線上の座標を取得
-	const auto points = CalculatePredictionPoints(7.0f, true);
+	const auto points = CalculatePredictionPoints(6.0f, true);
 
 
 	// 予測線の色（水色）

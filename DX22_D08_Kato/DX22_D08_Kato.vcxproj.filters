@@ -207,6 +207,15 @@
     <ClCompile Include="WoodFence.cpp">
       <Filter>ヘッダー ファイル\Gameplay</Filter>
     </ClCompile>
+    <ClCompile Include="BlueCar.cpp">
+      <Filter>ソース ファイル\Gameplay</Filter>
+    </ClCompile>
+    <ClCompile Include="RedCar.cpp">
+      <Filter>ソース ファイル\Gameplay</Filter>
+    </ClCompile>
+    <ClCompile Include="BrokenBlueCar.cpp">
+      <Filter>ソース ファイル\Gameplay</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="DirectX.h">
@@ -345,6 +354,15 @@
       <Filter>ヘッダー ファイル\Gameplay</Filter>
     </ClInclude>
     <ClInclude Include="WoodFence.h">
+      <Filter>ヘッダー ファイル\Gameplay</Filter>
+    </ClInclude>
+    <ClInclude Include="BlueCar.h">
+      <Filter>ヘッダー ファイル\Gameplay</Filter>
+    </ClInclude>
+    <ClInclude Include="RedCar.h">
+      <Filter>ヘッダー ファイル\Gameplay</Filter>
+    </ClInclude>
+    <ClInclude Include="BrokenBlueCar.h">
       <Filter>ヘッダー ファイル\Gameplay</Filter>
     </ClInclude>
   </ItemGroup>

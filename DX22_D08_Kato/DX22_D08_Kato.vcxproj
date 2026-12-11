@@ -168,6 +168,8 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AnimationCamera.cpp" />
+    <ClCompile Include="BlueCar.cpp" />
+    <ClCompile Include="BrokenBlueCar.cpp" />
     <ClCompile Include="Bush.cpp" />
     <ClCompile Include="camera.cpp" />
     <ClCompile Include="CameraDebug.cpp" />
@@ -193,6 +195,7 @@
     <ClCompile Include="Paul.cpp" />
     <ClCompile Include="player.cpp" />
     <ClCompile Include="PowerGauge.cpp" />
+    <ClCompile Include="RedCar.cpp" />
     <ClCompile Include="RedHouse.cpp" />
     <ClCompile Include="Scene.cpp" />
     <ClCompile Include="SceneGame.cpp" />
@@ -218,6 +221,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AnimationCamera.h" />
+    <ClInclude Include="BlueCar.h" />
+    <ClInclude Include="BrokenBlueCar.h" />
     <ClInclude Include="Bush.h" />
     <ClInclude Include="camera.h" />
     <ClInclude Include="CameraDebug.h" />
@@ -244,6 +249,7 @@
     <ClInclude Include="Paul.h" />
     <ClInclude Include="player.h" />
     <ClInclude Include="PowerGauge.h" />
+    <ClInclude Include="RedCar.h" />
     <ClInclude Include="RedHouse.h" />
     <ClInclude Include="Scene.h" />
     <ClInclude Include="SceneGame.h" />

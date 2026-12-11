@@ -31,6 +31,9 @@
 #include "Suberidai.h"
 #include "UPaul.h"
 #include "Paul.h"
+#include "BlueCar.h"
+#include "RedCar.h"
+#include "BrokenBlueCar.h"
 
 
 
@@ -169,7 +172,7 @@ void SceneManeger::InitManeger()
 	// 敵
 	//==================================================
 	m_pEnemy = new Enemy;
-	m_pEnemy->SetPos(5.0f, 1.0f, 20.0f);
+	m_pEnemy->SetPos(2.0f, 0.0f, 30.0f);
 	m_pEnemy->SetScale(0.075f, 0.075f, 0.075f);
 	m_aCamera->SetEnemy(m_pEnemy);
 	m_pEnemy->SetHitStop(m_pHitStop);
@@ -327,7 +330,19 @@ void SceneManeger::InitManeger()
 	m_pStageObject[40]->SetPos(8.0f, 0.0f, 11.0f);
 	m_pStageObject[40]->SetScale(1.0f, 1.0f, 1.0f);
 
-
+	//車
+	m_pStageObject[41] = new BlueCar();
+	m_pStageObject[41]->SetPos(5.0f, 0.0f, 21.0f);
+	m_pStageObject[41]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[41]->SetRotate(0.0f, 270.0f, 0.0f);
+	m_pStageObject[42] = new RedCar();
+	m_pStageObject[42]->SetPos(5.0f, 0.0f, 24.0f);
+	m_pStageObject[42]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[42]->SetRotate(0.0f, 270.0f, 0.0f);
+	m_pStageObject[43] = new BrokenBlueCar();
+	m_pStageObject[43]->SetPos(-5.0f, 0.0f, 22.5f);
+	m_pStageObject[43]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageObject[43]->SetRotate(0.0f, 90.0f, 0.0f);
 
 
 
