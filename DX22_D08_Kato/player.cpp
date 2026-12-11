@@ -58,17 +58,43 @@ Player::Player()
 	// 予測線の終端に使用するモデル
 	LoadPredictModel(m_arrowHead, "Assets/Model/Arrow/yajirusi_1.fbx");
 
-	if (!m_pModel->Load("Assets/Model/Player/Hero_10.fbx", 1.0f,Model::None))
+	if (!m_pModel->Load("Assets/Model/Player/Hero_IDL.fbx",1.0f,Model::None))
 	{
-		MessageBox(NULL, "error", "player model failed", MB_OK);
+		MessageBoxA(NULL, "error","player model failed", MB_OK);
 	}
+	else
+	{
+		// 待機アニメーション読み込み
+		m_idleAnime = m_pModel->AddAnimation("Assets/Model/Player/Hero_IDL.fbx");
+
+		// チャージアニメーション読み込み
+		m_chargeAnime = m_pModel->AddAnimation("Assets/Model/Player/Hero_charge.fbx");
+
+		// 読み込み失敗確認
+		if (m_idleAnime == Model::ANIME_NONE)
+		{
+			MessageBoxA(NULL, "Hero_IDL.fbx","Animation Load Error", MB_OK);
+		}
+
+		if (m_chargeAnime == Model::ANIME_NONE)
+		{
+			MessageBoxA(NULL, "Hero_charge.fbx","Animation Load Error", MB_OK);
+		}
+
+		// 待機アニメーションをループ再生
+		if (m_idleAnime != Model::ANIME_NONE)
+		{
+			m_pModel->Play(m_idleAnime, true);
+			m_pModel->Step(0.0f);
+		}
+	}
+
 	// 着地点のサークルモデル
 	m_pLandingCircle = new Model();
 
 	if (!m_pLandingCircle->Load("Assets/Model/Arrow/Jump_point.fbx", 0.3f, Model::None))
 	{
-		MessageBox(NULL, "circle model failed",
-			"Model Error", MB_OK);
+		MessageBox(NULL, "circle model failed","Model Error", MB_OK);
 	}
 
 }
@@ -149,9 +175,8 @@ void Player::Update()
 	case SHOT_MOVE:		UpdateMove(); break;
 	}
 
-	
-
-
+	// アニメーション更新
+	UpdateAnimation();
 }
 
 /**
@@ -186,22 +211,68 @@ void Player::Draw()
 		
 
 		//モデルに使用する各種シェーダーを設定
-		m_pModel->SetVertexShader(ShaderList::GetVS(ShaderList::VS_WORLD));
+		m_pModel->SetVertexShader(ShaderList::GetVS(ShaderList::VS_ANIME));
 		m_pModel->SetPixelShader(ShaderList::GetPS(ShaderList::PS_LAMBERT));
 
-		//メッシュ別にモデルを表示
-		for (int i = 0; i < m_pModel->GetMeshNum(); ++i) {
+		// メッシュ別にモデルを描画
+		for (unsigned int i = 0;
+			i < m_pModel->GetMeshNum(); ++i)
+		{
+			using namespace DirectX;
 
-			//モデルメッシュを取得
-			const Model::Mesh* mesh = m_pModel->GetMesh(i);
+			const Model::Mesh* mesh =
+				m_pModel->GetMesh(i);
 
-			//メッシュに割り当てられているマテリアルを取得
-			Model::Material material = *m_pModel->GetMaterial(mesh->materialID);
+			if (mesh == nullptr)
+			{
+				continue;
+			}
 
-			//シェーダーへマテリアルを設定
-			ShaderList::SetMaterial(material);
+			// ボーン行列
+			XMFLOAT4X4 bones[200];
 
-			//モデルの描画(内部的に一括で行っていた描画処理をメッシュごとの描画処理に変更)
+			// 単位行列で初期化
+			for (int j = 0; j < 200; ++j)
+			{
+				XMStoreFloat4x4(
+					&bones[j],
+					XMMatrixIdentity()
+				);
+			}
+
+			// ボーン行列を計算
+			for (unsigned int j = 0;
+				j < mesh->bones.size() && j < 200;
+				++j)
+			{
+				const Model::Bone& bone =
+					mesh->bones[j];
+
+				XMMATRIX mat =
+					bone.invOffset *
+					m_pModel->GetBone(bone.index);
+
+				XMStoreFloat4x4(
+					&bones[j],
+					XMMatrixTranspose(mat)
+				);
+			}
+
+			// ボーン情報をシェーダーに渡す
+			ShaderList::SetBones(bones);
+
+			// マテリアル取得
+			const Model::Material* material =
+				m_pModel->GetMaterial(mesh->materialID);
+
+			if (material == nullptr)
+			{
+				continue;
+			}
+
+			ShaderList::SetMaterial(*material);
+
+			// アニメーション付きモデルを描画
 			m_pModel->Draw(i);
 		}
 
@@ -1439,4 +1510,52 @@ float Player::GetflyLength()
 }
 void Player::UpdateCollision()
 {
+
+}
+
+void Player::UpdateAnimation()
+{
+	if (m_pModel == nullptr)
+	{
+		return;
+	}
+
+	Model::AnimeNo nextAnime = m_idleAnime;
+
+	// プレイヤーの状態によって切り替える
+	switch (m_shotStep)
+	{
+	case SHOT_IDLE:
+	case SHOT_ANGLE:
+
+		// 待機アニメーション
+		nextAnime = m_idleAnime;
+		break;
+
+	case SHOT_POWER:
+
+		// チャージアニメーション
+		nextAnime = m_chargeAnime;
+		break;
+
+	case SHOT_SHOT:
+	case SHOT_MOVE:
+
+		// 発射・飛行中はアニメーションを停止
+		return;
+	}
+
+	if (nextAnime == Model::ANIME_NONE)
+	{
+		return;
+	}
+
+	// アニメーションが変わった時だけ再生
+	if (m_pModel->GetPlayNo() != nextAnime)
+	{
+		m_pModel->Play(nextAnime, true, 1.0f);
+	}
+
+	// 60FPSでアニメーション更新
+	m_pModel->Step(1.0f / 60.0f);
 }
