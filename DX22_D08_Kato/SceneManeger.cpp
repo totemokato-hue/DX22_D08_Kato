@@ -385,9 +385,9 @@ void SceneManeger::InitManeger()
 	//==================================================
 	m_GameOverUI = new GameOverUI;
 
-	SoundManager::GetInstance().LoadAcb("Main", "sounds/acb/CueSheet_Test.acb", "sounds/acb/CueSheet_Test.awb");
-	SoundManager::GetInstance().SetCategoryVolume("Master", 1.0f);
-	SoundManager::GetInstance().PlayBGM("Main", "bgm", 1000);
+	SoundManager::GetInstance().LoadAcb("Main", "sounds/acb/SceneGameCueSheet.acb", "sounds/acb/SceneGameCueSheet.awb");
+	SoundManager::GetInstance().SetCategoryVolume("BGM", 0.2f);
+	SoundManager::GetInstance().PlayBGM("Main", "GameBGM", 1000);
 
 
 }
