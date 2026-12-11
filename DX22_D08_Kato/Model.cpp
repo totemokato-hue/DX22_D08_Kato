@@ -332,10 +332,12 @@ uint32_t Model::GetMaterialNum()
 */
 DirectX::XMMATRIX Model::GetBone(NodeIndex index)
 {
-	if (index < m_nodes.size())
+	if (index >= 0 &&
+		index < static_cast<int>(m_nodes.size()))
 	{
 		return m_nodes[index].mat;
 	}
+
 	return DirectX::XMMatrixIdentity();
 }
 
@@ -398,6 +400,10 @@ Model::AnimeNo Model::AddAnimation(const char* file)
 
 	// アニメーション設定
 	float animeFrame = static_cast<float>(assimpAnime->mTicksPerSecond);
+	if (animeFrame <= 0.0f)
+	{
+		animeFrame = 30.0f;
+	}
 	anime.totalTime = static_cast<float>(assimpAnime->mDuration )/ animeFrame;
 	anime.channels.resize(assimpAnime->mNumChannels);
 	Channels::iterator channelIt = anime.channels.begin();
@@ -405,11 +411,26 @@ Model::AnimeNo Model::AddAnimation(const char* file)
 	{
 		// 対応するチャンネル(ボーン)を探索
 		uint32_t channelIdx = static_cast<uint32_t>(channelIt - anime.channels.begin());
-		aiNodeAnim* assimpChannel = assimpAnime->mChannels[channelIdx];
+
+		// 範囲外アクセス防止
+		if (channelIdx >= assimpAnime->mNumChannels ||
+			channelIdx >= anime.channels.size())
+		{
+			break;
+		}
+
+		aiNodeAnim* assimpChannel =
+			assimpAnime->mChannels[channelIdx];
+
+		if (assimpChannel == nullptr)
+		{
+			channelIt->index = INDEX_NONE;
+			++channelIt;
+			continue;
+		}
+
 		Model::Nodes::iterator nodeIt = std::find_if(m_nodes.begin(), m_nodes.end(),
-			[assimpChannel](Node& node) {
-				return node.name == assimpChannel->mNodeName.data;
-			});
+			[assimpChannel](Node& node) { return node.name == assimpChannel->mNodeName.data;});
 		if (nodeIt == m_nodes.end())
 		{
 			channelIt->index = INDEX_NONE;
@@ -448,65 +469,90 @@ Model::AnimeNo Model::AddAnimation(const char* file)
 				DirectX::XMVectorSet(key.mValue.x, key.mValue.y, key.mValue.z, 0.0f)));
 		}
 
-		// 各タイムラインの先頭の参照を設定
-		XMVectorKeys::iterator it[] = {keys[0].begin(), keys[1].begin(), keys[2].begin()};
+		// 全キーフレームの時間を収集
+		std::vector<float> times;
+
 		for (int i = 0; i < 3; ++i)
 		{
-			// キーが一つしかない場合は、参照終了
-			if (keys[i].size() == 1)
-				++ it[i];
+			for (const auto& key : keys[i])
+			{
+				times.push_back(key.first);
+			}
 		}
 
-		// 各要素ごとのタイムラインではなく、すべての変換を含めたタイムラインの作成
-		while (it[0] != keys[0].end() && it[1] != keys[1].end() && it[2] != keys[2].end())
-		{
-			// 現状の参照位置で一番小さい時間を取得
-			float time = anime.totalTime;
-			for (int i = 0; i < 3; ++i)
-			{
-				if (it[i] != keys[i].end())
-				{
-					time = std::min(it[i]->first, time);
-				}
-			}
+		std::sort(times.begin(), times.end());
 
-			// 時間に基づいて補間値を計算
+		times.erase(
+			std::unique(times.begin(), times.end()),
+			times.end()
+		);
+
+		// タイムラインの生成
+		for (float time : times)
+		{
 			DirectX::XMVECTOR result[3];
+
 			for (int i = 0; i < 3; ++i)
 			{
-				// 先頭のキーより小さい時間であれば、先頭の値を設定
-				if (time < keys[i].begin()->first)
+				// キーが存在しない場合
+				if (keys[i].empty())
 				{
-					result[i] = keys[i].begin()->second;
+					if (i == 0)
+						result[i] = DirectX::XMVectorZero();
+					else if (i == 1)
+						result[i] = DirectX::XMQuaternionIdentity();
+					else
+						result[i] = DirectX::XMVectorSet(
+							1.0f, 1.0f, 1.0f, 0.0f);
+
+					continue;
 				}
-				// 最終キーより大きい時間であれば、最終の値を設定
-				else if (keys[i].rbegin()->first <= time)
+
+				auto next = keys[i].lower_bound(time);
+
+				if (next == keys[i].begin())
+				{
+					result[i] = next->second;
+				}
+				else if (next == keys[i].end())
 				{
 					result[i] = keys[i].rbegin()->second;
-					it[i] = keys[i].end();
 				}
-				// キー同士に挟まれた時間であれば、補間値を計算
 				else
 				{
-					// 参照している時間と同じであれば、次の参照へキーを進める
-					if (it[i]->first <= time)
-					{
-						++it[i];
-					}
-
-					// 補間値の計算
-					XMVectorKeys::iterator prev = it[i];
+					auto prev = next;
 					--prev;
-					float rate = (time - prev->first) / (it[i]->first - prev->first);
-					result[i] = DirectX::XMVectorLerp(prev->second, it[i]->second, rate);
+
+					float rate =
+						(time - prev->first) /
+						(next->first - prev->first);
+
+					if (i == 1)
+					{
+						// 回転の補間
+						result[i] = DirectX::XMQuaternionSlerp(
+							prev->second, next->second, rate);
+					}
+					else
+					{
+						// 位置・拡縮の補間
+						result[i] = DirectX::XMVectorLerp(
+							prev->second, next->second, rate);
+					}
 				}
 			}
 
-			// 指定時間に基づいたキーを追加
 			Transform transform;
-			DirectX::XMStoreFloat3(&transform.translate, result[0]);
-			DirectX::XMStoreFloat4(&transform.quaternion, result[1]);
-			DirectX::XMStoreFloat3(&transform.scale, result[2]);
+
+			DirectX::XMStoreFloat3(
+				&transform.translate, result[0]);
+
+			DirectX::XMStoreFloat4(
+				&transform.quaternion, result[1]);
+
+			DirectX::XMStoreFloat3(
+				&transform.scale, result[2]);
+
 			timeline.insert(Key(time, transform));
 		}
 
@@ -935,24 +981,41 @@ void Model::MakeWeight(const void* ptr, int meshIdx)
 		// メッシュでない親ノードを再帰探索
 		std::function<int(int)> FuncFindNode =
 			[&FuncFindNode, this, pScene](NodeIndex parent)
-		{
-			std::string name = m_nodes[parent].name;
-			for (UINT i = 0; i < pScene->mNumMeshes; ++i)
 			{
-				if (name == pScene->mMeshes[i]->mName.data)
+				// 範囲外アクセス防止
+				if (parent < 0 ||
+					parent >= static_cast<int>(m_nodes.size()))
 				{
-					return FuncFindNode(m_nodes[parent].parent);
+					return INDEX_NONE;
 				}
-			}
-			return parent;
-		};
+
+				std::string name = m_nodes[parent].name;
+
+				for (UINT i = 0; i < pScene->mNumMeshes; ++i)
+				{
+					if (name == pScene->mMeshes[i]->mName.data)
+					{
+						return FuncFindNode(m_nodes[parent].parent);
+					}
+				}
+
+				return parent;
+			};
 
 		Bone bone;
 		bone.index = FuncFindNode(nodeIt->parent);
-		bone.invOffset = DirectX::XMMatrixInverse(nullptr, m_nodes[bone.index].mat);
-		for (auto vtxIt = mesh.vertices.begin(); vtxIt != mesh.vertices.end(); ++vtxIt)
+
+		// ボーン番号が無効な場合
+		if (bone.index < 0 ||
+			bone.index >= static_cast<int>(m_nodes.size()))
 		{
-			vtxIt->weight[0] = 1.0f;
+			bone.index = INDEX_NONE;
+			bone.invOffset = DirectX::XMMatrixIdentity();
+		}
+		else
+		{
+			bone.invOffset = DirectX::XMMatrixInverse(
+				nullptr, m_nodes[bone.index].mat);
 		}
 
 		mesh.bones.resize(1);

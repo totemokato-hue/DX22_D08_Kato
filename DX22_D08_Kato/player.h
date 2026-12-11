@@ -13,6 +13,10 @@ class SceneManeger;
 class Player {
 private:
 	Model* m_pModel;                 // プレイヤーモデル
+	// アニメーション番号
+	Model::AnimeNo m_idleAnime = Model::ANIME_NONE;
+	Model::AnimeNo m_chargeAnime = Model::ANIME_NONE;
+	void UpdateAnimation();			 // アニメーション更新
 	SceneManeger* m_Maneger;		 //マネージャー
 	Camera* m_pCamera;               // 追従カメラ
 	GamePad* m_pGamePad;             // ゲームパッド
