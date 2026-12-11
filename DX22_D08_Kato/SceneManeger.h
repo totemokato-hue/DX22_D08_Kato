@@ -23,8 +23,10 @@ class GamePad;
 class AnimeCamera;
 class TimeMeter;
 class HitStop;
+class StageObject;
 struct ID3D11DepthStencilState;
 
+constexpr int max_object = 100;
 
 //＝＝＝列挙型＝＝＝
 // 現在のシーン
@@ -94,6 +96,7 @@ private:
 	AnimeCamera* m_aCamera;							// アニメーションカメラ
 	TimeMeter* m_timeMeter;							// タイムメーター
 	HitStop* m_pHitStop;                            //ヒットストップ
+	StageObject* m_pStageObject[max_object];		//オブジェクト
 	GameClearUI* m_GameClearUI;						//ゲームクリアUI
 	GameOverUI* m_GameOverUI;						//ゲームオーバーUI
 	bool m_AnimeStep;								// 開始演出のフラグ

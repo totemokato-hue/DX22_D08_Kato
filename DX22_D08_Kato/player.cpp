@@ -41,7 +41,7 @@ Player::Player()
 	, m_shotStep(1)
 	, m_shotPower(0.0f)
 	, plus(true)
-	, m_collision{DirectX::XMFLOAT3(0.0f,1.0f,-6.0f),DirectX::XMFLOAT3(1.0f,1.0f,1.0f) }
+	, m_collision{ { 0.0f,4.5f,-6.0f },{ 1.0f,1.0f,1.0f } }
 	, m_arrowBody{ nullptr }
 	, m_arrowHead{ nullptr }
 	, m_rotateset(0.0f)
@@ -97,7 +97,6 @@ Player::Player()
 		MessageBox(NULL, "circle model failed","Model Error", MB_OK);
 	}
 
-
 }
 
 /**
@@ -138,7 +137,7 @@ Player::~Player()
  */
 void Player::initialize()
 {
-	m_pos = { 0.0f, 1.0f, 0.0f };
+	SetPos(0.0f, 4.3f, -6.0f);
 	m_hitpos = { 0.0f, 1.0f, 0.0f };
 	m_move = { 0.0f, 0.0f, 0.0f };
 	m_oldmove = { 0.0f, 0.0f, 0.0f };
@@ -152,8 +151,7 @@ void Player::initialize()
 	m_shotStep = SHOT_ANGLE;
 	m_shotPower = 0.0f;
 	plus = true;
-	Player::SetPos(0.0f, 1.0f, -6.0f);
-	m_collision = { DirectX::XMFLOAT3(0.0f,1.0f,-6.0f),DirectX::XMFLOAT3(1.0f,1.0f,1.0f) };
+	m_collision = { { 0.0f,4.5f,-6.0f },{ 1.0f,1.0f,1.0f } };
 	m_rotateset = 0.0f;
 	m_flyFrame = 0;
 	m_totalFrame = 1;
@@ -315,7 +313,7 @@ void Player::Draw()
 		MaxDrawPrediction();
 		if (m_Anime == false)
 		{
-			DrawLandingCircle(7.0f);
+			DrawLandingCircle(6.0f);
 		}
 	}
 
@@ -532,7 +530,7 @@ void Player::UpdatePower()
 		plus = true;
 	}
 
-	m_shotPower = (m_time / 10.0f) + 1.0f;//固定パワー１０＋ゲージ(一秒でマックス)の2倍
+	m_shotPower = (m_time / 12.0f) + 1.0f;//固定パワー１０＋ゲージ(一秒でマックス)の2倍
 
 }
 

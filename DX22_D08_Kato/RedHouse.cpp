@@ -28,7 +28,7 @@ void RedHouse::SetScale(float x, float y, float z)
     m_scale.z = 0.1f * z;
 
     m_collision.size.x = 3.5f * x;
-    m_collision.size.y = 3.6f * y;
+    m_collision.size.y = 3.0f * y;
     m_collision.size.z = 3.5f * z;
 }
 

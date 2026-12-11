@@ -180,6 +180,33 @@
     <ClCompile Include="SoundManager.cpp">
       <Filter>ソース ファイル\Core</Filter>
     </ClCompile>
+    <ClCompile Include="StageObject.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Bush.cpp">
+      <Filter>ソース ファイル\Gameplay</Filter>
+    </ClCompile>
+    <ClCompile Include="Paul.cpp">
+      <Filter>ソース ファイル\Gameplay</Filter>
+    </ClCompile>
+    <ClCompile Include="RedHouse.cpp">
+      <Filter>ソース ファイル\Gameplay</Filter>
+    </ClCompile>
+    <ClCompile Include="Siso.cpp">
+      <Filter>ソース ファイル\Gameplay</Filter>
+    </ClCompile>
+    <ClCompile Include="Suberidai.cpp">
+      <Filter>ソース ファイル\Gameplay</Filter>
+    </ClCompile>
+    <ClCompile Include="UPaul.cpp">
+      <Filter>ソース ファイル\Gameplay</Filter>
+    </ClCompile>
+    <ClCompile Include="Wood.cpp">
+      <Filter>ソース ファイル\Gameplay</Filter>
+    </ClCompile>
+    <ClCompile Include="WoodFence.cpp">
+      <Filter>ヘッダー ファイル\Gameplay</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="DirectX.h">
@@ -292,6 +319,33 @@
     </ClInclude>
     <ClInclude Include="SoundManager.h">
       <Filter>ヘッダー ファイル\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Bush.h">
+      <Filter>ヘッダー ファイル\Gameplay</Filter>
+    </ClInclude>
+    <ClInclude Include="Paul.h">
+      <Filter>ヘッダー ファイル\Gameplay</Filter>
+    </ClInclude>
+    <ClInclude Include="RedHouse.h">
+      <Filter>ヘッダー ファイル\Gameplay</Filter>
+    </ClInclude>
+    <ClInclude Include="Siso.h">
+      <Filter>ヘッダー ファイル\Gameplay</Filter>
+    </ClInclude>
+    <ClInclude Include="StageObject.h">
+      <Filter>ヘッダー ファイル\Gameplay</Filter>
+    </ClInclude>
+    <ClInclude Include="Suberidai.h">
+      <Filter>ヘッダー ファイル\Gameplay</Filter>
+    </ClInclude>
+    <ClInclude Include="UPaul.h">
+      <Filter>ヘッダー ファイル\Gameplay</Filter>
+    </ClInclude>
+    <ClInclude Include="Wood.h">
+      <Filter>ヘッダー ファイル\Gameplay</Filter>
+    </ClInclude>
+    <ClInclude Include="WoodFence.h">
+      <Filter>ヘッダー ファイル\Gameplay</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
