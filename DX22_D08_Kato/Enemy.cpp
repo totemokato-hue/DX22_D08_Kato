@@ -246,6 +246,7 @@ void Enemy::Reset()
     m_isFlying = false;
 
     m_collision.center = m_pos;
+    m_collision.center.y += m_collision.size.y / 2;
 }
 
 void Enemy::SetHitStop(HitStop* pHitStop)
