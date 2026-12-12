@@ -1558,7 +1558,30 @@ void Player::UpdateAnimation()
 	{
 		m_pModel->Play(nextAnime, isLoop, 1.0f);
 	}
+	// チャージアニメーションの後半だけループ
+	if (m_shotStep == SHOT_POWER)
+	{
+		const Model::Animation* anime =
+			m_pModel->GetAnimation(m_chargeAnime);
 
+		if (anime && anime->totalTime > 0.0f)
+		{
+			// ループ開始位置
+			float loopStart = anime->totalTime * 0.65f;
+
+			// ループ終了位置
+			float loopEnd = anime->totalTime * 0.95f;
+
+			// 終了位置まで進んだら開始位置に戻す
+			if (anime->nowTime >= loopEnd)
+			{
+				m_pModel->SetAnimationTime(
+					m_chargeAnime,
+					loopStart
+				);
+			}
+		}
+	}
 	// アニメーション更新
 	m_pModel->Step(1.0f / 60.0f);
 }
