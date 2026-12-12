@@ -1,5 +1,6 @@
 #include "Geometory.h"
-
+Shader* Geometory::m_pSkyBoxVS = nullptr;
+Shader* Geometory::m_pSkyBoxPS = nullptr;
 MeshBuffer* Geometory::m_pBox;
 MeshBuffer* Geometory::m_pCylinder;
 MeshBuffer* Geometory::m_pSphere;
@@ -21,6 +22,7 @@ void Geometory::Init()
 	MakeVS();
 	MakePS();
 	MakeLineShader();
+	MakeSkyBoxShader();
 	MakeLine();
 }
 void Geometory::Uninit()
@@ -34,6 +36,8 @@ void Geometory::Uninit()
 	SAFE_DELETE(m_pSphere);
 	SAFE_DELETE(m_pCylinder);
 	SAFE_DELETE(m_pBox);
+	SAFE_DELETE(m_pSkyBoxVS);
+	SAFE_DELETE(m_pSkyBoxPS);
 }
 
 void Geometory::SetWorld(DirectX::XMFLOAT4X4 world)
@@ -211,4 +215,117 @@ void Geometory::MakeLine()
 	desc.isWrite = true;
 	m_pLines = new MeshBuffer();
 	m_pLines->Create(desc);
+}
+void Geometory::MakeSkyBoxShader()
+{
+	//=====================================
+	// 頂点シェーダー
+	//=====================================
+	const char* VSCode = R"EOT(
+
+struct VS_IN
+{
+    float3 pos : POSITION0;
+    float2 uv  : TEXCOORD0;
+};
+
+struct VS_OUT
+{
+    float4 pos : SV_POSITION;
+    float3 dir : TEXCOORD0;
+};
+
+cbuffer Matrix : register(b0)
+{
+    float4x4 world;
+    float4x4 view;
+    float4x4 proj;
+};
+
+VS_OUT main(VS_IN vin)
+{
+    VS_OUT vout;
+
+    // 立方体の中心から見た方向
+    vout.dir = vin.pos;
+
+    float4 pos = float4(vin.pos, 1.0f);
+
+    pos = mul(pos, world);
+    pos = mul(pos, view);
+    pos = mul(pos, proj);
+
+    vout.pos = pos;
+
+    return vout;
+}
+
+)EOT";
+
+	//=====================================
+	// ピクセルシェーダー
+	//=====================================
+	const char* PSCode = R"EOT(
+
+struct PS_IN
+{
+    float4 pos : SV_POSITION;
+    float3 dir : TEXCOORD0;
+};
+
+Texture2D tex : register(t0);
+SamplerState samp : register(s0);
+cbuffer SkyParam : register(b0)
+{
+    float4 skyParams;
+};
+float4 main(PS_IN pin) : SV_TARGET0
+{
+    float3 dir = normalize(pin.dir);
+
+    // 立方体の方向から360度画像のUVを求める
+    float angleA = atan2(dir.z, dir.x);
+    float angleB = acos(clamp(dir.y, -1.0f, 1.0f));
+
+    float u = frac(angleA / 6.28318530718f + 1.0f);
+    float v = angleB / 3.14159265359f;
+
+	// カメラごとの上下位置調整
+    v = saturate(v + skyParams.x);
+
+
+    return tex.Sample(samp, float2(u, v));
+}
+
+)EOT";
+
+	m_pSkyBoxVS = new VertexShader();
+	m_pSkyBoxVS->Compile(VSCode);
+
+	m_pSkyBoxPS = new PixelShader();
+	m_pSkyBoxPS->Compile(PSCode);
+}
+void Geometory::DrawSkyBox(Texture* texture, float offsetY)
+{
+	if (!m_pBox || !m_pSkyBoxVS ||
+		!m_pSkyBoxPS || !texture)
+	{
+		return;
+	}
+
+	// 頂点シェーダー
+	m_pSkyBoxVS->WriteBuffer(0, m_WVP);
+	m_pSkyBoxVS->Bind();
+
+	// オフセットをGPUへ渡す
+	float params[4] = { offsetY, 0.0f, 0.0f, 0.0f };
+
+	m_pSkyBoxPS->WriteBuffer(0, params);
+
+	// ピクセルシェーダー
+	m_pSkyBoxPS->SetTexture(0, texture);
+	m_pSkyBoxPS->Bind();
+
+	// 既存の立方体を描画
+	m_pBox->Draw();
 }

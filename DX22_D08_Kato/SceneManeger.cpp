@@ -68,6 +68,7 @@ SceneManeger::SceneManeger()
 	, m_currentTime(0.0f)
 	, m_prevTime(0.0f)
 	, m_deltaTime(0.0f)
+	,m_pSkyBox(nullptr)
 {
 }
 
@@ -177,6 +178,13 @@ void SceneManeger::InitManeger()
 	m_aCamera->SetEnemy(m_pEnemy);
 	m_pEnemy->SetHitStop(m_pHitStop);
 
+	//==================================================
+	// スカイボックス
+	//==================================================
+
+	m_pSkyBox = new SkyBox;
+	m_pSkyBox->SetPos(0.0f, 0.0f, 0.0f);
+	m_pSkyBox->SetScale(60.0f, 60.0f, 60.0f);
 	//==================================================
 	// オブジェクト
 	//==================================================
@@ -592,6 +600,14 @@ void SceneManeger::Destructor()
 		delete m_GameOverUI;
 		m_GameOverUI = nullptr;
 	}
+	//==================================================
+	// スカイボックス
+	//==================================================
+	if (m_pSkyBox)
+	{
+		delete m_pSkyBox;
+		m_pSkyBox = nullptr;
+	}
 }
 
 // 更新
@@ -899,6 +915,90 @@ void SceneManeger::DrawManeger()
 {
 	bool m_pHit = m_pPlayer->GetHit();
 	SetDepthTest(DEPTH_ENABLE);
+	Camera* SkyCamera = nullptr;
+
+	if (m_AnimeStep)
+	{
+		SkyCamera = m_aCamera;
+	}
+	else if (m_nScene == F_CameraMode)
+	{
+		SkyCamera = m_tCamera;
+	}
+	else
+	{
+		SkyCamera = m_pCamera;
+	}
+	//カメラ行列を設定
+	if (SkyCamera)
+	{
+		DirectX::XMFLOAT4X4 view =
+			SkyCamera->GetViewMatrix(true);
+
+		DirectX::XMFLOAT4X4 projection =
+			SkyCamera->GetProjectionMatrix(true);
+
+		Geometory::SetView(view);
+		Geometory::SetProjection(projection);
+
+		ShaderList::SetView(view);
+		ShaderList::SetProjection(projection);
+	}
+	//その後にスカイスフィアを描画
+	if (m_pSkyBox && SkyCamera)
+	{
+		DirectX::XMFLOAT3 pos = SkyCamera->GetPos();
+		//========================================
+		// カメラごとの背景画像位置
+		//========================================
+		float offsetY = 0.0f;
+
+		if (SkyCamera == m_aCamera)
+		{
+			// アニメーションカメラ
+			offsetY = 0.00f;
+		}
+		else if (SkyCamera == m_tCamera)
+		{
+			// TopCamera
+			offsetY = 0.00f;
+		}
+		else if (SkyCamera == m_pFollowCamera)
+		{
+			// 追従カメラ
+			offsetY = 0.00f;
+		}
+		else if (SkyCamera == m_pPlayerCamera)
+		{
+			// 通常カメラ
+			offsetY = 0.00f;
+		}
+		m_pSkyBox->SetOffsetY(offsetY);
+
+		m_pSkyBox->SetPos(pos.x, pos.y, pos.z);
+
+		ID3D11RasterizerState* oldState = nullptr;
+		GetContext()->RSGetState(&oldState);
+
+		SetCullingMode(D3D11_CULL_NONE);
+
+		SetDepthTest(DEPTH_DISABLE);
+		m_pSkyBox->Draw();
+		SetDepthTest(DEPTH_ENABLE);
+
+		GetContext()->RSSetState(oldState);
+
+		if (oldState)
+		{
+			oldState->Release();
+		}
+	}
+
+	//注視点を描画
+	if (!m_AnimeStep && m_nScene == F_CameraMode)
+	{
+		fPoint->Draw();
+	}
 	if (m_AnimeStep == true)
 	{
 		Geometory::SetView(m_aCamera->GetViewMatrix(true));
@@ -906,70 +1006,12 @@ void SceneManeger::DrawManeger()
 		ShaderList::SetView(m_aCamera->GetViewMatrix(true));
 		ShaderList::SetProjection(m_aCamera->GetProjectionMatrix(true));
 	}
-	if (m_AnimeStep == false)
-	{
-		switch (m_nScene)
-		{
 
-		case F_CameraMode:
 
-			// TopCameraのビュー行列
-			Geometory::SetView(
-				m_tCamera->GetViewMatrix(true)
-			);
-
-			Geometory::SetProjection(
-				m_tCamera->GetProjectionMatrix(true)
-			);
-
-			ShaderList::SetView(
-				m_tCamera->GetViewMatrix(true)
-			);
-
-			ShaderList::SetProjection(
-				m_tCamera->GetProjectionMatrix(true)
-			);
-
-			fPoint->Draw();
-
-			break;
-
-		case ShotMode:
-
-			// 射撃モードのカメラ
-			Geometory::SetView(
-				m_pCamera->GetViewMatrix(true)
-			);
-
-			Geometory::SetProjection(
-				m_pCamera->GetProjectionMatrix(true)
-			);
-
-			ShaderList::SetView(
-				m_pCamera->GetViewMatrix(true)
-			);
-
-			ShaderList::SetProjection(
-				m_pCamera->GetProjectionMatrix(true)
-			);
-		}
-		
 // デバッグ用ライン
 #ifdef _DEBUG
 		Geometory::DrawLines();
 #endif
-
-
-
-		// リセット
-		if (IsKeyTrigger(VK_ESCAPE))
-		{
-			if (m_pEnemy)
-			{
-				m_pEnemy->Reset();
-			}
-		}
-	}
 	//常に表示するもの
 	m_pGround->Draw();
 	m_pPlayer->Draw();

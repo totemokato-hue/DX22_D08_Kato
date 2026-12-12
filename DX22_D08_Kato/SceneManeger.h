@@ -5,6 +5,7 @@
 #include"Gimmick.h"
 #include"GameClear.h"
 #include"GameOver.h"
+#include"SkyBox.h"
 //＝＝＝前方宣言＝＝＝
 class GameManager;
 class SceneResult;
@@ -99,6 +100,7 @@ private:
 	StageObject* m_pStageObject[max_object];		//オブジェクト
 	GameClearUI* m_GameClearUI;						//ゲームクリアUI
 	GameOverUI* m_GameOverUI;						//ゲームオーバーUI
+	SkyBox* m_pSkyBox;								//スカイボックス
 	bool m_AnimeStep;								// 開始演出のフラグ
 	int m_cameraPattern = 1;						// カメラ演出パターン
 	float m_currentTime;                            //現在の時間

@@ -216,6 +216,9 @@
     <ClCompile Include="BrokenBlueCar.cpp">
       <Filter>ソース ファイル\Gameplay</Filter>
     </ClCompile>
+    <ClCompile Include="SkyBox.cpp">
+      <Filter>ソース ファイル\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="DirectX.h">
@@ -364,6 +367,9 @@
     </ClInclude>
     <ClInclude Include="BrokenBlueCar.h">
       <Filter>ヘッダー ファイル\Gameplay</Filter>
+    </ClInclude>
+    <ClInclude Include="SkyBox.h">
+      <Filter>ヘッダー ファイル\UI</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
