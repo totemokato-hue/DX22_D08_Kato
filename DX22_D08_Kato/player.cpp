@@ -310,10 +310,12 @@ void Player::Draw()
 
 	if (m_shotStep == SHOT_ANGLE)
 	{
-		MaxDrawPrediction();
-		if (m_Anime == false)
-		{
-			DrawLandingCircle(6.0f);
+		
+			
+			if (m_Anime == false)
+			{
+			MaxDrawPrediction();
+			DrawLandingCircle(MAX_POWER_PLAYER);
 		}
 	}
 
@@ -665,7 +667,7 @@ void Player::DrawPrediction()
 void Player::MaxDrawPrediction()
 {
 	// 放物線上の座標を取得
-	const auto points = CalculatePredictionPoints(6.0f, true);
+	const auto points = CalculatePredictionPoints(MAX_POWER_PLAYER, true);
 
 
 	// 予測線の色（水色）
@@ -688,7 +690,7 @@ std::vector<DirectX::XMFLOAT3> Player::GetCameraPredictionPoints() const
 	}
 
 	// 最大予測線を取得
-	return CalculatePredictionPoints(7.0f, true);
+	return CalculatePredictionPoints(MAX_POWER_PLAYER, true);
 }
 
 bool Player::IsAngleAdjusting() const

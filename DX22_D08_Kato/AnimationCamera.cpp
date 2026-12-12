@@ -30,6 +30,7 @@ void AnimeCamera::PatternUpdate1()
     {
         m_AnimeFrame = 0;
         Start = false;
+        Anime = true;
     }
 
     // プレイヤーの座標を取得

@@ -628,7 +628,8 @@ void SceneManeger::UpdateManeger()
 	if (GameClear == false)
 	{
 		if (m_AnimeStep == true)
-		{
+		{ 
+			
 			switch (m_cameraPattern)
 			{
 			case 1:

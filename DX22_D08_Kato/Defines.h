@@ -19,6 +19,7 @@ static const float fFPS = static_cast<float>(FPS);
 #define CMSEC(value) MSEC(CMETER(value))
 #define PI 3.1415926535
 #define CAMERASPEED 0.1f
+#define MAX_POWER_PLAYER 6.0f
 static const float GRAVITY = 0.98f;
 
 // ƒ^ƒCƒgƒ‹
