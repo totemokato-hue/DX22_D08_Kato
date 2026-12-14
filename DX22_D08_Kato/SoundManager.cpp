@@ -188,6 +188,132 @@ CriAtomExPlaybackId SoundManager::PlaySE(const std::string& acb_key, CriAtomExCu
     return criAtomExPlayer_Start(m_se_player);
 }
 
+//==== Press → Hold → Release SEの再生　キュー名 ====
+SoundManager::PressHoldSEState SoundManager::StartPressHoldSE(const std::string& acb_key, const char* press_cue_name, const char* hold_cue_name, const char* release_cue_name)
+{
+    PressHoldSEState state;
+
+    if (!press_cue_name || !hold_cue_name || !release_cue_name)
+        return state;
+
+    state.acb_key = acb_key;
+    state.press_cue_name = press_cue_name;
+    state.hold_cue_name = hold_cue_name;
+    state.release_cue_name = release_cue_name;
+
+    state.use_cue_id = false;
+    
+    state.press_length_ms = GetCueLength(acb_key, press_cue_name);
+
+    state.press_playback_id = PlaySE(acb_key, press_cue_name);
+
+    if (state.press_playback_id == CRIATOMEX_INVALID_PLAYBACK_ID)
+        return state;
+
+    state.active = true;
+
+    return state;
+}
+
+//==== Press → Hold → Release SEの再生　キューID ====
+SoundManager::PressHoldSEState SoundManager::StartPressHoldSE(const std::string& acb_key, CriAtomExCueId press_cue_id, CriAtomExCueId hold_cue_id, CriAtomExCueId release_cue_id)
+{
+    PressHoldSEState state;
+
+    state.acb_key = acb_key;
+    state.press_cue_id = press_cue_id;
+    state.hold_cue_id = hold_cue_id;
+    state.release_cue_id = release_cue_id;
+
+    state.use_cue_id = true;
+
+    // Pressの長さを自動取得
+    state.press_length_ms = GetCueLength(acb_key, press_cue_id);
+
+    // Press再生
+    state.press_playback_id = PlaySE(acb_key, press_cue_id);
+
+    if (state.press_playback_id == CRIATOMEX_INVALID_PLAYBACK_ID)
+        return state;
+
+    state.active = true;
+
+    return state;
+}
+
+//==== Press → Hold → Release SEの再生 更新処理 ====
+void SoundManager::UpdatePressHoldSE(PressHoldSEState& state, float delta_time, float lead_time_ms)
+{
+    if (!state.active || state.hold_started)
+        return;
+
+    // 経過時間をミリ秒に変換
+    state.elapsed_time_ms += delta_time * 1000.0f;
+
+    // Pressの長さが取得できない場合は従来の判定を使用
+    if (state.press_length_ms < 0)
+    {
+        if (IsPlaying(state.press_playback_id))
+            return;
+    }
+    else
+    {
+        // Press終了の少し前にHoldへ切り替える
+        float switch_time =
+            static_cast<float>(state.press_length_ms) - lead_time_ms;
+
+        if (state.elapsed_time_ms < switch_time)
+            return;
+    }
+
+    // Hold開始
+    if (state.use_cue_id)
+    {
+        state.hold_playback_id =
+            PlaySE(state.acb_key, state.hold_cue_id);
+    }
+    else
+    {
+        state.hold_playback_id =
+            PlaySE(state.acb_key, state.hold_cue_name.c_str());
+    }
+
+    if (state.hold_playback_id != CRIATOMEX_INVALID_PLAYBACK_ID)
+    {
+        state.hold_started = true;
+    }
+}
+//==== Hold停止・Release再生 ====
+void SoundManager::StopPressHoldSE(PressHoldSEState& state)
+{
+    if (!state.active)
+        return;
+
+    // Pressがまだ鳴っていれば停止
+    if (IsPlaying(state.press_playback_id))
+    {
+        StopSpecificSound(state.press_playback_id);
+    }
+
+    // Holdが鳴っていれば停止
+    if (IsPlaying(state.hold_playback_id))
+    {
+        StopSpecificSound(state.hold_playback_id);
+    }
+
+    // Releaseを再生
+    if (state.use_cue_id)
+    {
+        PlaySE(state.acb_key, state.release_cue_id);
+    }
+    else
+    {
+        PlaySE(state.acb_key, state.release_cue_name.c_str());
+    }
+
+    state.active = false;
+}
+
 //==== BGMの再生(キー名, キュー名, フェードイン時間, フェードアウト時間) ====
 CriAtomExPlaybackId SoundManager::PlayBGM(const std::string& acb_key, const char* cue_name, CriSint32 fade_in_ms, CriSint32 fade_out_ms)
 {
@@ -263,6 +389,31 @@ bool SoundManager::IsPlaying(CriAtomExPlaybackId playback_id) const
 
     /* "再生準備中"または"再生中"なら true を返す */
     return (status == CRIATOMEXPLAYBACK_STATUS_PREP || status == CRIATOMEXPLAYBACK_STATUS_PLAYING);
+}
+
+//==== キューIDから再生時間を取得 ====
+CriSint64 SoundManager::GetCueLength(const std::string& acb_key, CriAtomExCueId cue_id) const
+{
+    auto it = m_acb_map.find(acb_key);
+
+    if (it == m_acb_map.end() || !it->second)
+        return -1;
+
+    return criAtomExAcb_GetLengthById(it->second, cue_id);
+}
+
+//==== キュー名から再生時間を取得 ====
+CriSint64 SoundManager::GetCueLength(const std::string& acb_key, const char* cue_name) const
+{
+    if (!cue_name)
+        return -1;
+
+    auto it = m_acb_map.find(acb_key);
+
+    if (it == m_acb_map.end() || !it->second)
+        return -1;
+
+    return criAtomExAcb_GetLengthByName(it->second, cue_name);
 }
 
 //==== カテゴリごとの音量を設定(カテゴリ名, 音量0.0f～1.0f) ====

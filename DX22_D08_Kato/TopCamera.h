@@ -7,6 +7,8 @@
 #include"ForcusPoint.h"
 #include"player.h"
 #include "GamePad.h"
+#include "SoundManager.h"
+
 class TopCamera : public Camera
 {
 public:
@@ -32,7 +34,13 @@ private:
 	float m_pathDistance;
 	float m_fixedY;
 
+	float m_currentTime;
+	float m_prevTime;
+	float m_deltaTime;
+
 	GamePad* m_pGamePad;
+
+	SoundManager::PressHoldSEState m_moveSE;
 
 	//Œ»İ‚ÌˆÚ“®‘¬“x
 	float m_currentSpeed;
