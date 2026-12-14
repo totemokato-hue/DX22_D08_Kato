@@ -1,89 +1,74 @@
+/**
+* @file     Wind.cpp
+* @brief    風
+* @author   伊奈拓杜
+* @date     2026/12/14 (月)
+*
+* @details
+*
+* @note
+*
+* @par      2026/12/14 (月)
+*           ・基本実装
+*/
+
 #include "Wind.h"
-#include"DirectX.h"
-#include"ShaderList.h"
-#include"Sprite.h"
-WindUI::WindUI()
-	:m_pWindTex(nullptr)
-{
-	m_pWindTex = new Texture();
-	if (FAILED(m_pWindTex->Create("Assets/Texture/Windmeter_Frame.png")))
-	{
-		MessageBox(NULL, "Texture load failed.WindmeterFrame.cpp", "Error", MB_OK);
-	}
-}
 
-WindUI::~WindUI()
-{
-	if (m_pWindTex)
-	{
-		delete m_pWindTex;
-		m_pWindTex = nullptr;
-	}
-}
+//==================================================
+// コンストラクタ・デストラクタ
+//==================================================
 
-void WindUI::Update()
+Wind::Wind()
+    : m_speed(0.0f)
+    , m_direction(NONE)
 {
 }
 
-void WindUI::Draw()
+Wind::~Wind()
 {
-	DirectX::XMFLOAT4X4 view, proj;
+}
 
-	DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH(
-		DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 1.0f),
-		DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
-		DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
-	);
-	DirectX::XMMATRIX mProj =
-		DirectX::XMMatrixOrthographicOffCenterLH(
-			0.0f,
-			1280.0f,
-			720.0f,
-			0.0f,
-			0.1f,
-			100.0f
-		);
-	// 行列を転置して格納
-	DirectX::XMStoreFloat4x4(
-		&view, DirectX::XMMatrixTranspose(mView));
+//==================================================
+// 設定・情報取得
+//==================================================
 
-	DirectX::XMStoreFloat4x4(
-		&proj, DirectX::XMMatrixTranspose(mProj));
-	// スプライトにカメラ行列を設定
-	Sprite::SetView(view);
-	Sprite::SetProjection(proj);
-	//フレームとゲージの表示設定
-	DirectX::XMFLOAT2 pos = { 1100.0f,70.0f };
-	DirectX::XMFLOAT2 size = { 300.0f,200.0f };
-	DirectX::XMMATRIX mat;
-	DirectX::XMFLOAT4X4 fmat;
-	Texture* pTexture[] = { m_pWindTex };
+// 風速の設定
+void Wind::SetSpeed(float speed)
+{
+    // 風速を0～30m/sに制限する
+    if (speed < 0.0f)
+        speed = 0.0f;
 
-	
+    if (speed > 30.0f)
+        speed = 30.0f;
 
-	
+    m_speed = speed;
+}
 
-	
+// 風向きの設定
+void Wind::SetDirection(Direction direction)
+{
+    m_direction = direction;
+}
 
-	DirectX::XMMATRIX T =
-		DirectX::XMMatrixTranslation(pos.x, pos.y, 1.0f);
-	DirectX::XMMATRIX S;
+// 風速の取得
+float Wind::GetSpeed() const
+{
+    return m_speed;
+}
 
-	S = DirectX::XMMatrixScaling(1.0f, -1.0f, 1.0f);
-	mat = S * T;
-	mat = DirectX::XMMatrixTranspose(mat);
-	DirectX::XMStoreFloat4x4(&fmat, mat);
-	
-	Sprite::SetWorld(fmat);
-	Sprite::SetSize(size);
-	Sprite::SetTexture(pTexture[0]);
-	Sprite::SetOffset({ -0.5f, 0.0f });
+// 風向きの取得
+Wind::Direction Wind::GetDirection() const
+{
+    return static_cast<Direction>(m_direction);
+}
 
-
-
-	Sprite::SetOffset({ 0.0f, 0.0f });
-	
-	// 2D表示時は深度テストを無効にする
-	SetDepthTest(DEPTH_DISABLE);
-	Sprite::Draw();
+// 風による加速度の取得
+DirectX::XMFLOAT3 Wind::GetAcceleration() const
+{
+    return DirectX::XMFLOAT3(
+        m_speed * m_direction * WIND_RATE,
+        0.0f,
+        0.0f
+    );
 }

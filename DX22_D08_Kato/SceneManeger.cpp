@@ -1,5 +1,6 @@
 ﻿//＝＝＝インクルード＝＝＝
 #include "SceneManeger.h"
+#include "Wind.h"
 #include "GameManager.h"
 #include "SceneResult.h"
 #include "Ground.h"
@@ -424,9 +425,18 @@ void SceneManeger::InitManeger()
 	m_GameOverUI = new GameOverUI;
 
 	//==================================================
-	//	風UI
+	// 風ギミック
+	//==================================================
+	m_pWindSystem = new Wind;
+	m_pWindSystem->SetSpeed(15.0f);
+	m_pWindSystem->SetDirection(Wind::RIGHT);
+	m_pPlayer->SetWind(m_pWindSystem);
+
+	//==================================================
+	// 風UI
 	//==================================================
 	m_pWind = new WindUI;
+	m_pWind->SetWind(m_pWindSystem);
 	SoundManager::GetInstance().LoadAcb("Main", "sounds/acb/SceneGameCueSheet.acb", "sounds/acb/SceneGameCueSheet.awb");
 	SoundManager::GetInstance().SetCategoryVolume("BGM", 0.2f);
 	SoundManager::GetInstance().PlayBGM("Main", "GameBGM", 1000);
@@ -621,10 +631,22 @@ void SceneManeger::Destructor()
 		delete m_pSkyBox;
 		m_pSkyBox = nullptr;
 	}
+	//==================================================
+	// 風UI
+	//==================================================
 	if (m_pWind)
 	{
 		delete m_pWind;
 		m_pWind = nullptr;
+	}
+
+	//==================================================
+	// 風ギミック
+	//==================================================
+	if (m_pWindSystem)
+	{
+		delete m_pWindSystem;
+		m_pWindSystem = nullptr;
 	}
 }
 
@@ -821,7 +843,11 @@ void SceneManeger::UpdateManeger()
 					m_pCamera->Update();
 				
 
-				m_pWall->Update();
+				// 壁が生成されている場合のみ更新
+				if (m_pWall)
+				{
+					m_pWall->Update();
+				}
 				break;
 
 			}
@@ -1194,7 +1220,11 @@ void SceneManeger::UIDraw()
 		pUIDepthState,
 		0
 	);
-	m_pWind->Draw();
+	// 風UIの描画
+	if (m_pWind)
+	{
+		m_pWind->Draw();
+	}
 	//--------------------------------------------------
 	// 描画
 	//--------------------------------------------------

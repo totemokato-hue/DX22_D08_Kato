@@ -6,7 +6,9 @@
 #include"GameClear.h"
 #include"GameOver.h"
 #include"SkyBox.h"
-#include"Wind.h"
+#include"WindUI.h"
+#include "Wind.h"
+
 //＝＝＝前方宣言＝＝＝
 class GameManager;
 class SceneResult;
@@ -103,6 +105,7 @@ private:
 	GameOverUI* m_GameOverUI;						//ゲームオーバーUI
 	SkyBox* m_pSkyBox;								//スカイボックス
 	WindUI* m_pWind;								//風UI
+	Wind* m_pWindSystem = nullptr; // 風の管理
 	bool m_AnimeStep;								// 開始演出のフラグ
 	int m_cameraPattern = 1;						// カメラ演出パターン
 	float m_currentTime;                            //現在の時間
