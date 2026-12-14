@@ -1,0 +1,89 @@
+#include "Wind.h"
+#include"DirectX.h"
+#include"ShaderList.h"
+#include"Sprite.h"
+WindUI::WindUI()
+	:m_pWindTex(nullptr)
+{
+	m_pWindTex = new Texture();
+	if (FAILED(m_pWindTex->Create("Assets/Texture/Windmeter_Frame.png")))
+	{
+		MessageBox(NULL, "Texture load failed.WindmeterFrame.cpp", "Error", MB_OK);
+	}
+}
+
+WindUI::~WindUI()
+{
+	if (m_pWindTex)
+	{
+		delete m_pWindTex;
+		m_pWindTex = nullptr;
+	}
+}
+
+void WindUI::Update()
+{
+}
+
+void WindUI::Draw()
+{
+	DirectX::XMFLOAT4X4 view, proj;
+
+	DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH(
+		DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 1.0f),
+		DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
+		DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
+	);
+	DirectX::XMMATRIX mProj =
+		DirectX::XMMatrixOrthographicOffCenterLH(
+			0.0f,
+			1280.0f,
+			720.0f,
+			0.0f,
+			0.1f,
+			100.0f
+		);
+	// 行列を転置して格納
+	DirectX::XMStoreFloat4x4(
+		&view, DirectX::XMMatrixTranspose(mView));
+
+	DirectX::XMStoreFloat4x4(
+		&proj, DirectX::XMMatrixTranspose(mProj));
+	// スプライトにカメラ行列を設定
+	Sprite::SetView(view);
+	Sprite::SetProjection(proj);
+	//フレームとゲージの表示設定
+	DirectX::XMFLOAT2 pos = { 1100.0f,70.0f };
+	DirectX::XMFLOAT2 size = { 300.0f,200.0f };
+	DirectX::XMMATRIX mat;
+	DirectX::XMFLOAT4X4 fmat;
+	Texture* pTexture[] = { m_pWindTex };
+
+	
+
+	
+
+	
+
+	DirectX::XMMATRIX T =
+		DirectX::XMMatrixTranslation(pos.x, pos.y, 1.0f);
+	DirectX::XMMATRIX S;
+
+	S = DirectX::XMMatrixScaling(1.0f, -1.0f, 1.0f);
+	mat = S * T;
+	mat = DirectX::XMMatrixTranspose(mat);
+	DirectX::XMStoreFloat4x4(&fmat, mat);
+	
+	Sprite::SetWorld(fmat);
+	Sprite::SetSize(size);
+	Sprite::SetTexture(pTexture[0]);
+	Sprite::SetOffset({ -0.5f, 0.0f });
+
+
+
+	Sprite::SetOffset({ 0.0f, 0.0f });
+	
+	// 2D表示時は深度テストを無効にする
+	SetDepthTest(DEPTH_DISABLE);
+	Sprite::Draw();
+}

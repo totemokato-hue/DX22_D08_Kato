@@ -69,6 +69,7 @@ SceneManeger::SceneManeger()
 	, m_prevTime(0.0f)
 	, m_deltaTime(0.0f)
 	,m_pSkyBox(nullptr)
+	,m_pWind(nullptr)
 {
 }
 
@@ -413,6 +414,10 @@ void SceneManeger::InitManeger()
 	//==================================================
 	m_GameOverUI = new GameOverUI;
 
+	//==================================================
+	//	風UI
+	//==================================================
+	m_pWind = new WindUI;
 	SoundManager::GetInstance().LoadAcb("Main", "sounds/acb/SceneGameCueSheet.acb", "sounds/acb/SceneGameCueSheet.awb");
 	SoundManager::GetInstance().SetCategoryVolume("BGM", 0.2f);
 	SoundManager::GetInstance().PlayBGM("Main", "GameBGM", 1000);
@@ -606,6 +611,11 @@ void SceneManeger::Destructor()
 	{
 		delete m_pSkyBox;
 		m_pSkyBox = nullptr;
+	}
+	if (m_pWind)
+	{
+		delete m_pWind;
+		m_pWind = nullptr;
 	}
 }
 
@@ -1101,6 +1111,7 @@ void SceneManeger::DrawManeger()
 	if (!m_AnimeStep && m_sceneType == SceneType::SCENE_GAME)
 	{
 		UIDraw();
+		
 	}
 }
 
@@ -1167,7 +1178,7 @@ void SceneManeger::UIDraw()
 		pUIDepthState,
 		0
 	);
-
+	m_pWind->Draw();
 	//--------------------------------------------------
 	// 描画
 	//--------------------------------------------------

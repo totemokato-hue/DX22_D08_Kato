@@ -219,6 +219,9 @@
     <ClCompile Include="SkyBox.cpp">
       <Filter>ソース ファイル\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Wind.cpp">
+      <Filter>ソース ファイル\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="DirectX.h">
@@ -369,6 +372,9 @@
       <Filter>ヘッダー ファイル\Gameplay</Filter>
     </ClInclude>
     <ClInclude Include="SkyBox.h">
+      <Filter>ヘッダー ファイル\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Wind.h">
       <Filter>ヘッダー ファイル\UI</Filter>
     </ClInclude>
   </ItemGroup>
