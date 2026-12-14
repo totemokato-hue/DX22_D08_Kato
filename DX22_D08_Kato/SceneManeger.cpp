@@ -108,8 +108,9 @@ void SceneManeger::InitManeger()
 	// 地面
 	//==================================================
 	m_pGround = new Ground;
-	m_pGround->SetPos(0.0f, -0.2f, 0.0f);
-	m_pGround->SetScale(10.0f, 0.4f, 20.0f);
+	m_pGround->SetPos(0.0f, -0.2f, 7.0f);
+	m_pGround->SetScale(0.18f, 0.4f, 0.3f);
+	m_pGround->SetRotate(0.0f, 90.0f, 0.0f);
 
 
 	//==================================================
@@ -379,14 +380,14 @@ void SceneManeger::InitManeger()
 	m_pTrampoline->SetPos(-3.0f, 0.5f, 20.0f);
 	m_pTrampoline->SetScale(2.0f, 0.5f, 2.0f);
 	m_pTrampoline->SetModelScale(1.0f, 1.0f, 1.0f);
-	m_pTrampoline->SetRotate(0.0f, 0.0f, 0.0f);
+	m_pTrampoline->SetRotate(0.0f, 0.0f, 90.0f);
 
 	// 消火栓生成
 	m_pFireHydrant = new Gimmick(Gimmick::FIRE_HYDRANT);
 	m_pFireHydrant->SetPos(5.0f, 1.0f, 10.0f);
 	m_pFireHydrant->SetScale(1.0f, 2.0f, 1.0f);
 	m_pFireHydrant->SetModelScale(1.0f, 1.0f, 1.0f);
-
+	
 	// 水の太さ・放物線の高さ
 	m_pFireHydrant->SetWaterSize(1.0f, 4.0f);
 

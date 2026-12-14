@@ -7,9 +7,10 @@ Ground::Ground()
 	:m_pModel(nullptr)
 	, m_pos(0.0f, 0.0f, 0.0f)
 	, m_scale(1.0f, 1.0f, 1.0f)
+	, m_rotate(0.0f,0.0f,0.0f)
 {
 	m_pModel = new Model();
-	if (!m_pModel->Load("Assets/Model/Map/tileLarge_desert.fbx", 1.0f)) {  //”{—¦‚Æ”½“]‚ÍÈ—ª‰Â
+	if (!m_pModel->Load("Assets/Model/Map/Stage_1.fbx", 1.0f)) {  //”{—¦‚Æ”½“]‚ÍÈ—ª‰Â
 		MessageBox(NULL, "ƒ‚ƒfƒ‹‚Ì“Ç‚İ‚İ¸”s", "ƒGƒ‰[", MB_OK);
 	}
 
@@ -42,7 +43,11 @@ void Ground::Draw()
 
 		DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, m_pos.z);
 		DirectX::XMMATRIX S = DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
-		world = S * T;
+		DirectX::XMMATRIX Rx = DirectX::XMMatrixRotationX(DirectX::XMConvertToRadians(m_rotate.x));
+		DirectX::XMMATRIX Ry = DirectX::XMMatrixRotationY(DirectX::XMConvertToRadians(m_rotate.y));
+		DirectX::XMMATRIX Rz = DirectX::XMMatrixRotationZ(DirectX::XMConvertToRadians(m_rotate.z));
+		DirectX::XMMATRIX R = Rx * Ry * Rz; //‰ñ“]s—ñ‚Ì‚İ‚ğ‚©‚¯‡‚í‚¹‚ÄŠi”[
+		world = S * R * T;
 		world = DirectX::XMMatrixTranspose(world);
 		DirectX::XMStoreFloat4x4(&fworld, world);
 
@@ -96,6 +101,11 @@ void Ground::SetScale(float x, float y, float z)
 	m_scale.x = x;
 	m_scale.y = y;
 	m_scale.z = z;
+}
+
+void Ground::SetRotate(float x, float y, float z)
+{
+	m_rotate = { x,y,z };
 }
 
 //==== À•W‚Ìó‚¯“n‚µ ====	
