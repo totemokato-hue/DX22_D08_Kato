@@ -26,7 +26,7 @@ enum eShotStep
 
 // コンストラクタ
 Player::Player()
-	: m_shotStep(0)
+	: m_shotStep(1)
 
 	// 物理情報
 	, m_pos(0.0f, 0.0f, 0.0f)
@@ -496,7 +496,7 @@ void Player::UpdateAngle()
 		}
 	}
 	//if (IsKeyTrigger(VK_BACK)) m_shotStep = SHOT_IDLE;
-	if (m_pGamePad && m_pGamePad->IsTrigger(GamePad::Button_B)) m_shotStep = SHOT_IDLE;
+	if (m_pGamePad && m_pGamePad->IsTrigger(GamePad::Button_B)) m_shotStep = SHOT_SHOT;
 
 	if (IsKeyPress('A'))//Aキーで左に回転
 	{
