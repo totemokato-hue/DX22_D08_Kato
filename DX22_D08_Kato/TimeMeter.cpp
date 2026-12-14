@@ -21,10 +21,10 @@ TimeMeter::TimeMeter()
     m_pTexture = nullptr;
 
     // ゲージの描画座標
-    m_pos = { 640.0f, 600.0f };
+    m_pos = { 200.0f, 600.0f };
 
     // ゲージのサイズ
-    m_size = { 500.0f, 30.0f };
+    m_size = { 350.0f, 20.0f };
 
     // キャラクターの描画サイズ
     m_enemySize = { 50.0f, 60.0f };
