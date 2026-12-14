@@ -69,6 +69,8 @@ public:
 	*/
 	bool ChangeDirection(float angle);
 
+	void Replay(float x,float y,float z);
+
 	//==================================================
 	// 発射ステート別更新処理
 	//==================================================

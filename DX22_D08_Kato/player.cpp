@@ -441,6 +441,12 @@ bool Player::ChangeDirection(float angle)
 	return true;
 }
 
+void Player::Replay(float x,float y,float z)
+{
+	m_pos = { x,y,z };
+	m_shotStep = SHOT_SHOT;
+}
+
 //==================================================
 // 発射ステート別更新処理
 //==================================================
