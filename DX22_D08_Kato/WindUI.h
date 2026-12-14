@@ -12,4 +12,5 @@ public:
 
 private:
 	Texture* m_pWindTex;
+	Texture* m_pWindArrow;
 };

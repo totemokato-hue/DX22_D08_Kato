@@ -6,7 +6,7 @@
 #include"GameClear.h"
 #include"GameOver.h"
 #include"SkyBox.h"
-#include"Wind.h"
+#include"WindUI.h"
 //＝＝＝前方宣言＝＝＝
 class GameManager;
 class SceneResult;
