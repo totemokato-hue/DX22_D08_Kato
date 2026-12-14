@@ -6,7 +6,7 @@ WindUI::WindUI()
 	:m_pWindTex(nullptr)
 {
 	m_pWindTex = new Texture();
-	if (FAILED(m_pWindTex->Create("Assets/Texture/Windmeter Frame.png")))
+	if (FAILED(m_pWindTex->Create("Assets/Texture/Windmeter_Frame.png")))
 	{
 		MessageBox(NULL, "Texture load failed.WindmeterFrame.cpp", "Error", MB_OK);
 	}
@@ -53,7 +53,7 @@ void WindUI::Draw()
 	Sprite::SetView(view);
 	Sprite::SetProjection(proj);
 	//フレームとゲージの表示設定
-	DirectX::XMFLOAT2 pos = { 500.0f,400.0f };
+	DirectX::XMFLOAT2 pos = { 1100.0f,70.0f };
 	DirectX::XMFLOAT2 size = { 300.0f,200.0f };
 	DirectX::XMMATRIX mat;
 	DirectX::XMFLOAT4X4 fmat;
