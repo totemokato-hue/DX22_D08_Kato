@@ -219,13 +219,13 @@ void SceneManeger::InitManeger()
 
 	//草
 	m_pStageObject[8] = new Bush();
-	m_pStageObject[8]->SetPos(-6.0f, 0.0f, -4.5f);
+	m_pStageObject[8]->SetPos(-4.0f, 0.0f, -4.5f);
 	m_pStageObject[8]->SetScale(1.0f, 1.0f, 1.0f);
 	m_pStageObject[9] = new Bush();
-	m_pStageObject[9]->SetPos(-1.0f, 0.0f, -4.5f);
+	m_pStageObject[9]->SetPos(1.0f, 0.0f, -4.5f);
 	m_pStageObject[9]->SetScale(1.0f, 1.0f, 1.0f);
 	m_pStageObject[10] = new Bush();
-	m_pStageObject[10]->SetPos(4.0f, 0.0f, -4.5f);
+	m_pStageObject[10]->SetPos(6.0f, 0.0f, -4.5f);
 	m_pStageObject[10]->SetScale(1.0f, 1.0f, 1.0f);
 	m_pStageObject[11] = new Bush();
 	m_pStageObject[11]->SetPos(-8.0f, 0.0f, 0.0f);
