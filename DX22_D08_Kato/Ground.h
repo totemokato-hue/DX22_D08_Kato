@@ -9,6 +9,7 @@ private:
 	Model* m_pModel;    //ƒ‚ƒfƒ‹î•ñ
 	DirectX::XMFLOAT3 m_pos;        //À•W
 	DirectX::XMFLOAT3 m_scale;      //Šg‘å—¦
+	DirectX::XMFLOAT3 m_rotate;      //‰ñ“]
 
 public:
 	Ground();
@@ -23,6 +24,7 @@ public:
 	//İ’è
 	void SetPos(float x, float y, float z);
 	void SetScale(float x, float y, float z);
+	void SetRotate(float x, float y, float z);
 
 	//À•Wæ“¾
 	DirectX::XMFLOAT3 GetPos();
