@@ -113,7 +113,7 @@ void Model::MakeMaterial(const void* ptr, std::string directory)
 
 		//ŠÂ‹«Œõ‚Ì‚æ‚Ý‚Æ‚è
 		if (pScene->mMaterials[i]->Get(AI_MATKEY_COLOR_AMBIENT, color) == AI_SUCCESS)
-			m_materials[i].ambient = DirectX::XMFLOAT4(color.r, color.g, color.b, 1.0f);
+			m_materials[i].ambient = DirectX::XMFLOAT4(color.r + 0.5f, color.g + 0.5f, color.b + 0.5f, 1.0f);
 		else
 			m_materials[i].ambient = DirectX::XMFLOAT4(0.3f, 0.3f, 0.3f, 1.0f);
 		//”½ŽËŒõ‚Ì‚æ‚Ý‚Æ‚è

@@ -428,7 +428,7 @@ void SceneManeger::InitManeger()
 	// 風ギミック
 	//==================================================
 	m_pWindSystem = new Wind;
-	m_pWindSystem->SetSpeed(15.0f);
+	m_pWindSystem->SetSpeed(5.0f);
 	m_pWindSystem->SetDirection(Wind::RIGHT);
 	m_pPlayer->SetWind(m_pWindSystem);
 
