@@ -6,9 +6,9 @@ WindUI::WindUI()
 	:m_pWindTex(nullptr)
 {
 	m_pWindTex = new Texture();
-	if (FAILED(m_pWindTex->Create("Assets/Texture/gameclear.png")))
+	if (FAILED(m_pWindTex->Create("Assets/Texture/Windmeter Frame.png")))
 	{
-		MessageBox(NULL, "Texture load failed.gameclera.cpp", "Error", MB_OK);
+		MessageBox(NULL, "Texture load failed.WindmeterFrame.cpp", "Error", MB_OK);
 	}
 }
 
@@ -27,29 +27,8 @@ void WindUI::Update()
 
 void WindUI::Draw()
 {
-	//フレームとゲージの表示設定
-	DirectX::XMFLOAT2 pos = { 500.0f,400.0f };
-	DirectX::XMFLOAT2 size = { 300.0f,200.0f };
-	DirectX::XMMATRIX mat;
-	DirectX::XMFLOAT4X4 fmat;
-	Texture* pTexture[] = { m_pWindTex };
 	DirectX::XMFLOAT4X4 view, proj;
-	
 
-	
-
-	// スプライトにカメラ行列を設定
-	Sprite::SetView(view);
-	Sprite::SetProjection(proj);
-
-	DirectX::XMMATRIX T =
-		DirectX::XMMatrixTranslation(pos.x, pos.y, 1.0f);
-	DirectX::XMMATRIX S;
-
-	S = DirectX::XMMatrixScaling(1.0f, -1.0f, 1.0f);
-	mat = S * T;
-	mat = DirectX::XMMatrixTranspose(mat);
-	DirectX::XMStoreFloat4x4(&fmat, mat);
 	DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH(
 		DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 1.0f),
 		DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
@@ -64,6 +43,37 @@ void WindUI::Draw()
 			0.1f,
 			100.0f
 		);
+	// 行列を転置して格納
+	DirectX::XMStoreFloat4x4(
+		&view, DirectX::XMMatrixTranspose(mView));
+
+	DirectX::XMStoreFloat4x4(
+		&proj, DirectX::XMMatrixTranspose(mProj));
+	// スプライトにカメラ行列を設定
+	Sprite::SetView(view);
+	Sprite::SetProjection(proj);
+	//フレームとゲージの表示設定
+	DirectX::XMFLOAT2 pos = { 500.0f,400.0f };
+	DirectX::XMFLOAT2 size = { 300.0f,200.0f };
+	DirectX::XMMATRIX mat;
+	DirectX::XMFLOAT4X4 fmat;
+	Texture* pTexture[] = { m_pWindTex };
+
+	
+
+	
+
+	
+
+	DirectX::XMMATRIX T =
+		DirectX::XMMatrixTranslation(pos.x, pos.y, 1.0f);
+	DirectX::XMMATRIX S;
+
+	S = DirectX::XMMatrixScaling(1.0f, -1.0f, 1.0f);
+	mat = S * T;
+	mat = DirectX::XMMatrixTranspose(mat);
+	DirectX::XMStoreFloat4x4(&fmat, mat);
+	
 	Sprite::SetWorld(fmat);
 	Sprite::SetSize(size);
 	Sprite::SetTexture(pTexture[0]);
@@ -72,12 +82,7 @@ void WindUI::Draw()
 
 
 	Sprite::SetOffset({ 0.0f, 0.0f });
-	// 行列を転置して格納
-	DirectX::XMStoreFloat4x4(
-		&view, DirectX::XMMatrixTranspose(mView));
-
-	DirectX::XMStoreFloat4x4(
-		&proj, DirectX::XMMatrixTranspose(mProj));
+	
 	// 2D表示時は深度テストを無効にする
 	SetDepthTest(DEPTH_DISABLE);
 	Sprite::Draw();
