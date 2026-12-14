@@ -588,7 +588,9 @@ void Player::UpdateMove()
 
 		//過去移動量を保存
 		m_oldmove = m_move;
-
+		
+		//風
+		m_move.x +=  METER(0.7f)/ FPS;
 		//重力
 		m_move.y -= GRAVITY * 0.1 * correction;
 		//移動処理

@@ -69,6 +69,7 @@ SceneManeger::SceneManeger()
 	, m_prevTime(0.0f)
 	, m_deltaTime(0.0f)
 	,m_pSkyBox(nullptr)
+	,m_pWind(nullptr)
 {
 }
 
@@ -219,13 +220,13 @@ void SceneManeger::InitManeger()
 
 	//草
 	m_pStageObject[8] = new Bush();
-	m_pStageObject[8]->SetPos(-6.0f, 0.0f, -4.5f);
+	m_pStageObject[8]->SetPos(-4.0f, 0.0f, -4.5f);
 	m_pStageObject[8]->SetScale(1.0f, 1.0f, 1.0f);
 	m_pStageObject[9] = new Bush();
-	m_pStageObject[9]->SetPos(-1.0f, 0.0f, -4.5f);
+	m_pStageObject[9]->SetPos(1.0f, 0.0f, -4.5f);
 	m_pStageObject[9]->SetScale(1.0f, 1.0f, 1.0f);
 	m_pStageObject[10] = new Bush();
-	m_pStageObject[10]->SetPos(4.0f, 0.0f, -4.5f);
+	m_pStageObject[10]->SetPos(6.0f, 0.0f, -4.5f);
 	m_pStageObject[10]->SetScale(1.0f, 1.0f, 1.0f);
 	m_pStageObject[11] = new Bush();
 	m_pStageObject[11]->SetPos(-8.0f, 0.0f, 0.0f);
@@ -378,9 +379,7 @@ void SceneManeger::InitManeger()
 // トランポリン
 	m_pTrampoline = new Gimmick(Gimmick::TRAMPOLINE);
 	m_pTrampoline->SetPos(-3.0f, 0.5f, 20.0f);
-	m_pTrampoline->SetScale(2.0f, 0.5f, 2.0f);
-	m_pTrampoline->SetModelScale(1.0f, 1.0f, 1.0f);
-	m_pTrampoline->SetRotate(0.0f, 0.0f, 90.0f);
+	m_pTrampoline->SetModelScale(0.4f, 1.0f, 0.4f);
 
 	// 消火栓生成
 	m_pFireHydrant = new Gimmick(Gimmick::FIRE_HYDRANT);
@@ -415,6 +414,10 @@ void SceneManeger::InitManeger()
 	//==================================================
 	m_GameOverUI = new GameOverUI;
 
+	//==================================================
+	//	風UI
+	//==================================================
+	m_pWind = new WindUI;
 	SoundManager::GetInstance().LoadAcb("Main", "sounds/acb/SceneGameCueSheet.acb", "sounds/acb/SceneGameCueSheet.awb");
 	SoundManager::GetInstance().SetCategoryVolume("BGM", 0.2f);
 	SoundManager::GetInstance().PlayBGM("Main", "GameBGM", 1000);
@@ -608,6 +611,11 @@ void SceneManeger::Destructor()
 	{
 		delete m_pSkyBox;
 		m_pSkyBox = nullptr;
+	}
+	if (m_pWind)
+	{
+		delete m_pWind;
+		m_pWind = nullptr;
 	}
 }
 
@@ -1103,6 +1111,7 @@ void SceneManeger::DrawManeger()
 	if (!m_AnimeStep && m_sceneType == SceneType::SCENE_GAME)
 	{
 		UIDraw();
+		
 	}
 }
 
@@ -1169,7 +1178,7 @@ void SceneManeger::UIDraw()
 		pUIDepthState,
 		0
 	);
-
+	m_pWind->Draw();
 	//--------------------------------------------------
 	// 描画
 	//--------------------------------------------------
