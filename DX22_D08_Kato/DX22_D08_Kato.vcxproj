@@ -215,6 +215,7 @@
     <ClCompile Include="TopCamera.cpp" />
     <ClCompile Include="UPaul.cpp" />
     <ClCompile Include="wall.cpp" />
+    <ClCompile Include="Wind.cpp" />
     <ClCompile Include="Wood.cpp" />
     <ClCompile Include="WoodFence.cpp" />
     <ClCompile Include="_geometory.cpp" />
@@ -269,6 +270,7 @@
     <ClInclude Include="TopCamera.h" />
     <ClInclude Include="UPaul.h" />
     <ClInclude Include="wall.h" />
+    <ClInclude Include="Wind.h" />
     <ClInclude Include="Wood.h" />
     <ClInclude Include="WoodFence.h" />
   </ItemGroup>
