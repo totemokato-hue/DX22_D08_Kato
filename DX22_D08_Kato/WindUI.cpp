@@ -26,6 +26,12 @@ WindUI::~WindUI()
 		delete m_pWindTex;
 		m_pWindTex = nullptr;
 	}
+
+	if (m_pWindArrow)
+	{
+		delete m_pWindArrow;
+		m_pWindArrow = nullptr;
+	}
 }
 
 void WindUI::Update()
@@ -90,15 +96,38 @@ void WindUI::Draw()
 	//==============================
 	// 2枚目：風向きの矢印
 	//==============================
+
+	// 無風の場合は矢印を表示しない
+	if (!m_pWind ||
+		m_pWind->GetSpeed() <= 0.0f ||
+		m_pWind->GetDirection() == Wind::NONE)
+	{
+		return;
+	}
+
+	// 風向きによって矢印の角度を変更
+	float angle = 90.0f;
+
+	if (m_pWind->GetDirection() == Wind::LEFT)
+	{
+		angle = -90.0f;
+	}
+
+	// 矢印の表示位置
 	T = DirectX::XMMatrixTranslation(
 		1020.0f, 70.0f, 1.0f
 	);
-	R = DirectX::XMMatrixRotationZ(DirectX::XMConvertToRadians(90.0f));
+
+	// 矢印の回転
+	R = DirectX::XMMatrixRotationZ(
+		DirectX::XMConvertToRadians(angle)
+	);
+
+	// ワールド行列の設定
 	DirectX::XMStoreFloat4x4(
 		&fmat,
 		DirectX::XMMatrixTranspose(S * R * T)
 	);
-	
 
 	Sprite::SetWorld(fmat);
 	Sprite::SetSize({ 100.0f, 100.0f });
@@ -107,4 +136,10 @@ void WindUI::Draw()
 
 	Sprite::Draw();
 
+}
+
+// 風クラスの設定
+void WindUI::SetWind(const Wind* pWind)
+{
+	m_pWind = pWind;
 }

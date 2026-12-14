@@ -586,58 +586,77 @@ void Player::UpdateMove()
 	{
 		static float correction = 1.0f;
 
-		//過去移動量を保存
+		// 過去移動量を保存
 		m_oldmove = m_move;
-		
-		//風
-		m_move.x +=  METER(0.7f)/ FPS;
-		//重力
+
+		//==================================================
+		// 風の影響
+		//==================================================
+		if (m_pWind)
+		{
+			const auto wind = m_pWind->GetAcceleration();
+
+			m_move.x += wind.x * 0.1f * correction;
+			m_move.z += wind.z * 0.1f * correction;
+		}
+
+		// 重力
 		m_move.y -= GRAVITY * 0.1 * correction;
-		//移動処理
+
+		// 移動処理
 		m_pos.x += m_move.x / 10.0f * correction;
 		m_pos.y += m_move.y / 10.0f * correction;
 		m_pos.z += m_move.z / 10.0f * correction;
 
+		// 上昇・下降時のプレイヤーの傾き
 		if (m_move.y > 0.0f)
 		{
-			if (!(m_move.y < 0.2f && m_move.y > -0.5f)) m_tilt = 90.0f - m_angle;
+			if (!(m_move.y < 0.2f && m_move.y > -0.5f))
+				m_tilt = 90.0f - m_angle;
 		}
 		else
 		{
-			if (!(m_move.y < 0.2f && m_move.y > -0.5f)) m_tilt = m_angle - 90.0f;
+			if (!(m_move.y < 0.2f && m_move.y > -0.5f))
+				m_tilt = m_angle - 90.0f;
 		}
 
 		correction = 1.0f;
 
+		// 放物線の頂点付近での回転処理
 		static int mostangle = 360 - ((90 - m_angle) * 2);
 		static float min = -0.3f;
-		static float max = 0.2;
+		static float max = 0.2f;
+
 		if (m_move.y < max && m_move.y > min)
 		{
 			correction = 0.2f;
 
-			m_tilt += (float)mostangle / ((max - min) / (GRAVITY * 0.1 * correction));
+			m_tilt += (float)mostangle /
+				((max - min) / (GRAVITY * 0.1 * correction));
 		}
 	}
 
-	//地面接触判定
+	// 地面接触判定
 	if (m_pos.y < 1.0f)
 	{
 		m_pos.y = 1.0f;
 
-		m_move = { 0.0f,0.0f,0.0f };
+		m_move = { 0.0f, 0.0f, 0.0f };
 		Hit();
 	}
 
-	//移動処理が終わった後で、当たり判定の位置も更新する
+	// 当たり判定の位置を更新
 	m_collision.center = m_pos;
 
+	// キーボードによるリセット
 	if (IsKeyTrigger(VK_ESCAPE))
 	{
 		Player::initialize();
 	}
 
-	if (m_pGamePad && m_pGamePad->IsTrigger(GamePad::Button_Start))
+	// ゲームパッドによるリセット
+	if (m_pGamePad &&
+		m_pGamePad->IsTrigger(GamePad::Button_Start))
 	{
 		Player::initialize();
 	}
@@ -716,6 +735,12 @@ void Player::SetCamera(Camera* pCamera)
 void Player::SetGamePad(GamePad* pGamePad)
 {
 	m_pGamePad = pGamePad;
+}
+
+// 風の設定
+void Player::SetWind(const Wind* pWind)
+{
+	m_pWind = pWind;
 }
 
 //==================================================
