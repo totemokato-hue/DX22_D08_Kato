@@ -48,7 +48,7 @@ void AnimeCamera::PatternUpdate1()
 
     // SHOT_ANGLE‚Æ“¯‚¶ƒJƒƒ‰İ’è
     constexpr float targetRadius = 7.0f;
-    constexpr float targetHeight = 2.5f;
+    constexpr float targetHeight = 4.0f;
     constexpr float targetLookRadius = 10.0f;
     constexpr float targetLookHeight = 0.5f;
     

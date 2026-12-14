@@ -2,7 +2,7 @@
 #include "Input.h"
 #include<cmath>
 CameraPlayer::CameraPlayer()
-	: m_radXZ(0.0f), m_radius(7.0f), m_pPlayer(nullptr), height(2.5f), lookRadius(10.0f), lookHeight(0.5f), side(0.0f), m_pGamePad(nullptr)
+	: m_radXZ(0.0f), m_radius(7.0f), m_pPlayer(nullptr), height(4.0f), lookRadius(10.0f), lookHeight(0.5f), side(0.0f), m_pGamePad(nullptr)
 {
 }
 
@@ -67,7 +67,7 @@ void CameraPlayer::Update()
     if (m_Shot == 1) //SHOT_ANGLE
     {
         targetRadius = 7.0f;
-        targetHeight = 2.5f;
+        targetHeight = 4.0f;
         targetLookHeight = 0.5f;
         targetLookRadius = 10.0f;
     }
