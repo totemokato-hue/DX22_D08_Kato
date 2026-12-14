@@ -378,9 +378,7 @@ void SceneManeger::InitManeger()
 // トランポリン
 	m_pTrampoline = new Gimmick(Gimmick::TRAMPOLINE);
 	m_pTrampoline->SetPos(-3.0f, 0.5f, 20.0f);
-	m_pTrampoline->SetScale(2.0f, 0.5f, 2.0f);
-	m_pTrampoline->SetModelScale(1.0f, 1.0f, 1.0f);
-	m_pTrampoline->SetRotate(0.0f, 0.0f, 90.0f);
+	m_pTrampoline->SetModelScale(0.4f, 1.0f, 0.4f);
 
 	// 消火栓生成
 	m_pFireHydrant = new Gimmick(Gimmick::FIRE_HYDRANT);

@@ -34,10 +34,10 @@ Gimmick::Gimmick(Type type)
 
         // ƒgƒ‰ƒ“ƒ|ƒŠƒ“‚Ìƒ‚ƒfƒ‹
         m_pModel = LoadModel(
-            "Assets/Model/Gimmick/tire_1.fbx"
+            "Assets/Model/Gimmick/Tire.fbx"
         );
 
-        SetScale(2.0f, 0.5f, 2.0f);
+        SetScale(3.0f, 0.5f, 3.0f);
         SetModelScale(1.0f, 1.0f, 1.0f);
 
         break;
