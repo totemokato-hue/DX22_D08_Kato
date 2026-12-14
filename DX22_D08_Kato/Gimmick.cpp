@@ -37,7 +37,7 @@ Gimmick::Gimmick(Type type)
             "Assets/Model/Gimmick/Tire.fbx"
         );
 
-        SetScale(3.0f, 0.5f, 3.0f);
+        SetScale(2.0f, 0.5f, 2.0f);
         SetModelScale(1.0f, 1.0f, 1.0f);
 
         break;

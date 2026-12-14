@@ -262,6 +262,8 @@ float4 main(PS_IN pin) : SV_TARGET
 }
 void ShaderList::MakeLambertPS()
 {
+	//color.rgb *= saturate(lerp(diffuse * ambient, diffuse, dotNL));
+
 	const char* code = R"EOT(
 struct PS_IN {
 	float4 pos : SV_POSITION;

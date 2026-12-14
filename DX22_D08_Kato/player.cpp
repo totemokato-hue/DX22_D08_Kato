@@ -448,7 +448,7 @@ void Player::UpdateAngle()
 			m_time = 0.0f;
 		}
 	}
-	if (IsKeyTrigger(VK_BACK)) m_shotStep = SHOT_IDLE;
+	//if (IsKeyTrigger(VK_BACK)) m_shotStep = SHOT_IDLE;
 	if (m_pGamePad && m_pGamePad->IsTrigger(GamePad::Button_B)) m_shotStep = SHOT_IDLE;
 
 	if (IsKeyPress('A'))//Aキーで左に回転
@@ -532,7 +532,7 @@ void Player::UpdatePower()
 		plus = true;
 	}
 
-	m_shotPower = (m_time / 12.0f) + 1.0f;//固定パワー１０＋ゲージ(一秒でマックス)の2倍
+	m_shotPower = (m_time / 15.0f) + 1.0f;//固定パワー１０＋ゲージ(一秒でマックス)の2倍
 
 }
 
@@ -564,7 +564,7 @@ void Player::UpdateMove()
 		m_oldmove = m_move;
 		
 		//風
-		m_move.x +=  METER(0.7f)/ FPS;
+		m_move.x +=  METER(0.35f)/ FPS;
 		//重力
 		m_move.y -= GRAVITY * 0.1 * correction;
 		//移動処理

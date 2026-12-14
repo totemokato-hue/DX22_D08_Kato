@@ -57,7 +57,7 @@ SceneManeger::SceneManeger()
 	, m_aCamera(nullptr)
 	, m_timeMeter(nullptr)
 	, m_AnimeStep(true)
-	, m_pTrampoline(nullptr)
+	, m_pTrampoline{}
 	, m_pFireHydrant(nullptr)
 	, m_pHitStop(nullptr)
 	, m_cameraPattern(1)
@@ -76,13 +76,16 @@ SceneManeger::SceneManeger()
 // デストラクタ
 SceneManeger::~SceneManeger()
 {
-
-	// トランポリン解放
-	if (m_pTrampoline)
+	for (int i = 0;i < 3;i++)
 	{
-		delete m_pTrampoline;
-		m_pTrampoline = nullptr;
+		// トランポリン解放
+		if (m_pTrampoline[i])
+		{
+			delete m_pTrampoline[i];
+			m_pTrampoline[i] = nullptr;
+		}
 	}
+	
 
 	// 消火栓解放
 	if (m_pFireHydrant)
@@ -110,7 +113,7 @@ void SceneManeger::InitManeger()
 	//==================================================
 	m_pGround = new Ground;
 	m_pGround->SetPos(0.0f, -0.2f, 7.0f);
-	m_pGround->SetScale(0.18f, 0.4f, 0.3f);
+	m_pGround->SetScale(0.18f, 0.4f, 0.21f);
 	m_pGround->SetRotate(0.0f, 90.0f, 0.0f);
 
 
@@ -175,7 +178,7 @@ void SceneManeger::InitManeger()
 	// 敵
 	//==================================================
 	m_pEnemy = new Enemy;
-	m_pEnemy->SetPos(2.0f, 0.0f, 30.0f);
+	m_pEnemy->SetPos(1.0f, 0.0f, 28.0f);
 	m_pEnemy->SetScale(0.075f, 0.075f, 0.075f);
 	m_aCamera->SetEnemy(m_pEnemy);
 	m_pEnemy->SetHitStop(m_pHitStop);
@@ -342,11 +345,11 @@ void SceneManeger::InitManeger()
 
 	//車
 	m_pStageObject[41] = new BlueCar();
-	m_pStageObject[41]->SetPos(5.0f, 0.0f, 21.0f);
+	m_pStageObject[41]->SetPos(5.0f, 0.0f, 19.5f);
 	m_pStageObject[41]->SetScale(1.0f, 1.0f, 1.0f);
 	m_pStageObject[41]->SetRotate(0.0f, 270.0f, 0.0f);
 	m_pStageObject[42] = new RedCar();
-	m_pStageObject[42]->SetPos(5.0f, 0.0f, 24.0f);
+	m_pStageObject[42]->SetPos(5.0f, 0.0f, 22.5f);
 	m_pStageObject[42]->SetScale(1.0f, 1.0f, 1.0f);
 	m_pStageObject[42]->SetRotate(0.0f, 270.0f, 0.0f);
 	m_pStageObject[43] = new BrokenBlueCar();
@@ -377,9 +380,15 @@ void SceneManeger::InitManeger()
 //==================================================
 
 // トランポリン
-	m_pTrampoline = new Gimmick(Gimmick::TRAMPOLINE);
-	m_pTrampoline->SetPos(-3.0f, 0.5f, 20.0f);
-	m_pTrampoline->SetModelScale(0.4f, 1.0f, 0.4f);
+	m_pTrampoline[0] = new Gimmick(Gimmick::TRAMPOLINE);
+	m_pTrampoline[0]->SetPos(-1.0f, 0.5f, 16.0f);
+	m_pTrampoline[0]->SetModelScale(0.2f, 0.3f, 0.2f);
+	m_pTrampoline[1] = new Gimmick(Gimmick::TRAMPOLINE);
+	m_pTrampoline[1]->SetPos(-3.0f, 0.5f, 20.0f);
+	m_pTrampoline[1]->SetModelScale(0.2f, 0.3f, 0.2f);
+	m_pTrampoline[2] = new Gimmick(Gimmick::TRAMPOLINE);
+	m_pTrampoline[2]->SetPos(2.0f, 0.5f, 20.5f);
+	m_pTrampoline[2]->SetModelScale(0.2f, 0.3f, 0.2f);
 
 	// 消火栓生成
 	m_pFireHydrant = new Gimmick(Gimmick::FIRE_HYDRANT);
@@ -787,14 +796,18 @@ void SceneManeger::UpdateManeger()
 					m_pCamera = m_pPlayerCamera;
 				}
 
-				// トランポリン更新
-				if (m_pTrampoline)
+				for (int i = 0;i < 3;i++)
 				{
-					m_pTrampoline->Update(
-						m_pPlayer, oldPos
-					);
-				}
+					// トランポリン更新
+					if (m_pTrampoline[i])
+					{
+						m_pTrampoline[i]->Update(
+							m_pPlayer, oldPos
+						);
+					}
 
+				}
+			
 				// 消火栓更新
 				/*if (m_pFireHydrant)
 				{
@@ -1026,7 +1039,10 @@ void SceneManeger::DrawManeger()
 	m_pGround->Draw();
 	m_pPlayer->Draw();
 	//m_pWall->Draw();
-	m_pTrampoline->Draw();
+	for (int i = 0;i < 3;i++)
+	{
+		m_pTrampoline[i]->Draw();
+	}
 	//m_pFireHydrant->Draw();
 
 	// オブジェクト
