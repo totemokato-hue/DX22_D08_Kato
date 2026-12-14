@@ -39,18 +39,21 @@ PowerGauge::PowerGauge()
 	, m_pGaugeTexture(nullptr)
 	, m_pNeedleTexture(nullptr)
 	, m_pPlayer(nullptr)
+	,m_pGaugeFrame(nullptr)
 {
 	// テクスチャ生成
 	m_pGaugeTexture = new Texture();
 	m_pNeedleTexture = new Texture();
-
+	m_pGaugeFrame = new Texture();
 	// 画像読み込み
 	HRESULT ghr = m_pGaugeTexture->Create(
-		"Assets/Texture/Gauge.png"
+		"Assets/Texture/Meter.png"
 	);
 
+	HRESULT gfhr = m_pGaugeFrame->Create("Assets/Texture/PowerFrame.png");
+
 	HRESULT nhr = m_pNeedleTexture->Create(
-		"Assets/Texture/Needle.png"
+		"Assets/Texture/MeterArrow.png"
 	);
 
 	if (FAILED(ghr))
@@ -77,6 +80,12 @@ PowerGauge::PowerGauge()
 			"エラー",
 			MB_OK | MB_ICONERROR
 		);
+	}
+	if (FAILED(nhr))
+	{
+		delete m_pGaugeFrame;
+		m_pGaugeFrame = nullptr;
+		MessageBox(NULL, "パワーフレームの画像の読み込みに失敗", "エラー", MB_OK);
 	}
 }
 
@@ -181,20 +190,26 @@ void PowerGauge::Draw()
 
 	// 背景ゲージ
 	Sprite::SetTexture(m_pGaugeTexture);
-	Sprite::SetOffset({ 1040.0f, 70.0f });
-	Sprite::SetSize({ 300.0f, 30.0f });
+	Sprite::SetOffset({ 1035.0f, 80.0f });
+	Sprite::SetSize({ 310.0f, 30.0f });
 	Sprite::Draw();
 
 	// パワーの割合
 	float rate = m_fPower / MAX_POWER;
 
 	// 針のX座標
-	float needleX = 890.0f + 300.0f * rate;
+	float needleX = 885.0f + 300.0f * rate;
 
+	
+
+	Sprite::SetTexture(m_pGaugeFrame);
+	Sprite::SetOffset({ 1035, 100.0f });
+	Sprite::SetSize({ 310.0f,70.0f });
+	Sprite::Draw();
 	// 針を描画
 	Sprite::SetTexture(m_pNeedleTexture);
 	Sprite::SetOffset({ needleX, 70.0f });
-	Sprite::SetSize({ 5.0f, 45.0f });
+	Sprite::SetSize({ 20.0f, 45.0f });
 	Sprite::Draw();
 }
 
