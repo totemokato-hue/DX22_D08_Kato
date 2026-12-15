@@ -901,6 +901,12 @@ void SceneManeger::UpdateManeger()
 				//m_pGameManager->GameOver();
 				GameClear = false;
 			}
+
+			if (IsKeyTrigger('R'))
+			{
+				m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
+
+			}
 			//＝＝＝リザルトシーンへの切り替え＝＝＝
 			if (m_pGameManager->IsGameClear() ||
 				m_pGameManager->IsGameOver())
