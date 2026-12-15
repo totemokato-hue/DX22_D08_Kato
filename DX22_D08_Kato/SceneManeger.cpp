@@ -1096,64 +1096,12 @@ void SceneManeger::DrawManeger()
 
 	if (GameClear == true)
 	{
-		DirectX::XMFLOAT4X4 view, proj;
-		DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH(
-			DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 1.0f),
-			DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
-			DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
-		);
-		DirectX::XMMATRIX mProj =
-			DirectX::XMMatrixOrthographicOffCenterLH(
-				0.0f,
-				1280.0f,
-				720.0f,
-				0.0f,
-				0.1f,
-				100.0f
-			);
-
-		// 行列を転置して格納
-		DirectX::XMStoreFloat4x4(
-			&view, DirectX::XMMatrixTranspose(mView));
-
-		DirectX::XMStoreFloat4x4(
-			&proj, DirectX::XMMatrixTranspose(mProj));
-		// 2D表示時は深度テストを無効にする
-		SetDepthTest(DEPTH_DISABLE);
-		// スプライトにカメラ行列を設定
-		Sprite::SetView(view);
-		Sprite::SetProjection(proj);
+	
 		m_GameClearUI->Draw();
 	}
 	if (m_pHit == true && GameClear == false)
 	{
-		DirectX::XMFLOAT4X4 view, proj;
-		DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH(
-			DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 1.0f),
-			DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
-			DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
-		);
-		DirectX::XMMATRIX mProj =
-			DirectX::XMMatrixOrthographicOffCenterLH(
-				0.0f,
-				1280.0f,
-				720.0f,
-				0.0f,
-				0.1f,
-				100.0f
-			);
-
-		// 行列を転置して格納
-		DirectX::XMStoreFloat4x4(
-			&view, DirectX::XMMatrixTranspose(mView));
-
-		DirectX::XMStoreFloat4x4(
-			&proj, DirectX::XMMatrixTranspose(mProj));
-		// 2D表示時は深度テストを無効にする
-		SetDepthTest(DEPTH_DISABLE);
-		// スプライトにカメラ行列を設定
-		Sprite::SetView(view);
-		Sprite::SetProjection(proj);
+		
 		m_GameOverUI->Draw();
 	}
 	// 3D描画後にUIを表示
