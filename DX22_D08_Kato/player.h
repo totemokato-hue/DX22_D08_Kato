@@ -227,6 +227,7 @@ public:
 	*/
 	bool GetHit();
 
+	bool GetReplay();
 private:
 	//==================================================
 	// 型定義
@@ -273,7 +274,7 @@ private:
 	float m_rotateset;				// 左右の回転角度の増減量
 	float m_time;					// パワーゲージの現在値
 	bool plus;						// ゲージ増加・減少の切り替え
-
+	bool m_pReplay;					//リトライ中かどうか
 	// 描画情報
 	Model* m_pModel;				// プレイヤーモデル
 	float m_tilt;					// モデルの傾き
