@@ -71,6 +71,7 @@ SceneManeger::SceneManeger()
 	, m_deltaTime(0.0f)
 	,m_pSkyBox(nullptr)
 	,m_pWind(nullptr)
+	,SelectNumber(1)
 {
 }
 
@@ -918,7 +919,23 @@ void SceneManeger::UpdateManeger()
 			}
 		}
 	}
-
+	if (GameClear == true)
+	{
+		if (IsKeyTrigger(VK_DOWN))
+		{
+			if (SelectNumber < 4)
+			{
+				SelectNumber += 1;
+			}
+		}
+		if (IsKeyTrigger(VK_UP))
+		{
+			if (SelectNumber > 1)
+			{
+				SelectNumber -= 1;
+			}
+		}
+	}
 	
 	// オブジェクト
 	if (m_pStageObject)
