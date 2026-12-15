@@ -758,13 +758,14 @@ void SceneManeger::UpdateManeger()
 			case F_CameraMode:
 				m_tCamera->Update();
 				m_pPlayer->Update();
+				m_pWind->Update();
 				break;
 
 
 
 			case ShotMode:
 				m_pGround->Update();
-
+				m_pWind->Update();
 				// プレイヤーが移動する前に座標を保存
 				DirectX::XMFLOAT3 oldPos =
 					m_pPlayer->GetPos();

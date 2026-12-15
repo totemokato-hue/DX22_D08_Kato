@@ -3,10 +3,17 @@
 #include"ShaderList.h"
 #include"Sprite.h"
 WindUI::WindUI()
-	:m_pWindTex(nullptr),m_pWindArrow(nullptr)
+	:m_pWindTex(nullptr),m_pWindArrow(nullptr),m_pNumberTex(nullptr),m_pMetersSecond(nullptr),m_pAnemometer_1(nullptr),m_pAnemometer_2(nullptr),m_pAnemometer_3(nullptr),number(3),alfha1(1.0f),alfha2(1.0f),alfha3(1.0f)
 {
 	m_pWindTex = new Texture();
 	m_pWindArrow = new Texture();
+	m_pNumberTex = new Texture();
+	m_pMetersSecond = new Texture();
+	m_pAnemometer_1 = new Texture();
+	m_pAnemometer_2 = new Texture();
+	m_pAnemometer_3 = new Texture();
+
+
 
 	if (FAILED(m_pWindTex->Create("Assets/Texture/Windmeter_Frame.png")))
 	{
@@ -16,6 +23,31 @@ WindUI::WindUI()
 	if (FAILED(m_pWindArrow->Create("Assets/Texture/WindArrow.png")))
 	{
 		MessageBox(NULL, "Texture load failed.WindArrow.cpp", "Error", MB_OK);
+	}
+
+	if (FAILED(m_pNumberTex->Create("Assets/Texture/Number.png")))
+	{
+		MessageBox(NULL, "Texture load failed.Number.cpp", "Error", MB_OK);
+	}
+	
+	if (FAILED(m_pMetersSecond->Create("Assets/Texture/meters_per_second.png")))
+	{
+		MessageBox(NULL, "Texture load failed.meterpersecond.cpp", "Error", MB_OK);
+	}
+
+	if (FAILED(m_pAnemometer_1->Create("Assets/Texture/Anemometer_1.png")))
+	{
+		MessageBox(NULL, "Texture load failed Anemometer_1", "Error", MB_OK);
+	}
+
+	if (FAILED(m_pAnemometer_2->Create("Assets/Texture/Anemometer_2.png")))
+	{
+		MessageBox(NULL, "Texture load failed.Anemometer_2", "Error", MB_OK);
+	}
+
+	if (FAILED(m_pAnemometer_3->Create("Assets/Texture/Anemometer_3.png")))
+	{
+		MessageBox(NULL, "Texture load failed.Anemometer_3", "Error", MB_OK);
 	}
 }
 
@@ -32,10 +64,53 @@ WindUI::~WindUI()
 		delete m_pWindArrow;
 		m_pWindArrow = nullptr;
 	}
+
+	if (m_pNumberTex)
+	{
+		delete m_pNumberTex;
+		m_pNumberTex = nullptr;
+	}
+
+	if (m_pAnemometer_1)
+	{
+		delete m_pAnemometer_1;
+		m_pAnemometer_1 = nullptr;
+	}
+
+	if (m_pAnemometer_2)
+	{
+		delete m_pAnemometer_2;
+		m_pAnemometer_2 = nullptr;
+	}
+
+	if (m_pAnemometer_3)
+	{
+		delete m_pAnemometer_3;
+		m_pAnemometer_3 = nullptr;
+	}
 }
 
 void WindUI::Update()
 {
+	number = 3;
+	if (number <= 3)
+	{
+		alfha1 = 0.6f;
+		alfha2 = 0.6f;
+		alfha3 = 1.0f;
+	}
+	else if (number <= 6)
+	{
+		alfha1 = 0.6f;
+		alfha2 = 1.0f;
+		alfha3 = 0.6f;
+	}
+	 else if (number <= 9)
+	{
+		alfha1 = 1.0f;
+		alfha2 = 0.6f;
+		alfha3 = 0.6f;
+	}
 }
 
 void WindUI::Draw()
@@ -87,12 +162,12 @@ void WindUI::Draw()
 	);
 
 	Sprite::SetWorld(fmat);
-	Sprite::SetSize({ 300.0f, 200.0f });
+	Sprite::SetSize({ 250.0f, 250.0f });
 	Sprite::SetTexture(m_pWindTex);
 	Sprite::SetOffset({ 0.0f, 0.0f });
 
 	Sprite::Draw();
-
+	
 	//==============================
 	// 2枚目：風向きの矢印
 	//==============================
@@ -115,7 +190,7 @@ void WindUI::Draw()
 
 	// 矢印の表示位置
 	T = DirectX::XMMatrixTranslation(
-		1020.0f, 70.0f, 1.0f
+		1060.0f, 60.0f, 1.0f
 	);
 
 	// 矢印の回転
@@ -136,6 +211,122 @@ void WindUI::Draw()
 
 	Sprite::Draw();
 
+	//===========================//
+	// 数字の表示
+	//===========================//
+
+
+	// 画像は横4列、縦3行
+	const float uvWidth = 1.0f / 4.0f;
+	const float uvHeight = 1.0f / 3.0f;
+
+	// 数字の列と行を計算
+	int col = number % 4;
+	int row = number / 4;
+
+	// 数字画像のテクスチャを設定
+	Sprite::SetTexture(m_pNumberTex);
+
+	// 表示サイズ
+	Sprite::SetSize({ 50.0f, 50.0f });
+
+	// 表示位置
+	T =
+		DirectX::XMMatrixTranslation(
+			1030.0f, 95.0f, 1.0f
+		);
+	DirectX::XMStoreFloat4x4(
+		&fmat,
+		DirectX::XMMatrixTranspose(S * T)
+	);
+
+	Sprite::SetWorld(fmat);
+	Sprite::SetOffset({ 0.0f, 0.0f });
+
+	// 表示する数字のUVを指定
+	Sprite::SetUVPos({
+		col * uvWidth,
+		row * uvHeight
+		});
+
+	Sprite::SetUVScale({
+		uvWidth,
+		uvHeight
+		});
+
+	// 描画
+	Sprite::Draw();
+
+	// UV設定を元に戻す
+	Sprite::SetUVPos({ 0.0f, 0.0f });
+	Sprite::SetUVScale({ 1.0f, 1.0f });
+
+	//===========================//
+	// m/sの表示
+	//===========================//
+	T = DirectX::XMMatrixTranslation(
+		1070.0f, 92.0f, 1.0f
+	);
+	DirectX::XMStoreFloat4x4(
+		&fmat,
+		DirectX::XMMatrixTranspose(S * T)
+	);
+	Sprite::SetTexture(m_pMetersSecond);
+	Sprite::SetSize({ 60.0f, 60.0f });
+	Sprite::SetWorld(fmat);
+	Sprite::SetOffset({ 0.0f, 0.0f });
+
+	Sprite::Draw();
+	Sprite::SetColor({ 1.0f,1.0f,1.0f,1.0f });
+
+	
+
+		//風量の強さ表示
+		T = DirectX::XMMatrixTranslation(
+			1150.0f, 100.0f, 1.0f
+		);
+		DirectX::XMStoreFloat4x4(
+			&fmat,
+			DirectX::XMMatrixTranspose(S * T)
+		);
+		Sprite::SetTexture(m_pAnemometer_3);
+		Sprite::SetSize({ 100.0f, 100.0f });
+		Sprite::SetWorld(fmat);
+		Sprite::SetOffset({ 0.0f, 0.0f });
+		Sprite::SetColor({ 1.0f,1.0f,1.0f,alfha3 });
+		Sprite::Draw();
+		Sprite::SetColor({ 1.0f,1.0f,1.0f,1.0f });
+		
+		//風量の強さ表示
+		T = DirectX::XMMatrixTranslation(
+			1150.0f, 77.0f, 1.0f
+		);
+		DirectX::XMStoreFloat4x4(
+			&fmat,
+			DirectX::XMMatrixTranspose(S* T)
+		);
+		Sprite::SetTexture(m_pAnemometer_2);
+		Sprite::SetSize({ 100.0f, 100.0f });
+		Sprite::SetWorld(fmat);
+		Sprite::SetOffset({ 0.0f, 0.0f });
+		Sprite::SetColor({ 1.0f,1.0f,1.0f,alfha2});
+		Sprite::Draw();
+
+		//風量の強さ表示
+		T = DirectX::XMMatrixTranslation(
+			1150.0f, 55.0f, 1.0f
+		);
+		DirectX::XMStoreFloat4x4(
+			&fmat,
+			DirectX::XMMatrixTranspose(S* T)
+		);
+		Sprite::SetTexture(m_pAnemometer_1);
+		Sprite::SetSize({ 100.0f, 100.0f });
+		Sprite::SetWorld(fmat);
+		Sprite::SetOffset({ 0.0f, 0.0f });
+		Sprite::SetColor({ 1.0f,1.0f,1.0f,alfha1});
+		Sprite::Draw();
+		Sprite::SetColor({ 1.0f,1.0f,1.0f,1.0f});
 }
 
 // 風クラスの設定
