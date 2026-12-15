@@ -47,7 +47,6 @@ void CameraFollow::Update()
     {
         return;
     }
-
     // プレイヤーの位置と速度を取得
     DirectX::XMFLOAT3 pos = m_pPlayer->GetPos();
     DirectX::XMFLOAT3 velocity = m_pPlayer->GetVelocity();
@@ -58,107 +57,181 @@ void CameraFollow::Update()
         velocity.z * velocity.z
     );
 
-    // 移動している場合のみ方向を更新
-    if (length > 0.0001f)
+    bool Replay = m_pPlayer->GetReplay();
+    switch (Replay)
     {
-        m_direction.x = velocity.x / length;
-        m_direction.y = 0.0f;
-        m_direction.z = velocity.z / length;
-    }
-    // 発射前は通常の距離に戻す
-    if (m_pPlayer->IsAiming())
-    {
-        m_isDown = false;
-        m_distance = 4.0f;
-    }
-    if (m_pPlayer->IsFlying())
-    {
-        if (velocity.y > 0.0f)
+
+    case false:
+        m_height = 2.0f;
+        // 移動している場合のみ方向を更新
+        if (length > 0.0001f)
+        {
+            m_direction.x = velocity.x / length;
+            m_direction.y = 0.0f;
+            m_direction.z = velocity.z / length;
+        }
+        // 発射前は通常の距離に戻す
+        if (m_pPlayer->IsAiming())
         {
             m_isDown = false;
-            m_distance = 7.0f;
+            m_distance = 4.0f;
         }
-        // 下降を開始した瞬間
-        if (velocity.y < 0.0f && !m_isDown)
+        if (m_pPlayer->IsFlying())
         {
-            m_isDown = true;
-            m_descentStartY = pos.y;
-            m_distance = 7.0f;
-        }
-
-        // 下降中だけズームする
-        if (m_isDown)
-        {
-            constexpr float groundY = 1.0f;
-
-            // 下降開始から着地までの高さ
-            float totalHeight =
-                m_descentStartY - groundY;
-
-            float t = 0.0f;
-
-            if (totalHeight > 0.0001f)
+            if (velocity.y > 0.0f)
             {
-                t = (m_descentStartY - pos.y)
-                    / totalHeight;
+                m_isDown = false;
+                m_distance = 7.0f;
+            }
+            // 下降を開始した瞬間
+            if (velocity.y < 0.0f && !m_isDown)
+            {
+                m_isDown = true;
+                m_descentStartY = pos.y;
+                m_distance = 7.0f;
             }
 
-            // 0.0～1.0に制限
-            if (t < 0.0f) t = 0.0f;
-            if (t > 1.0f) t = 1.0f;
-
-            // 滑らかにズーム
-            float ease = t * t * (3.0f - 2.0f * t);
-
-            m_distance = 7.0f - 3.0f * ease;
-
-            // 着地したら距離4にする
-            if (m_pPlayer->GetHit())
+            // 下降中だけズームする
+            if (m_isDown)
             {
-                m_distance = 4.0f;
+                constexpr float groundY = 1.0f;
+
+                // 下降開始から着地までの高さ
+                float totalHeight =
+                    m_descentStartY - groundY;
+
+                float t = 0.0f;
+
+                if (totalHeight > 0.0001f)
+                {
+                    t = (m_descentStartY - pos.y)
+                        / totalHeight;
+                }
+
+                // 0.0～1.0に制限
+                if (t < 0.0f) t = 0.0f;
+                if (t > 1.0f) t = 1.0f;
+
+                // 滑らかにズーム
+                float ease = t * t * (3.0f - 2.0f * t);
+
+                m_distance = 7.0f - 3.0f * ease;
+
+                // 着地したら距離4にする
+                if (m_pPlayer->GetHit())
+                {
+                    m_distance = 4.0f;
+                }
+            }
+            // プレイヤーの後ろにカメラを配置
+            m_pos.x = pos.x - m_direction.x * m_distance;
+            m_pos.y = pos.y + m_height;
+            m_pos.z = pos.z - m_direction.z * m_distance;
+
+            // プレイヤーを見る
+            m_look = pos;
+            // =========================================
+            // ヒットストップ中のカメラシェイク
+            // =========================================
+            if (m_pHitStop &&
+                m_pHitStop->IsHitStopActive())
+            {
+                // ヒットストップの進行度
+                float t = m_pHitStop->GetProgress();
+
+                // 時間経過とともに揺れを弱める
+                float fade = 1.0f - t;
+
+                // 揺れの強さ
+                const float shakePower = 0.18f;
+
+                float power = shakePower * fade;
+
+                // 横方向・縦方向の揺れ
+                float shakeX = sinf(t * 40.0f) * power;
+                float shakeY = cosf(t * 53.0f) * power * 0.7f;
+
+                // カメラから見た右方向
+                float rightX = m_direction.z;
+                float rightZ = -m_direction.x;
+
+                // カメラ位置を揺らす
+                m_pos.x += rightX * shakeX;
+                m_pos.y += shakeY;
+                m_pos.z += rightZ * shakeX;
+
+                // 注視点も同じだけ移動させる
+                m_look.x += rightX * shakeX;
+                m_look.y += shakeY;
+                m_look.z += rightZ * shakeX;
             }
         }
-        // プレイヤーの後ろにカメラを配置
-        m_pos.x = pos.x - m_direction.x * m_distance;
-        m_pos.y = pos.y + m_height;
-        m_pos.z = pos.z - m_direction.z * m_distance;
-
-        // プレイヤーを見る
-        m_look = pos;
-        // =========================================
-// ヒットストップ中のカメラシェイク
-// =========================================
-        if (m_pHitStop &&
-            m_pHitStop->IsHitStopActive())
+        break;
+    case true:
+        // 移動している場合のみ方向を更新
+        if (length > 0.0001f)
         {
-            // ヒットストップの進行度
-            float t = m_pHitStop->GetProgress();
-
-            // 時間経過とともに揺れを弱める
-            float fade = 1.0f - t;
-
-            // 揺れの強さ
-            const float shakePower = 0.18f;
-
-            float power = shakePower * fade;
-
-            // 横方向・縦方向の揺れ
-            float shakeX = sinf(t * 40.0f) * power;
-            float shakeY = cosf(t * 53.0f) * power * 0.7f;
-
-            // カメラから見た右方向
-            float rightX = m_direction.z;
-            float rightZ = -m_direction.x;
-
-            // カメラ位置を揺らす
-            m_pos.x += rightX * shakeX;
-            m_pos.y += shakeY;
-            m_pos.z += rightZ * shakeX;
-
-            // 注視点も同じだけ移動させる
-            m_look.x += rightX * shakeX;
-            m_look.y += shakeY;
-            m_look.z += rightZ * shakeX;
+            m_direction.x = velocity.x / length;
+            m_direction.y = 0.0f;
+            m_direction.z = velocity.z / length;
         }
+        // 発射前は通常の距離に戻す
+        if (m_pPlayer->IsAiming())
+        {
+            m_isDown = false;
+            m_distance = 4.0f;
+        }
+        if (m_pPlayer->IsFlying())
+        {
+                
+            m_distance = 14.0f;
+            m_height = 10.0f;
+       
+
+           
+            // プレイヤーの後ろにカメラを配置
+            m_pos.x = pos.x - m_direction.x * m_distance;
+            m_pos.y = pos.y + m_height;
+            m_pos.z = pos.z - m_direction.z * m_distance;
+
+            // プレイヤーを見る
+            m_look = pos;
+            // =========================================
+            // ヒットストップ中のカメラシェイク
+            // =========================================
+            if (m_pHitStop &&
+                m_pHitStop->IsHitStopActive())
+            {
+                // ヒットストップの進行度
+                float t = m_pHitStop->GetProgress();
+
+                // 時間経過とともに揺れを弱める
+                float fade = 1.0f - t;
+
+                // 揺れの強さ
+                const float shakePower = 0.18f;
+
+                float power = shakePower * fade;
+
+                // 横方向・縦方向の揺れ
+                float shakeX = sinf(t * 40.0f) * power;
+                float shakeY = cosf(t * 53.0f) * power * 0.7f;
+
+                // カメラから見た右方向
+                float rightX = m_direction.z;
+                float rightZ = -m_direction.x;
+
+                // カメラ位置を揺らす
+                m_pos.x += rightX * shakeX;
+                m_pos.y += shakeY;
+                m_pos.z += rightZ * shakeX;
+
+                // 注視点も同じだけ移動させる
+                m_look.x += rightX * shakeX;
+                m_look.y += shakeY;
+                m_look.z += rightZ * shakeX;
+            }
+        }
+        break;
     }
 }

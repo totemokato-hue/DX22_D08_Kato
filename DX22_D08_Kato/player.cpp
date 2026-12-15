@@ -62,6 +62,7 @@ Player::Player()
 	, m_Maneger(nullptr)
 	, m_pCamera(nullptr)
 	, m_pGamePad(nullptr)
+	,m_pReplay(false)
 {
 	m_pModel = new Model();
 
@@ -163,6 +164,7 @@ void Player::initialize()
 	m_rotateset = 0.0f;
 	m_flyFrame = 0;
 	m_totalFrame = 1;
+	m_pReplay = false;
 }
 
 // 更新処理
@@ -443,6 +445,7 @@ bool Player::ChangeDirection(float angle)
 
 void Player::Replay(float x,float y,float z)
 {
+	m_pReplay = true;
 	m_pos = { x,y,z };
 	m_shotStep = SHOT_SHOT;
 }
@@ -824,6 +827,11 @@ bool Player::IsAngleAdjusting() const
 bool Player::GetHit()
 {
 	return m_isHit;
+}
+
+bool Player::GetReplay()
+{
+	return m_pReplay;
 }
 
 //==================================================
