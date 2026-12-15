@@ -6,7 +6,7 @@ GameClearUI::GameClearUI()
 	:m_pGameClearTex(nullptr)
 {
 	m_pGameClearTex = new Texture();
-	if (FAILED(m_pGameClearTex->Create("Assets/Texture/gameclear.png")))
+	if (FAILED(m_pGameClearTex->Create("Assets/Texture/ResultHome.png")))
 	{
 		MessageBox(NULL, "Texture load failed.gameclera.cpp", "Error", MB_OK);
 	}
@@ -55,8 +55,8 @@ void GameClearUI::Draw()
 	Sprite::SetView(view);
 	Sprite::SetProjection(proj);
 	//フレームとゲージの表示設定
-	DirectX::XMFLOAT2 pos = { 500.0f,400.0f };
-	DirectX::XMFLOAT2 size = { 300.0f,200.0f };
+	DirectX::XMFLOAT2 pos = { 400.0f,400.0f };
+	DirectX::XMFLOAT2 size = { 300.0f,300.0f };
 	DirectX::XMMATRIX mat;
 	DirectX::XMFLOAT4X4 fmat;
 	Texture* pTexture[] = { m_pGameClearTex };
@@ -79,4 +79,5 @@ void GameClearUI::Draw()
 
 
 	Sprite::SetOffset({ 0.0f, 0.0f });
+
 }

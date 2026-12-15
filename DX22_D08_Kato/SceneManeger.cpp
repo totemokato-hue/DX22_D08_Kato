@@ -1071,7 +1071,7 @@ void SceneManeger::DrawManeger()
 	//常に表示するもの
 	m_pGround->Draw();
 	m_pPlayer->Draw();
-	//m_pWall->Draw();
+
 	for (int i = 0;i < 3;i++)
 	{
 		m_pTrampoline[i]->Draw();
