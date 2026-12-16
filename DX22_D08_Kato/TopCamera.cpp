@@ -110,7 +110,6 @@ void TopCamera::Update()
         input += 1.0f;
 
         SoundManager::GetInstance().UpdatePressHoldSE(m_moveSE, m_deltaTime);
-
     }
     else if (IsKeyRelease(VK_UP) && !IsKeyPress(VK_DOWN))
     {
@@ -123,7 +122,6 @@ void TopCamera::Update()
         input -= 1.0;
 
         m_moveSE = SoundManager::GetInstance().StartPressHoldSE("Main", 10, 11, 12);
-
     }
     else if (IsKeyPress(VK_DOWN) && IsKeyRelease(VK_UP))
     {
@@ -134,13 +132,13 @@ void TopCamera::Update()
         input -= 1.0f;
 
         SoundManager::GetInstance().UpdatePressHoldSE(m_moveSE, m_deltaTime);
-
     }
     else if (IsKeyRelease(VK_DOWN) && !IsKeyPress(VK_UP))
     {
         SoundManager::GetInstance().StopPressHoldSE(m_moveSE);
     }
 
+    //óºï˚âüÇ≥ÇÍÇƒÇ¢ÇÈèÍçáÇÕSEÇé~ÇﬂÇÈ
     if (IsKeyPress(VK_DOWN) && IsKeyPress(VK_UP))
     {
         SoundManager::GetInstance().StopPressHoldSE(m_moveSE);
@@ -197,12 +195,16 @@ void TopCamera::Update()
     if (m_pathDistance < -5.0f)
     {
         m_pathDistance = -5.0f;
+        SoundManager::GetInstance().StopPressHoldSE(m_moveSE);
+
     }
 
     // èIì_ÇÊÇËêÊÇ…ÇÕêiÇ‹Ç»Ç¢
     if (m_pathDistance > totalLength)
     {
         m_pathDistance = totalLength;
+        SoundManager::GetInstance().StopPressHoldSE(m_moveSE);
+
     }
 
     //----------------------------------

@@ -72,6 +72,7 @@ SceneManeger::SceneManeger()
 	,m_pSkyBox(nullptr)
 	,m_pWind(nullptr)
 	, m_replay(false)
+	,SelectNumber(1)
 {
 }
 
@@ -792,13 +793,14 @@ void SceneManeger::UpdateManeger()
 			case F_CameraMode:
 				m_tCamera->Update();
 				m_pPlayer->Update();
+				m_pWind->Update();
 				break;
 
 
 
 			case ShotMode:
 				m_pGround->Update();
-
+				m_pWind->Update();
 				// プレイヤーが移動する前に座標を保存
 				DirectX::XMFLOAT3 oldPos =
 					m_pPlayer->GetPos();
@@ -958,7 +960,23 @@ void SceneManeger::UpdateManeger()
 			}
 		}
 	}
-
+	if (GameClear == true)
+	{
+		if (IsKeyTrigger(VK_DOWN))
+		{
+			if (SelectNumber < 4)
+			{
+				SelectNumber += 1;
+			}
+		}
+		if (IsKeyTrigger(VK_UP))
+		{
+			if (SelectNumber > 1)
+			{
+				SelectNumber -= 1;
+			}
+		}
+	}
 	
 	// オブジェクト
 	if (m_pStageObject)
@@ -1111,7 +1129,7 @@ void SceneManeger::DrawManeger()
 	//常に表示するもの
 	m_pGround->Draw();
 	m_pPlayer->Draw();
-	//m_pWall->Draw();
+
 	for (int i = 0;i < 3;i++)
 	{
 		m_pTrampoline[i]->Draw();
@@ -1134,70 +1152,29 @@ void SceneManeger::DrawManeger()
 		m_pEnemy->Draw();
 	}
 
-	if (!m_replay)
+	if (GameClear == true)
 	{
-		if (GameClear == true)
+		if (SelectNumber == 1)
 		{
-			DirectX::XMFLOAT4X4 view, proj;
-			DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH(
-				DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 1.0f),
-				DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
-				DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
-			);
-			DirectX::XMMATRIX mProj =
-				DirectX::XMMatrixOrthographicOffCenterLH(
-					0.0f,
-					1280.0f,
-					720.0f,
-					0.0f,
-					0.1f,
-					100.0f
-				);
-
-			// 行列を転置して格納
-			DirectX::XMStoreFloat4x4(
-				&view, DirectX::XMMatrixTranspose(mView));
-
-			DirectX::XMStoreFloat4x4(
-				&proj, DirectX::XMMatrixTranspose(mProj));
-			// 2D表示時は深度テストを無効にする
-			SetDepthTest(DEPTH_DISABLE);
-			// スプライトにカメラ行列を設定
-			Sprite::SetView(view);
-			Sprite::SetProjection(proj);
 			m_GameClearUI->Draw();
 		}
-		if (m_pHit == true && GameClear == false)
+		else if (SelectNumber == 2)
 		{
-			DirectX::XMFLOAT4X4 view, proj;
-			DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH(
-				DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 1.0f),
-				DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
-				DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
-			);
-			DirectX::XMMATRIX mProj =
-				DirectX::XMMatrixOrthographicOffCenterLH(
-					0.0f,
-					1280.0f,
-					720.0f,
-					0.0f,
-					0.1f,
-					100.0f
-				);
-
-			// 行列を転置して格納
-			DirectX::XMStoreFloat4x4(
-				&view, DirectX::XMMatrixTranspose(mView));
-
-			DirectX::XMStoreFloat4x4(
-				&proj, DirectX::XMMatrixTranspose(mProj));
-			// 2D表示時は深度テストを無効にする
-			SetDepthTest(DEPTH_DISABLE);
-			// スプライトにカメラ行列を設定
-			Sprite::SetView(view);
-			Sprite::SetProjection(proj);
-			m_GameOverUI->Draw();
+			m_GameClearUI->Draw_2();
 		}
+		else if (SelectNumber == 3)
+		{
+			m_GameClearUI->Draw_3();
+		}
+		else if (SelectNumber == 4)
+		{
+			m_GameClearUI->Draw_4();
+		}
+	}
+	if (m_pHit == true && GameClear == false)
+	{
+		
+		m_GameOverUI->Draw();
 	}
 	// 3D描画後にUIを表示
 	if ((!m_AnimeStep && m_sceneType == SceneType::SCENE_GAME) || m_sceneType == SceneType::SCENE_REPLAY)

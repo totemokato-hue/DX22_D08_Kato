@@ -106,7 +106,7 @@ private:
 	GameOverUI* m_GameOverUI;						//ゲームオーバーUI
 	SkyBox* m_pSkyBox;								//スカイボックス
 	WindUI* m_pWind;								//風UI
-	Wind* m_pWindSystem = nullptr; // 風の管理
+	Wind* m_pWindSystem = nullptr;					// 風の管理
 	bool m_AnimeStep;								// 開始演出のフラグ
 	int m_cameraPattern = 1;						// カメラ演出パターン
 	float m_currentTime;                            //現在の時間
@@ -115,6 +115,7 @@ private:
 	bool GameClear;									//ゲームがクリアされているかどうか
 	bool m_replay;									//リプレイフラグ
 	
+	int SelectNumber;								//ゲームクリアセレクト
 	//==================================================
 	// メンバ関数
 	//==================================================

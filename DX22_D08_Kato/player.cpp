@@ -74,7 +74,7 @@ Player::Player()
 	LoadPredictModel(m_arrowBody, "Assets/Model/Arrow/yajirusi_2.fbx");
 
 	// 予測線の終端に使用するモデル
-	LoadPredictModel(m_arrowHead, "Assets/Model/Arrow/yajirusi_1.fbx");
+	LoadPredictModel(m_arrowHead, "Assets/Model/Arrow/yajirusi_2.fbx");
 
 	if (!m_pModel->Load("Assets/Model/Player/Hero_IDL.fbx",1.0f,Model::None))
 	{
