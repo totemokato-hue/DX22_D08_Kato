@@ -832,9 +832,9 @@ void Player::UpdateMove()
 	}
 
 	// 地面接触判定
-	if (m_pos.y < 1.0f)
+	if (m_pos.y < 0.0f)
 	{
-		m_pos.y = 1.0f;
+		m_pos.y = 0.0f;
 
 		m_move = { 0.0f, 0.0f, 0.0f };
 		Hit();
