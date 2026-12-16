@@ -667,8 +667,7 @@ void SceneManeger::UpdateManeger()
 	m_deltaTime = (m_currentTime - m_prevTime) / 1000;
 	m_pHitStop->Update(m_deltaTime);
 
-	if (GameClear == false)
-	{
+
 		if (m_AnimeStep == true)
 		{ 
 			
@@ -721,17 +720,68 @@ void SceneManeger::UpdateManeger()
 			case SceneType::SCENE_RESULT:
 				// リザルトの更新
 				m_pSceneResult->Update();
-
-				if (IsKeyTrigger('R'))
+				
+				if (GameClear == true && IsKeyTrigger(VK_DOWN))
 				{
+					if (SelectNumber < 4)
+					{
+						SelectNumber += 1;
+					}
+				}
+				if (GameClear == true && IsKeyTrigger(VK_UP))
+				{
+					if (SelectNumber > 1)
+					{
+						SelectNumber -= 1;
+					}
+				}
+				if (GameClear == true && SelectNumber == 3 && IsKeyTrigger(VK_RETURN))
+				{
+					
+						m_pGameManager->Reset();
+						ChangeScene(SceneType::SCENE_REPLAY);
+
+
+						m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
+						m_replay = true;
+					
+				}
+				
+				if (GameClear == true && SelectNumber == 2 && IsKeyTrigger(VK_RETURN))
+				{
+					RestartGame();
+				
+				}
+				if (GameClear == false && IsKeyTrigger(VK_DOWN))
+				{
+					if (SelectNumber < 3)
+					{
+						SelectNumber += 1;
+					}
+				}
+				if (GameClear == false && IsKeyTrigger(VK_UP))
+				{
+					if (SelectNumber > 1)
+					{
+						SelectNumber -= 1;
+					}
+				}
+				if (GameClear == false && SelectNumber == 2 && IsKeyTrigger(VK_RETURN))
+				{
+
 					m_pGameManager->Reset();
 					ChangeScene(SceneType::SCENE_REPLAY);
 
 
 					m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
 					m_replay = true;
+					
 				}
+				if (GameClear == false && SelectNumber == 1 && IsKeyTrigger(VK_RETURN))
+				{
+					RestartGame();
 				
+				}
 				
 				return;
 
@@ -959,24 +1009,8 @@ void SceneManeger::UpdateManeger()
 				return;
 			}
 		}
-	}
-	if (GameClear == true)
-	{
-		if (IsKeyTrigger(VK_DOWN))
-		{
-			if (SelectNumber < 4)
-			{
-				SelectNumber += 1;
-			}
-		}
-		if (IsKeyTrigger(VK_UP))
-		{
-			if (SelectNumber > 1)
-			{
-				SelectNumber -= 1;
-			}
-		}
-	}
+	
+	
 	
 	// オブジェクト
 	if (m_pStageObject)
@@ -1176,7 +1210,18 @@ void SceneManeger::DrawManeger()
 		if (m_pHit == true && GameClear == false)
 		{
 
-			m_GameOverUI->Draw();
+			if (SelectNumber == 1)
+			{
+				m_GameOverUI->Draw();
+			}
+			else if (SelectNumber == 2)
+			{
+				m_GameOverUI->Draw_2();
+			}
+			else if (SelectNumber == 3)
+			{
+				m_GameOverUI->Draw_3();
+			}
 		}
 	}
 	// 3D描画後にUIを表示
@@ -1284,6 +1329,7 @@ void SceneManeger::UIDraw()
 // リスタート
 void SceneManeger::RestartGame()
 {
+	SelectNumber = 1;
 	//クリア状態リセット
 	GameClear = false;
 	// ゲームの進行状態をリセット
