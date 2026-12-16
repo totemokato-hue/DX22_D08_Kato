@@ -71,6 +71,7 @@ SceneManeger::SceneManeger()
 	, m_deltaTime(0.0f)
 	,m_pSkyBox(nullptr)
 	,m_pWind(nullptr)
+	, m_replay(false)
 {
 }
 
@@ -719,14 +720,47 @@ void SceneManeger::UpdateManeger()
 			case SceneType::SCENE_RESULT:
 				// リザルトの更新
 				m_pSceneResult->Update();
-				if (m_pSceneResult->IsRestart())
+
+				if (IsKeyTrigger('R'))
 				{
-					RestartGame();
+					m_pGameManager->Reset();
+					ChangeScene(SceneType::SCENE_REPLAY);
+
+
+					m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
+					m_replay = true;
 				}
+				
+				
 				return;
 
 			case SceneType::SCENE_GAME:
 				// 既存のゲーム更新処理へ進む
+				break;
+			case SceneType::SCENE_REPLAY:
+				if (IsKeyTrigger('R'))
+				{
+					m_pGameManager->Reset();
+
+					m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
+				}
+				if (IsKeyTrigger('T'))
+				{
+					ChangeScene(SceneType::SCENE_RESULT);
+					m_replay = false;
+
+				}
+				if (IsKeyTrigger(VK_UP))	m_pPlayer->SetReplayState(Replaymovie::REPLAY_STOP);
+				if(IsKeyTrigger(VK_DOWN))	m_pPlayer->SetReplayState(Replaymovie::REPLAY_PLAY);
+				if(IsKeyTrigger(VK_LEFT))	m_pPlayer->SetReplayState(Replaymovie::REPLAY_REWIND);
+				if(IsKeyTrigger(VK_RIGHT))	m_pPlayer->SetReplayState(Replaymovie::REPLAY_FASTFORWARD);
+
+				if (m_pPlayer->GetReplayState() == Replaymovie::REPLAY_REWIND || m_pPlayer->GetReplayState() == Replaymovie::REPLAY_FASTFORWARD)
+				{
+					if (!(IsKeyPress(VK_LEFT) || IsKeyPress(VK_RIGHT)))
+						m_pPlayer->SetReplayState(Replaymovie::REPLAY_STOP);
+				}
+
 				break;
 			}
 
@@ -882,37 +916,44 @@ void SceneManeger::UpdateManeger()
 			}
 
 
-			if (m_timeMeter)
-			{
-				// 仮：60FPS固定
-				m_timeMeter->Update(1.0f / 60.0f);
-			}
+			//if (m_timeMeter)
+			//{
+			//	// 仮：60FPS固定
+			//	m_timeMeter->Update(1.0f / 60.0f);
+			//}
 
 			//＝＝＝ゲームクリア判定＝＝＝
 			if (pHit == true && eAlive == false)
 			{
-				//m_pGameManager->GameClear();
+				m_pGameManager->GameClear();
 				GameClear = true;
 			}
 
 			//＝＝＝ゲームオーバー判定＝＝＝
 			if (pHit == true && eAlive == true)
 			{
-				//m_pGameManager->GameOver();
+				m_pGameManager->GameOver();
 				GameClear = false;
 			}
 
-			if (IsKeyTrigger('R'))
-			{
-				m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
+			
 
-			}
+
+			
 			//＝＝＝リザルトシーンへの切り替え＝＝＝
-			if (m_pGameManager->IsGameClear() ||
-				m_pGameManager->IsGameOver())
+			if (m_pGameManager->GetGameState() == GameState::CLEAR ||
+				m_pGameManager->GetGameState() == GameState::OVER)
 			{
-				// SceneResultへ切り替える処理
-				ChangeScene(SceneType::SCENE_RESULT);
+				if (!m_replay)
+				{
+					// SceneResultへ切り替える処理
+					ChangeScene(SceneType::SCENE_RESULT);
+				}
+				else
+				{
+					ChangeScene(SceneType::SCENE_REPLAY);
+
+				}
 				return;
 			}
 		}
@@ -1093,70 +1134,73 @@ void SceneManeger::DrawManeger()
 		m_pEnemy->Draw();
 	}
 
-	if (GameClear == true)
+	if (!m_replay)
 	{
-		DirectX::XMFLOAT4X4 view, proj;
-		DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH(
-			DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 1.0f),
-			DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
-			DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
-		);
-		DirectX::XMMATRIX mProj =
-			DirectX::XMMatrixOrthographicOffCenterLH(
-				0.0f,
-				1280.0f,
-				720.0f,
-				0.0f,
-				0.1f,
-				100.0f
+		if (GameClear == true)
+		{
+			DirectX::XMFLOAT4X4 view, proj;
+			DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH(
+				DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 1.0f),
+				DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
+				DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
 			);
+			DirectX::XMMATRIX mProj =
+				DirectX::XMMatrixOrthographicOffCenterLH(
+					0.0f,
+					1280.0f,
+					720.0f,
+					0.0f,
+					0.1f,
+					100.0f
+				);
 
-		// 行列を転置して格納
-		DirectX::XMStoreFloat4x4(
-			&view, DirectX::XMMatrixTranspose(mView));
+			// 行列を転置して格納
+			DirectX::XMStoreFloat4x4(
+				&view, DirectX::XMMatrixTranspose(mView));
 
-		DirectX::XMStoreFloat4x4(
-			&proj, DirectX::XMMatrixTranspose(mProj));
-		// 2D表示時は深度テストを無効にする
-		SetDepthTest(DEPTH_DISABLE);
-		// スプライトにカメラ行列を設定
-		Sprite::SetView(view);
-		Sprite::SetProjection(proj);
-		m_GameClearUI->Draw();
-	}
-	if (m_pHit == true && GameClear == false)
-	{
-		DirectX::XMFLOAT4X4 view, proj;
-		DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH(
-			DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 1.0f),
-			DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
-			DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
-		);
-		DirectX::XMMATRIX mProj =
-			DirectX::XMMatrixOrthographicOffCenterLH(
-				0.0f,
-				1280.0f,
-				720.0f,
-				0.0f,
-				0.1f,
-				100.0f
+			DirectX::XMStoreFloat4x4(
+				&proj, DirectX::XMMatrixTranspose(mProj));
+			// 2D表示時は深度テストを無効にする
+			SetDepthTest(DEPTH_DISABLE);
+			// スプライトにカメラ行列を設定
+			Sprite::SetView(view);
+			Sprite::SetProjection(proj);
+			m_GameClearUI->Draw();
+		}
+		if (m_pHit == true && GameClear == false)
+		{
+			DirectX::XMFLOAT4X4 view, proj;
+			DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH(
+				DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 1.0f),
+				DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
+				DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
 			);
+			DirectX::XMMATRIX mProj =
+				DirectX::XMMatrixOrthographicOffCenterLH(
+					0.0f,
+					1280.0f,
+					720.0f,
+					0.0f,
+					0.1f,
+					100.0f
+				);
 
-		// 行列を転置して格納
-		DirectX::XMStoreFloat4x4(
-			&view, DirectX::XMMatrixTranspose(mView));
+			// 行列を転置して格納
+			DirectX::XMStoreFloat4x4(
+				&view, DirectX::XMMatrixTranspose(mView));
 
-		DirectX::XMStoreFloat4x4(
-			&proj, DirectX::XMMatrixTranspose(mProj));
-		// 2D表示時は深度テストを無効にする
-		SetDepthTest(DEPTH_DISABLE);
-		// スプライトにカメラ行列を設定
-		Sprite::SetView(view);
-		Sprite::SetProjection(proj);
-		m_GameOverUI->Draw();
+			DirectX::XMStoreFloat4x4(
+				&proj, DirectX::XMMatrixTranspose(mProj));
+			// 2D表示時は深度テストを無効にする
+			SetDepthTest(DEPTH_DISABLE);
+			// スプライトにカメラ行列を設定
+			Sprite::SetView(view);
+			Sprite::SetProjection(proj);
+			m_GameOverUI->Draw();
+		}
 	}
 	// 3D描画後にUIを表示
-	if (!m_AnimeStep && m_sceneType == SceneType::SCENE_GAME)
+	if ((!m_AnimeStep && m_sceneType == SceneType::SCENE_GAME) || m_sceneType == SceneType::SCENE_REPLAY)
 	{
 		UIDraw();
 		
@@ -1243,7 +1287,7 @@ void SceneManeger::UIDraw()
 	// タイムメーターの描画
 	if (m_timeMeter)
 	{
-		m_timeMeter->Draw();
+		//m_timeMeter->Draw();
 	}
 	//--------------------------------------------------
 
@@ -1273,6 +1317,10 @@ void SceneManeger::RestartGame()
 	m_pPlayer->initialize();
 	// 敵の状態をリセット
 	m_pEnemy->Reset();
+
+	//リプレイを強制終了
+	m_replay = false;
+
 
 	// タイムメーターのリセット
 	if (m_timeMeter)

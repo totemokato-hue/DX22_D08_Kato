@@ -38,7 +38,8 @@ enum class SceneType
 {
 	SCENE_TITLE,	// タイトル
 	SCENE_GAME,		// ゲームプレイ
-	SCENE_RESULT	// 結果
+	SCENE_RESULT,	// 結果
+	SCENE_REPLAY	//リプレイ
 };
 
 // シーン内の状態
@@ -112,7 +113,8 @@ private:
 	float m_prevTime;                               //前の時間
 	float m_deltaTime;                              //経過時間
 	bool GameClear;									//ゲームがクリアされているかどうか
-
+	bool m_replay;									//リプレイフラグ
+	
 	//==================================================
 	// メンバ関数
 	//==================================================

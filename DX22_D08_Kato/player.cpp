@@ -20,6 +20,8 @@ enum eShotStep
 	SHOT_MOVE,
 };
 
+
+
 //==================================================
 // コンストラクタ・デストラクタ
 //==================================================
@@ -27,9 +29,11 @@ enum eShotStep
 // コンストラクタ
 Player::Player()
 	: m_shotStep(1)
+	, m_replayState(REPLAY_PLAY)
 
 	// 物理情報
 	, m_pos(0.0f, 0.0f, 0.0f)
+	, m_startpos(0.0f,0.0f,0.0f)
 	, m_hitpos(0.0f, 0.0f, 0.0f)
 	, m_move(0.0f, 0.0f, 0.0f)
 	, m_oldmove(0.0f, 0.0f, 0.0f)
@@ -62,7 +66,7 @@ Player::Player()
 	, m_Maneger(nullptr)
 	, m_pCamera(nullptr)
 	, m_pGamePad(nullptr)
-	,m_pReplay(false)
+	,m_Replay(false)
 {
 	m_pModel = new Model();
 
@@ -102,6 +106,9 @@ Player::Player()
 			m_pModel->Step(0.0f);
 		}
 	}
+
+	m_startpos = m_pos;
+
 
 	// 着地点のサークルモデル
 	m_pLandingCircle = new Model();
@@ -147,6 +154,7 @@ Player::~Player()
 void Player::initialize()
 {
 	SetPos(0.0f, 4.3f, -6.0f);
+	m_startpos = m_pos;
 	m_hitpos = { 0.0f, 1.0f, 0.0f };
 	m_move = { 0.0f, 0.0f, 0.0f };
 	m_oldmove = { 0.0f, 0.0f, 0.0f };
@@ -164,7 +172,7 @@ void Player::initialize()
 	m_rotateset = 0.0f;
 	m_flyFrame = 0;
 	m_totalFrame = 1;
-	m_pReplay = false;
+	m_Replay = false;
 }
 
 // 更新処理
@@ -445,9 +453,12 @@ bool Player::ChangeDirection(float angle)
 
 void Player::Replay(float x,float y,float z)
 {
-	m_pReplay = true;
+	m_Replay = true;
 	m_pos = { x,y,z };
-	m_shotStep = SHOT_SHOT;
+	m_shotStep = SHOT_MOVE;
+	m_isHit = false;
+	m_move = GetShotVelocity(m_shotPower);
+
 }
 
 //==================================================
@@ -594,55 +605,229 @@ void Player::UpdateMove()
 {
 	if (!m_isHit)
 	{
-		static float correction = 1.0f;
-
-		// 過去移動量を保存
-		m_oldmove = m_move;
-
-		//==================================================
-		// 風の影響
-		//==================================================
-		if (m_pWind)
+		if (!m_Replay)
 		{
-			const auto wind = m_pWind->GetAcceleration();
+			static float correction = 1.0f;
 
-			m_move.x += wind.x * 0.1f * correction;
-			m_move.z += wind.z * 0.1f * correction;
-		}
+			// 過去移動量を保存
+			m_oldmove = m_move;
 
-		// 重力
-		m_move.y -= GRAVITY * 0.1 * correction;
+			//==================================================
+			// 風の影響
+			//==================================================
+			if (m_pWind)
+			{
+				const auto wind = m_pWind->GetAcceleration();
 
-		// 移動処理
-		m_pos.x += m_move.x / 10.0f * correction;
-		m_pos.y += m_move.y / 10.0f * correction;
-		m_pos.z += m_move.z / 10.0f * correction;
+				m_move.x += wind.x * 0.1f * correction;
+				m_move.z += wind.z * 0.1f * correction;
+			}
 
-		// 上昇・下降時のプレイヤーの傾き
-		if (m_move.y > 0.0f)
-		{
-			if (!(m_move.y < 0.2f && m_move.y > -0.5f))
-				m_tilt = 90.0f - m_angle;
+			// 重力
+			m_move.y -= GRAVITY * 0.1 * correction;
+
+			// 移動処理
+			m_pos.x += m_move.x / 10.0f * correction;
+			m_pos.y += m_move.y / 10.0f * correction;
+			m_pos.z += m_move.z / 10.0f * correction;
+
+			// 上昇・下降時のプレイヤーの傾き
+			if (m_move.y > 0.0f)
+			{
+				if (!(m_move.y < 0.2f && m_move.y > -0.5f))
+					m_tilt = 90.0f - m_angle;
+			}
+			else
+			{
+				if (!(m_move.y < 0.2f && m_move.y > -0.5f))
+					m_tilt = m_angle - 90.0f;
+			}
+
+			correction = 1.0f;//リプレイ中でなければ速度を戻す
+
+			// 放物線の頂点付近での回転処理
+			static int mostangle = 360 - ((90 - m_angle) * 2);
+			static float min = -0.3f;
+			static float max = 0.2f;
+
+			if (m_move.y < max && m_move.y > min)
+			{
+				correction *= 0.2f;
+
+				m_tilt += (float)mostangle /
+					((max - min) / (GRAVITY * 0.1 * correction));
+			}
 		}
 		else
 		{
-			if (!(m_move.y < 0.2f && m_move.y > -0.5f))
-				m_tilt = m_angle - 90.0f;
-		}
+			if (m_replayState == REPLAY_PLAY)
+			{
+				static float correction = 0.6f;
 
-		correction = 1.0f;
+				// 過去移動量を保存
+				m_oldmove = m_move;
 
-		// 放物線の頂点付近での回転処理
-		static int mostangle = 360 - ((90 - m_angle) * 2);
-		static float min = -0.3f;
-		static float max = 0.2f;
+				//==================================================
+				// 風の影響
+				//==================================================
+				if (m_pWind)
+				{
+					const auto wind = m_pWind->GetAcceleration();
 
-		if (m_move.y < max && m_move.y > min)
-		{
-			correction = 0.2f;
+					m_move.x += wind.x * 0.1f * correction;
+					m_move.z += wind.z * 0.1f * correction;
+				}
 
-			m_tilt += (float)mostangle /
-				((max - min) / (GRAVITY * 0.1 * correction));
+				// 重力
+				m_move.y -= GRAVITY * 0.1 * correction;
+
+				// 移動処理
+				m_pos.x += m_move.x / 10.0f * correction;
+				m_pos.y += m_move.y / 10.0f * correction;
+				m_pos.z += m_move.z / 10.0f * correction;
+
+				// 上昇・下降時のプレイヤーの傾き
+				if (m_move.y > 0.0f)
+				{
+					if (!(m_move.y < 0.2f && m_move.y > -0.5f))
+						m_tilt = 90.0f - m_angle;
+				}
+				else
+				{
+					if (!(m_move.y < 0.2f && m_move.y > -0.5f))
+						m_tilt = m_angle - 90.0f;
+				}
+
+				correction = 0.6f;//リプレイ中なら常に6割
+
+				// 放物線の頂点付近での回転処理
+				static int mostangle = 360 - ((90 - m_angle) * 2);
+				static float min = -0.3f;
+				static float max = 0.2f;
+
+				if (m_move.y < max && m_move.y > min)
+				{
+					correction *= 0.2f;
+
+					m_tilt += (float)mostangle /
+						((max - min) / (GRAVITY * 0.1 * correction));
+				}
+			}
+			else if (m_replayState == REPLAY_FASTFORWARD)
+			{
+				if (m_pos.x != m_hitpos.x && m_pos.y != m_hitpos.y && m_pos.z != m_hitpos.z)
+				{
+					static float correction = 1.5f;
+
+					// 過去移動量を保存
+					m_oldmove = m_move;
+
+					//==================================================
+					// 風の影響
+					//==================================================
+					if (m_pWind)
+					{
+						const auto wind = m_pWind->GetAcceleration();
+
+						m_move.x += wind.x * 0.1f * correction;
+						m_move.z += wind.z * 0.1f * correction;
+					}
+
+					// 重力
+					m_move.y -= GRAVITY * 0.1 * correction;
+
+					// 移動処理
+					m_pos.x += m_move.x / 10.0f * correction;
+					m_pos.y += m_move.y / 10.0f * correction;
+					m_pos.z += m_move.z / 10.0f * correction;
+
+					// 上昇・下降時のプレイヤーの傾き
+					if (m_move.y > 0.0f)
+					{
+						if (!(m_move.y < 0.2f && m_move.y > -0.5f))
+							m_tilt = 90.0f - m_angle;
+					}
+					else
+					{
+						if (!(m_move.y < 0.2f && m_move.y > -0.5f))
+							m_tilt = m_angle - 90.0f;
+					}
+
+					correction = 1.5f;
+
+					// 放物線の頂点付近での回転処理
+					static int mostangle = 360 - ((90 - m_angle) * 2);
+					static float min = -0.3f;
+					static float max = 0.2f;
+
+					if (m_move.y < max && m_move.y > min)
+					{
+						correction *= 0.2f;
+
+						m_tilt += (float)mostangle /
+							((max - min) / (GRAVITY * 0.1 * correction));
+					}
+				}
+			}
+			else if (m_replayState == REPLAY_REWIND)
+			{
+				if (m_pos.x != m_startpos.x && m_pos.y != m_startpos.y && m_pos.z != m_startpos.z)
+				{
+					static float correction = 1.5f;
+
+					// 過去移動量を保存
+					m_oldmove = m_move;
+
+					//==================================================
+					// 風の影響
+					//==================================================
+					if (m_pWind)
+					{
+						const auto wind = m_pWind->GetAcceleration();
+
+						m_move.x -= wind.x * 0.1f * correction;
+						m_move.z -= wind.z * 0.1f * correction;
+					}
+
+					// 重力
+					m_move.y += GRAVITY * 0.1 * correction;
+
+					// 移動処理
+					m_pos.x -= m_move.x / 10.0f * correction;
+					m_pos.y -= m_move.y / 10.0f * correction;
+					m_pos.z -= m_move.z / 10.0f * correction;
+
+					// 上昇・下降時のプレイヤーの傾き
+					if (m_move.y > 0.0f)
+					{
+						if (!(m_move.y < 0.2f && m_move.y > -0.5f))
+							m_tilt = 90.0f - m_angle;
+					}
+					else
+					{
+						if (!(m_move.y < 0.2f && m_move.y > -0.5f))
+							m_tilt = m_angle - 90.0f;
+					}
+
+					correction = 1.5f;
+
+					// 放物線の頂点付近での回転処理
+					static int mostangle = 360 - ((90 - m_angle) * 2);
+					static float min = -0.3f;
+					static float max = 0.2f;
+
+					if (m_move.y < max && m_move.y > min)
+					{
+						correction *= 0.2f;
+
+						m_tilt -= (float)mostangle /
+							((max - min) / (GRAVITY * 0.1 * correction));
+					}
+				}
+			}
+
+
+
 		}
 	}
 
@@ -831,7 +1016,7 @@ bool Player::GetHit()
 
 bool Player::GetReplay()
 {
-	return m_pReplay;
+	return m_Replay;
 }
 
 //==================================================

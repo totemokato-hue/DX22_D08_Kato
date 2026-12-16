@@ -67,6 +67,8 @@ public:
 	*/
 	bool IsGameClear() const;
 
+	GameState GetGameState();
+
 private:
 	//==================================================
 	// ƒƒ“ƒo[•Ï”

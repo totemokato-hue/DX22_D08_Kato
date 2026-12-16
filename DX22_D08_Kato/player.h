@@ -13,6 +13,15 @@
 #include "GamePad.h"
 #include "Wind.h"
 
+//リプレイ中ステート
+enum Replaymovie
+{
+	REPLAY_PLAY,		//通常再生
+	REPLAY_STOP,		//停止
+	REPLAY_FASTFORWARD, //早送り
+	REPLAY_REWIND,		//逆再生
+};
+
 //＝＝＝クラス宣言＝＝＝
 class SceneManeger;
 
@@ -147,6 +156,10 @@ public:
 	*/
 	void SetWind(const Wind* pWind);
 
+	void SetReplayState(Replaymovie state) { m_replayState = state; }
+
+	
+
 	//==================================================
 	// ゲッター
 	//==================================================
@@ -196,6 +209,9 @@ public:
 	std::vector<DirectX::XMFLOAT3>
 		GetCameraPredictionPoints() const;
 
+	Replaymovie GetReplayState() { return m_replayState; }
+
+
 	//==================================================
 	// 判定処理
 	//==================================================
@@ -244,6 +260,8 @@ private:
 		float centerZ = 0.0f;	// Z方向の中心座標
 	};
 
+	
+
 	//==================================================
 	// メンバー変数
 	//==================================================
@@ -254,9 +272,11 @@ private:
 
 	// ステート
 	int m_shotStep;					// 発射ステート
+	Replaymovie m_replayState;		//リプレイステート
 
 	// 物理情報
 	DirectX::XMFLOAT3 m_pos;			// 現在座標
+	DirectX::XMFLOAT3 m_startpos;		// 開始時座標
 	DirectX::XMFLOAT3 m_hitpos;		// 接触時の座標
 	DirectX::XMFLOAT3 m_move;		// 現在の移動量
 	DirectX::XMFLOAT3 m_oldmove;		// 前回の移動量
@@ -274,7 +294,7 @@ private:
 	float m_rotateset;				// 左右の回転角度の増減量
 	float m_time;					// パワーゲージの現在値
 	bool plus;						// ゲージ増加・減少の切り替え
-	bool m_pReplay;					//リトライ中かどうか
+	bool m_Replay;					//リトライ中かどうか
 	// 描画情報
 	Model* m_pModel;				// プレイヤーモデル
 	float m_tilt;					// モデルの傾き
@@ -291,6 +311,7 @@ private:
 	Camera* m_pCamera;				// 追従カメラ
 	GamePad* m_pGamePad;				// ゲームパッド
 	const Wind* m_pWind = nullptr; // 風の情報
+
 
 	//==================================================
 	// 読み込み処理
