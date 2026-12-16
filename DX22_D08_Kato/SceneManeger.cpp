@@ -1152,29 +1152,32 @@ void SceneManeger::DrawManeger()
 		m_pEnemy->Draw();
 	}
 
-	if (GameClear == true)
+	if (!m_replay)
 	{
-		if (SelectNumber == 1)
+		if (GameClear == true)
 		{
-			m_GameClearUI->Draw();
+			if (SelectNumber == 1)
+			{
+				m_GameClearUI->Draw();
+			}
+			else if (SelectNumber == 2)
+			{
+				m_GameClearUI->Draw_2();
+			}
+			else if (SelectNumber == 3)
+			{
+				m_GameClearUI->Draw_3();
+			}
+			else if (SelectNumber == 4)
+			{
+				m_GameClearUI->Draw_4();
+			}
 		}
-		else if (SelectNumber == 2)
+		if (m_pHit == true && GameClear == false)
 		{
-			m_GameClearUI->Draw_2();
+
+			m_GameOverUI->Draw();
 		}
-		else if (SelectNumber == 3)
-		{
-			m_GameClearUI->Draw_3();
-		}
-		else if (SelectNumber == 4)
-		{
-			m_GameClearUI->Draw_4();
-		}
-	}
-	if (m_pHit == true && GameClear == false)
-	{
-		
-		m_GameOverUI->Draw();
 	}
 	// 3D描画後にUIを表示
 	if ((!m_AnimeStep && m_sceneType == SceneType::SCENE_GAME) || m_sceneType == SceneType::SCENE_REPLAY)
