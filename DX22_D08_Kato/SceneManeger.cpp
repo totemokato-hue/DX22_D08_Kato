@@ -35,6 +35,7 @@
 #include "BlueCar.h"
 #include "RedCar.h"
 #include "BrokenBlueCar.h"
+#include "Debris.h"
 
 
 
@@ -73,6 +74,8 @@ SceneManeger::SceneManeger()
 	,m_pWind(nullptr)
 	, m_replay(false)
 	,SelectNumber(1)
+	, m_pDebris(nullptr)
+	, m_waitDebris(false)
 {
 }
 
@@ -364,7 +367,8 @@ void SceneManeger::InitManeger()
 
 
 
-
+	//破片
+	m_pDebris = new CDebris();
 
 
 
@@ -569,6 +573,12 @@ void SceneManeger::Destructor()
 		}
 	}
 
+	//破片
+	if (m_pDebris)
+	{
+		delete m_pDebris;
+		m_pDebris = nullptr;
+	}
 
 	//==================================================
 	// UI用深度ステート
@@ -660,13 +670,33 @@ void SceneManeger::UpdateManeger()
 	{
 		RestartGame();
 	}
-	bool pHit = m_pPlayer->GetHit();
-	bool eAlive = m_pEnemy->GetHit();
+	
 	m_prevTime = m_currentTime;
 	m_currentTime = timeGetTime();
 	m_deltaTime = (m_currentTime - m_prevTime) / 1000;
 	m_pHitStop->Update(m_deltaTime);
 
+	// 破片の演出中
+	if (m_waitDebris)
+	{
+		// 全ての破片が消えたか確認
+		if (m_pDebris->UpdateDebris())
+		{
+			m_waitDebris = false;
+
+			// リザルトシーンへ移行
+			if (!m_replay)
+			{
+				ChangeScene(SceneType::SCENE_RESULT);
+			}
+			else
+			{
+				ChangeScene(SceneType::SCENE_REPLAY);
+			}
+		}
+
+		return;
+	}
 
 		if (m_AnimeStep == true)
 		{ 
@@ -974,6 +1004,9 @@ void SceneManeger::UpdateManeger()
 			//	m_timeMeter->Update(1.0f / 60.0f);
 			//}
 
+			bool pHit = m_pPlayer->GetHit();
+			bool eAlive = m_pEnemy->GetHit();
+
 			//＝＝＝ゲームクリア判定＝＝＝
 			if (pHit == true && eAlive == false)
 			{
@@ -982,30 +1015,33 @@ void SceneManeger::UpdateManeger()
 			}
 
 			//＝＝＝ゲームオーバー判定＝＝＝
-			if (pHit == true && eAlive == true)
+			if (pHit == true && eAlive == true && !m_waitDebris)
 			{
+				m_pDebris->DebrisCreate(m_pPlayer->GetHitPos());
 				m_pGameManager->GameOver();
 				GameClear = false;
+
+				// 破片の演出終了待ちを開始
+				m_waitDebris = true;
 			}
-
 			
 
 
-			
-			//＝＝＝リザルトシーンへの切り替え＝＝＝
-			if (m_pGameManager->GetGameState() == GameState::CLEAR ||
-				m_pGameManager->GetGameState() == GameState::OVER)
+			// ゲームクリア・ゲームオーバー判定
+			GameState state = m_pGameManager->GetGameState();
+
+			if (state == GameState::CLEAR ||
+				(state == GameState::OVER && !m_waitDebris))
 			{
 				if (!m_replay)
 				{
-					// SceneResultへ切り替える処理
 					ChangeScene(SceneType::SCENE_RESULT);
 				}
 				else
 				{
 					ChangeScene(SceneType::SCENE_REPLAY);
-
 				}
+
 				return;
 			}
 		}
@@ -1163,6 +1199,7 @@ void SceneManeger::DrawManeger()
 	//常に表示するもの
 	m_pGround->Draw();
 	m_pPlayer->Draw();
+	m_pDebris->DrawDebris();
 
 	for (int i = 0;i < 3;i++)
 	{
@@ -1207,9 +1244,10 @@ void SceneManeger::DrawManeger()
 				m_GameClearUI->Draw_4();
 			}
 		}
-		if (m_pHit == true && GameClear == false)
+		if (m_pHit == true &&
+			GameClear == false &&
+			!m_waitDebris)
 		{
-
 			if (SelectNumber == 1)
 			{
 				m_GameOverUI->Draw();

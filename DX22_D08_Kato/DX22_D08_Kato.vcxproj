@@ -176,6 +176,7 @@
     <ClCompile Include="CameraFollow.cpp" />
     <ClCompile Include="CameraPlayer.cpp" />
     <ClCompile Include="Collision.cpp" />
+    <ClCompile Include="Debris.cpp" />
     <ClCompile Include="DirectX.cpp" />
     <ClCompile Include="Enemy.cpp" />
     <ClCompile Include="ForcusPoint.cpp" />
@@ -232,6 +233,7 @@
     <ClInclude Include="CameraFollow.h" />
     <ClInclude Include="CameraPlayer.h" />
     <ClInclude Include="Collision.h" />
+    <ClInclude Include="Debris.h" />
     <ClInclude Include="Defines.h" />
     <ClInclude Include="DirectX.h" />
     <ClInclude Include="Enemy.h" />

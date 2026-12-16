@@ -175,6 +175,9 @@ public:
 	*/
 	DirectX::XMFLOAT3 GetPos() const { return m_pos; }
 
+
+	DirectX::XMFLOAT3 GetHitPos() const { return m_hitpos; }
+
 	/**
 	* @brief	移動量のゲッター
 	* @return	現在の移動量
@@ -210,6 +213,8 @@ public:
 		GetCameraPredictionPoints() const;
 
 	Replaymovie GetReplayState() { return m_replayState; }
+
+
 
 
 	//==================================================
