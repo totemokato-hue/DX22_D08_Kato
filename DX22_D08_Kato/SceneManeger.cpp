@@ -716,6 +716,15 @@ void SceneManeger::UpdateManeger()
 	{
 		DrawContoller = false;
 	}
+	if (DrawContoller == false && GamePad::GetInstance().IsTrigger(GamePad::Button_Back))
+	{
+		DrawContoller = true;
+	}
+	else if (DrawContoller == true && GamePad::GetInstance().IsTrigger(GamePad::Button_Back))
+	{
+		DrawContoller = false;
+	}
+
 	// 破片の演出中
 	if (m_waitDebris)
 	{
