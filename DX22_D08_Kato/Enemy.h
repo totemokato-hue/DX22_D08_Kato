@@ -3,6 +3,7 @@
 #include <DirectXMath.h>
 #include "Collision.h"
 #include "Model.h"
+#include "Texture.h"
 
 class HitStop;
 
@@ -13,6 +14,9 @@ private:
     DirectX::XMFLOAT3 m_pos;
     DirectX::XMFLOAT3 m_scale;
     Collision::Box m_collision;
+
+    // 敵専用テクスチャ
+    Texture* m_pEnemyTexture = nullptr;
 
     bool m_isAlive;
 
