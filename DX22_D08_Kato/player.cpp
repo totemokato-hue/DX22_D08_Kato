@@ -475,26 +475,26 @@ void Player::UpdateIdle()
 // 発射ステート別更新：角度調整
 void Player::UpdateAngle()
 {
-	if (m_pGamePad)
-	{
-		LONG Y = m_pGamePad->GetLeftStickY();
+	//if (m_pGamePad)
+	//{
+	//	LONG Y = m_pGamePad->GetLeftStickY();
 
-		const float rotateSpeed = 3.0f / FPS;
+	//	const float rotateSpeed = 3.0f / FPS;
 
-		const LONG deadZone = 20000;  // デッドゾーンの範囲
+	//	const LONG deadZone = 20000;  // デッドゾーンの範囲
 
-		if (Y > -deadZone && Y < deadZone)
-		{
-			Y = 0;
-		}
-		m_angle -= static_cast<float>(Y) * 0.0001f; // Yの値に応じて角度を更新
+	//	if (Y > -deadZone && Y < deadZone)
+	//	{
+	//		Y = 0;
+	//	}
+	//	m_angle -= static_cast<float>(Y) * 0.0001f; // Yの値に応じて角度を更新
 
-		if (m_angle > 90.0f)//90°以上にはならない
-			m_angle = 90.0f;
+	//	if (m_angle > 90.0f)//90°以上にはならない
+	//		m_angle = 90.0f;
 
-		if (m_angle < 0.0f)//0°以下にはならない
-			m_angle = 0.0f;
-	}
+	//	if (m_angle < 0.0f)//0°以下にはならない
+	//		m_angle = 0.0f;
+	//}
 
 		if (IsKeyTrigger(VK_SPACE))
 		{
