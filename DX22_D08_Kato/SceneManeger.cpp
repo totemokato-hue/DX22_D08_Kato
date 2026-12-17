@@ -432,6 +432,17 @@ void SceneManeger::InitManeger()
 	m_GameOverUI = new GameOverUI;
 
 	//==================================================
+	// 操作説明UIの生成
+	//==================================================
+	m_pControlGuide = new ControlGuide();
+
+	// 表示位置
+	m_pControlGuide->SetPos(210.0f, 160.0f);
+
+	// 表示サイズ
+	m_pControlGuide->SetSize(380.0f, 280.0f);
+
+	//==================================================
 	// 風ギミック
 	//==================================================
 	m_pWindSystem = new Wind;
@@ -589,6 +600,12 @@ void SceneManeger::Destructor()
 		pUIDepthState->Release();
 		pUIDepthState = nullptr;
 	}
+
+	//==================================================
+	// 操作説明UI
+	//==================================================
+	delete m_pControlGuide;
+	m_pControlGuide = nullptr;
 
 	//==================================================
 	// アニメーションカメラ
@@ -1366,6 +1383,12 @@ void SceneManeger::UIDraw()
 		//m_timeMeter->Draw();
 	}
 	//--------------------------------------------------
+
+	// 操作説明UIの描画
+	if (m_pControlGuide)
+	{
+		m_pControlGuide->Draw();
+	}
 
 	// 元の設定に戻す
 	context->OMSetDepthStencilState(
