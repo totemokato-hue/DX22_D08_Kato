@@ -934,12 +934,31 @@ void SceneManeger::UpdateManeger()
 
 				//正面のトップカメラ
 			case F_CameraMode:
-				m_tCamera->Update();
+				// 先にプレイヤーを更新
 				m_pPlayer->Update();
+
+				// 角度調整が終了した場合
+				if (!m_pPlayer->IsAngleAdjusting())
+				{
+					// 通常の射撃モードに戻す
+					m_nScene = ShotMode;
+
+					// 通常カメラに切り替える
+					m_isFollowCamera = false;
+					m_pCamera = m_pPlayerCamera;
+
+					// 切り替えたフレームでカメラを更新
+					m_pCamera->Update();
+				}
+				else
+				{
+					// 角度調整中はトップカメラを更新
+					m_tCamera->Update();
+				}
+
 				m_pWind->Update();
+
 				break;
-
-
 
 			case ShotMode:
 				m_pGround->Update();
