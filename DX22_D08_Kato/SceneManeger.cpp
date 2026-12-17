@@ -77,6 +77,7 @@ SceneManeger::SceneManeger()
 	, m_pDebris(nullptr)
 	, m_waitDebris(false)
 	,m_debrisCreated(false)
+	,DrawContoller(false)
 {
 }
 
@@ -437,10 +438,10 @@ void SceneManeger::InitManeger()
 	m_pControlGuide = new ControlGuide();
 
 	// 表示位置
-	m_pControlGuide->SetPos(150.0f,150.0f);
+	m_pControlGuide->SetPos(650.0f,400.0f);
 
 	// 表示サイズ
-	m_pControlGuide->SetSize(300.0f, 200.0f);
+	m_pControlGuide->SetSize(500.0f, 300.0f);
 
 	//==================================================
 	// 風ギミック
@@ -693,6 +694,15 @@ void SceneManeger::UpdateManeger()
 	m_currentTime = timeGetTime();
 	m_deltaTime = (m_currentTime - m_prevTime) / 1000;
 	m_pHitStop->Update(m_deltaTime);
+
+	if (DrawContoller == false && IsKeyTrigger(VK_TAB))
+	{
+		DrawContoller = true;
+	}
+	else if (DrawContoller == true && IsKeyTrigger(VK_TAB))
+	{
+		DrawContoller = false;
+	}
 	// 破片の演出中
 	if (m_waitDebris)
 	{
@@ -1292,6 +1302,14 @@ void SceneManeger::DrawManeger()
 			}
 		}
 	}
+	if (DrawContoller == true)
+	{
+		// 操作説明UIの描画
+		if (m_pControlGuide)
+		{
+			m_pControlGuide->Draw();
+		}
+	}
 	// 3D描画後にUIを表示
 	if ((!m_AnimeStep && m_sceneType == SceneType::SCENE_GAME) || m_sceneType == SceneType::SCENE_REPLAY)
 	{
@@ -1384,11 +1402,7 @@ void SceneManeger::UIDraw()
 	}
 	//--------------------------------------------------
 
-	// 操作説明UIの描画
-	if (m_pControlGuide)
-	{
-		m_pControlGuide->Draw();
-	}
+	
 
 	// 元の設定に戻す
 	context->OMSetDepthStencilState(
