@@ -691,6 +691,7 @@ void SceneManeger::Destructor()
 // 更新
 void SceneManeger::UpdateManeger()
 {
+
 	if (m_pPlayer->GetState() != 4)
 	{
 		if (IsKeyTrigger(VK_ESCAPE))
@@ -698,6 +699,9 @@ void SceneManeger::UpdateManeger()
 			RestartGame();
 		}
 	}
+
+
+
 	if (GamePad::GetInstance().IsTrigger(GamePad::Button_B))
 	{
 		RestartGame();
