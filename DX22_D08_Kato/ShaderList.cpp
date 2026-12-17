@@ -39,7 +39,7 @@ void ShaderList::Init()
 		nullptr
 	};
 	SetMaterial(material);
-	SetLight(DirectX::XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f), DirectX::XMFLOAT3(-1.0f, -1.0f, 1.0f));
+	SetLight(DirectX::XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f), DirectX::XMFLOAT3(-1.0f, -1.0f, -1.0f));
 	SetCameraPos(DirectX::XMFLOAT3(0.0f, 1.0f, -2.0f));
 	SetFog(DirectX::XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f), 50.0f, 50.0f);
 }
@@ -262,6 +262,8 @@ float4 main(PS_IN pin) : SV_TARGET
 }
 void ShaderList::MakeLambertPS()
 {
+	//color.rgb *= saturate(lerp(diffuse * ambient, diffuse, dotNL));
+
 	const char* code = R"EOT(
 struct PS_IN {
 	float4 pos : SV_POSITION;

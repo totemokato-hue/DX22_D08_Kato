@@ -30,6 +30,7 @@ void AnimeCamera::PatternUpdate1()
     {
         m_AnimeFrame = 0;
         Start = false;
+        Anime = true;
     }
 
     // プレイヤーの座標を取得
@@ -47,7 +48,7 @@ void AnimeCamera::PatternUpdate1()
 
     // SHOT_ANGLEと同じカメラ設定
     constexpr float targetRadius = 7.0f;
-    constexpr float targetHeight = 2.5f;
+    constexpr float targetHeight = 4.0f;
     constexpr float targetLookRadius = 10.0f;
     constexpr float targetLookHeight = 0.5f;
     

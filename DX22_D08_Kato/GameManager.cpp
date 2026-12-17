@@ -54,6 +54,11 @@ bool GameManager::IsGameClear() const
     return m_gameState == GameState::CLEAR;
 }
 
+GameState GameManager::GetGameState()
+{
+    return m_gameState;
+}
+
 // ゲームオーバー確認
 bool GameManager::IsGameOver() const
 {

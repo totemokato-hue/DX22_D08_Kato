@@ -42,6 +42,7 @@ public:
     // 水のサイズ設定
     void SetWaterSize(float width, float height);
 
+
     // 方向転換する角度
     void SetAngle(float angle)
     {

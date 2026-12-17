@@ -176,6 +176,7 @@
     <ClCompile Include="CameraFollow.cpp" />
     <ClCompile Include="CameraPlayer.cpp" />
     <ClCompile Include="Collision.cpp" />
+    <ClCompile Include="Debris.cpp" />
     <ClCompile Include="DirectX.cpp" />
     <ClCompile Include="Enemy.cpp" />
     <ClCompile Include="ForcusPoint.cpp" />
@@ -204,6 +205,7 @@
     <ClCompile Include="Shader.cpp" />
     <ClCompile Include="ShaderList.cpp" />
     <ClCompile Include="Siso.cpp" />
+    <ClCompile Include="SkyBox.cpp" />
     <ClCompile Include="SoundManager.cpp" />
     <ClCompile Include="Sprite.cpp" />
     <ClCompile Include="StageObject.cpp" />
@@ -214,6 +216,8 @@
     <ClCompile Include="TopCamera.cpp" />
     <ClCompile Include="UPaul.cpp" />
     <ClCompile Include="wall.cpp" />
+    <ClCompile Include="Wind.cpp" />
+    <ClCompile Include="WindUI.cpp" />
     <ClCompile Include="Wood.cpp" />
     <ClCompile Include="WoodFence.cpp" />
     <ClCompile Include="_geometory.cpp" />
@@ -229,6 +233,7 @@
     <ClInclude Include="CameraFollow.h" />
     <ClInclude Include="CameraPlayer.h" />
     <ClInclude Include="Collision.h" />
+    <ClInclude Include="Debris.h" />
     <ClInclude Include="Defines.h" />
     <ClInclude Include="DirectX.h" />
     <ClInclude Include="Enemy.h" />
@@ -258,6 +263,7 @@
     <ClInclude Include="Shader.h" />
     <ClInclude Include="ShaderList.h" />
     <ClInclude Include="Siso.h" />
+    <ClInclude Include="SkyBox.h" />
     <ClInclude Include="SoundManager.h" />
     <ClInclude Include="Sprite.h" />
     <ClInclude Include="StageObject.h" />
@@ -267,6 +273,8 @@
     <ClInclude Include="TopCamera.h" />
     <ClInclude Include="UPaul.h" />
     <ClInclude Include="wall.h" />
+    <ClInclude Include="Wind.h" />
+    <ClInclude Include="WindUI.h" />
     <ClInclude Include="Wood.h" />
     <ClInclude Include="WoodFence.h" />
   </ItemGroup>

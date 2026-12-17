@@ -32,7 +32,7 @@ public:
 	static void DrawBox();
 	static void DrawCylinder();
 	static void DrawSphere();
-
+	static void DrawSkyBox(Texture* texture, float offsetY);
 private:
 	static void MakeVS();
 	static void MakePS();
@@ -41,6 +41,7 @@ private:
 
 private:
 	static void MakeBox();
+	static void MakeSkyBoxShader();
 	static void MakeCylinder();
 	static void MakeSphere();
 
@@ -49,6 +50,8 @@ private:
 	static const int CIRCLE_DETAIL = 16;
 private:
 	static MeshBuffer* m_pBox;
+	static Shader* m_pSkyBoxVS;
+	static Shader* m_pSkyBoxPS;
 	static MeshBuffer* m_pCylinder;
 	static MeshBuffer* m_pSphere;
 	static MeshBuffer* m_pLines;

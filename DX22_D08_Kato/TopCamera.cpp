@@ -11,6 +11,10 @@ TopCamera::TopCamera()
     , m_maxSpeed(1.0f)
     , m_previousDirection(0)
 	, m_pGamePad(nullptr)
+    ,m_moveSE{}
+    ,m_currentTime(0.0f)    
+    ,m_prevTime(0.0f)
+    ,m_deltaTime(0.0f)
 {
 
 }
@@ -29,6 +33,11 @@ void TopCamera::Update()
     {
         return;
     }
+
+
+    m_prevTime = m_currentTime;
+    m_currentTime = timeGetTime();
+    m_deltaTime = (m_currentTime - m_prevTime) / 1000;
 
     //----------------------------------
     // 1. Å‘å—\‘ªü‚Ì‹O“¹‚ðŽæ“¾
@@ -86,16 +95,55 @@ void TopCamera::Update()
     float input = 0.0f;
 
     // ‘Oi
-    if (IsKeyPress(VK_UP))
+    if (IsKeyTrigger(VK_UP) && !IsKeyPress(VK_DOWN))
     {
         input += 1.0f;
+
+        m_moveSE = SoundManager::GetInstance().StartPressHoldSE("Main", 10, 11, 12);
+    }
+    else if (IsKeyPress(VK_UP) && IsKeyRelease(VK_DOWN))
+    {
+        m_moveSE = SoundManager::GetInstance().StartPressHoldSE("Main", 10, 11, 12);
+    }
+    else if (IsKeyPress(VK_UP) && !IsKeyPress(VK_DOWN))
+    {
+        input += 1.0f;
+
+        SoundManager::GetInstance().UpdatePressHoldSE(m_moveSE, m_deltaTime);
+    }
+    else if (IsKeyRelease(VK_UP) && !IsKeyPress(VK_DOWN))
+    {
+        SoundManager::GetInstance().StopPressHoldSE(m_moveSE);
     }
 
     // Œã‘Þ
-    if (IsKeyPress(VK_DOWN))
+    if (IsKeyTrigger(VK_DOWN) && !IsKeyPress(VK_UP))
     {
         input -= 1.0;
+
+        m_moveSE = SoundManager::GetInstance().StartPressHoldSE("Main", 10, 11, 12);
     }
+    else if (IsKeyPress(VK_DOWN) && IsKeyRelease(VK_UP))
+    {
+        m_moveSE = SoundManager::GetInstance().StartPressHoldSE("Main", 10, 11, 12);
+    }
+    else if (IsKeyPress(VK_DOWN) && !IsKeyPress(VK_UP))
+    {
+        input -= 1.0f;
+
+        SoundManager::GetInstance().UpdatePressHoldSE(m_moveSE, m_deltaTime);
+    }
+    else if (IsKeyRelease(VK_DOWN) && !IsKeyPress(VK_UP))
+    {
+        SoundManager::GetInstance().StopPressHoldSE(m_moveSE);
+    }
+
+    //—¼•û‰Ÿ‚³‚ê‚Ä‚¢‚éê‡‚ÍSE‚ðŽ~‚ß‚é
+    if (IsKeyPress(VK_DOWN) && IsKeyPress(VK_UP))
+    {
+        SoundManager::GetInstance().StopPressHoldSE(m_moveSE);
+    }
+
 
     if (m_pGamePad && m_pGamePad->IsPressed(GamePad::Button_LS))
     {
@@ -147,12 +195,16 @@ void TopCamera::Update()
     if (m_pathDistance < -5.0f)
     {
         m_pathDistance = -5.0f;
+        SoundManager::GetInstance().StopPressHoldSE(m_moveSE);
+
     }
 
     // I“_‚æ‚èæ‚É‚Íi‚Ü‚È‚¢
     if (m_pathDistance > totalLength)
     {
         m_pathDistance = totalLength;
+        SoundManager::GetInstance().StopPressHoldSE(m_moveSE);
+
     }
 
     //----------------------------------

@@ -5,6 +5,10 @@
 #include"Gimmick.h"
 #include"GameClear.h"
 #include"GameOver.h"
+#include"SkyBox.h"
+#include"WindUI.h"
+#include "Wind.h"
+
 //＝＝＝前方宣言＝＝＝
 class GameManager;
 class SceneResult;
@@ -24,6 +28,7 @@ class AnimeCamera;
 class TimeMeter;
 class HitStop;
 class StageObject;
+class CDebris;
 struct ID3D11DepthStencilState;
 
 constexpr int max_object = 100;
@@ -34,7 +39,8 @@ enum class SceneType
 {
 	SCENE_TITLE,	// タイトル
 	SCENE_GAME,		// ゲームプレイ
-	SCENE_RESULT	// 結果
+	SCENE_RESULT,	// 結果
+	SCENE_REPLAY	//リプレイ
 };
 
 // シーン内の状態
@@ -90,7 +96,7 @@ private:
 	ID3D11DepthStencilState* pUIDepthState;			// UI用深度テストの設定のポインタ
 	Wall* m_pWall;									// 壁オブジェクト
 	Enemy* m_pEnemy;								// 敵オブジェクト
-	Gimmick* m_pTrampoline;							//ギミック　トランポリン
+	Gimmick* m_pTrampoline[3];							//ギミック　トランポリン
 	Gimmick* m_pFireHydrant;						//ギミック　消火栓
 	GamePad* m_pGamePad;							// ゲームパッドのポインタ
 	AnimeCamera* m_aCamera;							// アニメーションカメラ
@@ -99,13 +105,20 @@ private:
 	StageObject* m_pStageObject[max_object];		//オブジェクト
 	GameClearUI* m_GameClearUI;						//ゲームクリアUI
 	GameOverUI* m_GameOverUI;						//ゲームオーバーUI
+	SkyBox* m_pSkyBox;								//スカイボックス
+	WindUI* m_pWind;								//風UI
+	Wind* m_pWindSystem = nullptr;					// 風の管理
+	CDebris* m_pDebris;								//破片
 	bool m_AnimeStep;								// 開始演出のフラグ
 	int m_cameraPattern = 1;						// カメラ演出パターン
 	float m_currentTime;                            //現在の時間
 	float m_prevTime;                               //前の時間
 	float m_deltaTime;                              //経過時間
 	bool GameClear;									//ゲームがクリアされているかどうか
-
+	bool m_replay;									//リプレイフラグ
+	bool m_waitDebris;						// 破片演出の終了待ち
+	
+	int SelectNumber;								//ゲームクリアセレクト
 	//==================================================
 	// メンバ関数
 	//==================================================

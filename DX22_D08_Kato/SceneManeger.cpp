@@ -1,5 +1,6 @@
 ﻿//＝＝＝インクルード＝＝＝
 #include "SceneManeger.h"
+#include "Wind.h"
 #include "GameManager.h"
 #include "SceneResult.h"
 #include "Ground.h"
@@ -34,6 +35,7 @@
 #include "BlueCar.h"
 #include "RedCar.h"
 #include "BrokenBlueCar.h"
+#include "Debris.h"
 
 
 
@@ -57,7 +59,7 @@ SceneManeger::SceneManeger()
 	, m_aCamera(nullptr)
 	, m_timeMeter(nullptr)
 	, m_AnimeStep(true)
-	, m_pTrampoline(nullptr)
+	, m_pTrampoline{}
 	, m_pFireHydrant(nullptr)
 	, m_pHitStop(nullptr)
 	, m_cameraPattern(1)
@@ -68,19 +70,28 @@ SceneManeger::SceneManeger()
 	, m_currentTime(0.0f)
 	, m_prevTime(0.0f)
 	, m_deltaTime(0.0f)
+	,m_pSkyBox(nullptr)
+	,m_pWind(nullptr)
+	, m_replay(false)
+	,SelectNumber(1)
+	, m_pDebris(nullptr)
+	, m_waitDebris(false)
 {
 }
 
 // デストラクタ
 SceneManeger::~SceneManeger()
 {
-
-	// トランポリン解放
-	if (m_pTrampoline)
+	for (int i = 0;i < 3;i++)
 	{
-		delete m_pTrampoline;
-		m_pTrampoline = nullptr;
+		// トランポリン解放
+		if (m_pTrampoline[i])
+		{
+			delete m_pTrampoline[i];
+			m_pTrampoline[i] = nullptr;
+		}
 	}
+	
 
 	// 消火栓解放
 	if (m_pFireHydrant)
@@ -107,8 +118,9 @@ void SceneManeger::InitManeger()
 	// 地面
 	//==================================================
 	m_pGround = new Ground;
-	m_pGround->SetPos(0.0f, -0.2f, 0.0f);
-	m_pGround->SetScale(10.0f, 0.4f, 20.0f);
+	m_pGround->SetPos(0.0f, -0.2f, 7.0f);
+	m_pGround->SetScale(0.18f, 0.4f, 0.21f);
+	m_pGround->SetRotate(0.0f, 90.0f, 0.0f);
 
 
 	//==================================================
@@ -172,11 +184,18 @@ void SceneManeger::InitManeger()
 	// 敵
 	//==================================================
 	m_pEnemy = new Enemy;
-	m_pEnemy->SetPos(2.0f, 0.0f, 30.0f);
+	m_pEnemy->SetPos(1.0f, 0.0f, 28.0f);
 	m_pEnemy->SetScale(0.075f, 0.075f, 0.075f);
 	m_aCamera->SetEnemy(m_pEnemy);
 	m_pEnemy->SetHitStop(m_pHitStop);
 
+	//==================================================
+	// スカイボックス
+	//==================================================
+
+	m_pSkyBox = new SkyBox;
+	m_pSkyBox->SetPos(0.0f, 0.0f, 0.0f);
+	m_pSkyBox->SetScale(60.0f, 60.0f, 60.0f);
 	//==================================================
 	// オブジェクト
 	//==================================================
@@ -210,13 +229,13 @@ void SceneManeger::InitManeger()
 
 	//草
 	m_pStageObject[8] = new Bush();
-	m_pStageObject[8]->SetPos(-6.0f, 0.0f, -4.5f);
+	m_pStageObject[8]->SetPos(-4.0f, 0.0f, -4.5f);
 	m_pStageObject[8]->SetScale(1.0f, 1.0f, 1.0f);
 	m_pStageObject[9] = new Bush();
-	m_pStageObject[9]->SetPos(-1.0f, 0.0f, -4.5f);
+	m_pStageObject[9]->SetPos(1.0f, 0.0f, -4.5f);
 	m_pStageObject[9]->SetScale(1.0f, 1.0f, 1.0f);
 	m_pStageObject[10] = new Bush();
-	m_pStageObject[10]->SetPos(4.0f, 0.0f, -4.5f);
+	m_pStageObject[10]->SetPos(6.0f, 0.0f, -4.5f);
 	m_pStageObject[10]->SetScale(1.0f, 1.0f, 1.0f);
 	m_pStageObject[11] = new Bush();
 	m_pStageObject[11]->SetPos(-8.0f, 0.0f, 0.0f);
@@ -332,11 +351,11 @@ void SceneManeger::InitManeger()
 
 	//車
 	m_pStageObject[41] = new BlueCar();
-	m_pStageObject[41]->SetPos(5.0f, 0.0f, 21.0f);
+	m_pStageObject[41]->SetPos(5.0f, 0.0f, 19.5f);
 	m_pStageObject[41]->SetScale(1.0f, 1.0f, 1.0f);
 	m_pStageObject[41]->SetRotate(0.0f, 270.0f, 0.0f);
 	m_pStageObject[42] = new RedCar();
-	m_pStageObject[42]->SetPos(5.0f, 0.0f, 24.0f);
+	m_pStageObject[42]->SetPos(5.0f, 0.0f, 22.5f);
 	m_pStageObject[42]->SetScale(1.0f, 1.0f, 1.0f);
 	m_pStageObject[42]->SetRotate(0.0f, 270.0f, 0.0f);
 	m_pStageObject[43] = new BrokenBlueCar();
@@ -348,7 +367,8 @@ void SceneManeger::InitManeger()
 
 
 
-
+	//破片
+	m_pDebris = new CDebris();
 
 
 
@@ -367,18 +387,22 @@ void SceneManeger::InitManeger()
 //==================================================
 
 // トランポリン
-	m_pTrampoline = new Gimmick(Gimmick::TRAMPOLINE);
-	m_pTrampoline->SetPos(-3.0f, 0.5f, 20.0f);
-	m_pTrampoline->SetScale(2.0f, 0.5f, 2.0f);
-	m_pTrampoline->SetModelScale(1.0f, 1.0f, 1.0f);
-	m_pTrampoline->SetRotate(0.0f, 0.0f, 0.0f);
+	m_pTrampoline[0] = new Gimmick(Gimmick::TRAMPOLINE);
+	m_pTrampoline[0]->SetPos(-1.0f, 0.5f, 16.0f);
+	m_pTrampoline[0]->SetModelScale(0.2f, 0.3f, 0.2f);
+	m_pTrampoline[1] = new Gimmick(Gimmick::TRAMPOLINE);
+	m_pTrampoline[1]->SetPos(-3.0f, 0.5f, 20.0f);
+	m_pTrampoline[1]->SetModelScale(0.2f, 0.3f, 0.2f);
+	m_pTrampoline[2] = new Gimmick(Gimmick::TRAMPOLINE);
+	m_pTrampoline[2]->SetPos(2.0f, 0.5f, 20.5f);
+	m_pTrampoline[2]->SetModelScale(0.2f, 0.3f, 0.2f);
 
 	// 消火栓生成
 	m_pFireHydrant = new Gimmick(Gimmick::FIRE_HYDRANT);
 	m_pFireHydrant->SetPos(5.0f, 1.0f, 10.0f);
 	m_pFireHydrant->SetScale(1.0f, 2.0f, 1.0f);
 	m_pFireHydrant->SetModelScale(1.0f, 1.0f, 1.0f);
-
+	
 	// 水の太さ・放物線の高さ
 	m_pFireHydrant->SetWaterSize(1.0f, 4.0f);
 
@@ -406,6 +430,19 @@ void SceneManeger::InitManeger()
 	//==================================================
 	m_GameOverUI = new GameOverUI;
 
+	//==================================================
+	// 風ギミック
+	//==================================================
+	m_pWindSystem = new Wind;
+	m_pWindSystem->SetSpeed(5.0f);
+	m_pWindSystem->SetDirection(Wind::RIGHT);
+	m_pPlayer->SetWind(m_pWindSystem);
+
+	//==================================================
+	// 風UI
+	//==================================================
+	m_pWind = new WindUI;
+	m_pWind->SetWind(m_pWindSystem);
 	SoundManager::GetInstance().LoadAcb("Main", "sounds/acb/SceneGameCueSheet.acb", "sounds/acb/SceneGameCueSheet.awb");
 	SoundManager::GetInstance().SetCategoryVolume("BGM", 0.2f);
 	SoundManager::GetInstance().PlayBGM("Main", "GameBGM", 1000);
@@ -536,6 +573,12 @@ void SceneManeger::Destructor()
 		}
 	}
 
+	//破片
+	if (m_pDebris)
+	{
+		delete m_pDebris;
+		m_pDebris = nullptr;
+	}
 
 	//==================================================
 	// UI用深度ステート
@@ -592,6 +635,31 @@ void SceneManeger::Destructor()
 		delete m_GameOverUI;
 		m_GameOverUI = nullptr;
 	}
+	//==================================================
+	// スカイボックス
+	//==================================================
+	if (m_pSkyBox)
+	{
+		delete m_pSkyBox;
+		m_pSkyBox = nullptr;
+	}
+	//==================================================
+	// 風UI
+	//==================================================
+	if (m_pWind)
+	{
+		delete m_pWind;
+		m_pWind = nullptr;
+	}
+
+	//==================================================
+	// 風ギミック
+	//==================================================
+	if (m_pWindSystem)
+	{
+		delete m_pWindSystem;
+		m_pWindSystem = nullptr;
+	}
 }
 
 // 更新
@@ -602,17 +670,37 @@ void SceneManeger::UpdateManeger()
 	{
 		RestartGame();
 	}
-	bool pHit = m_pPlayer->GetHit();
-	bool eAlive = m_pEnemy->GetHit();
+	
 	m_prevTime = m_currentTime;
 	m_currentTime = timeGetTime();
 	m_deltaTime = (m_currentTime - m_prevTime) / 1000;
 	m_pHitStop->Update(m_deltaTime);
 
-	if (GameClear == false)
+	// 破片の演出中
+	if (m_waitDebris)
 	{
-		if (m_AnimeStep == true)
+		// 全ての破片が消えたか確認
+		if (m_pDebris->UpdateDebris())
 		{
+			m_waitDebris = false;
+
+			// リザルトシーンへ移行
+			if (!m_replay)
+			{
+				ChangeScene(SceneType::SCENE_RESULT);
+			}
+			else
+			{
+				ChangeScene(SceneType::SCENE_REPLAY);
+			}
+		}
+
+		return;
+	}
+
+		if (m_AnimeStep == true)
+		{ 
+			
 			switch (m_cameraPattern)
 			{
 			case 1:
@@ -662,14 +750,101 @@ void SceneManeger::UpdateManeger()
 			case SceneType::SCENE_RESULT:
 				// リザルトの更新
 				m_pSceneResult->Update();
-				if (m_pSceneResult->IsRestart())
+				
+				if (GameClear == true && IsKeyTrigger(VK_DOWN))
+				{
+					if (SelectNumber < 4)
+					{
+						SelectNumber += 1;
+					}
+				}
+				if (GameClear == true && IsKeyTrigger(VK_UP))
+				{
+					if (SelectNumber > 1)
+					{
+						SelectNumber -= 1;
+					}
+				}
+				if (GameClear == true && SelectNumber == 3 && IsKeyTrigger(VK_RETURN))
+				{
+					
+						m_pGameManager->Reset();
+						ChangeScene(SceneType::SCENE_REPLAY);
+
+						m_pEnemy->Reset();
+						m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
+						m_replay = true;
+					
+				}
+				
+				if (GameClear == true && SelectNumber == 2 && IsKeyTrigger(VK_RETURN))
 				{
 					RestartGame();
+				
 				}
+				if (GameClear == false && IsKeyTrigger(VK_DOWN))
+				{
+					if (SelectNumber < 3)
+					{
+						SelectNumber += 1;
+					}
+				}
+				if (GameClear == false && IsKeyTrigger(VK_UP))
+				{
+					if (SelectNumber > 1)
+					{
+						SelectNumber -= 1;
+					}
+				}
+				if (GameClear == false && SelectNumber == 2 && IsKeyTrigger(VK_RETURN))
+				{
+
+					m_pGameManager->Reset();
+					ChangeScene(SceneType::SCENE_REPLAY);
+
+					m_pEnemy->Reset();
+					m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
+					m_replay = true;
+					
+				}
+				if (GameClear == false && SelectNumber == 1 && IsKeyTrigger(VK_RETURN))
+				{
+					RestartGame();
+				
+				}
+				
 				return;
 
 			case SceneType::SCENE_GAME:
 				// 既存のゲーム更新処理へ進む
+				break;
+			case SceneType::SCENE_REPLAY:
+
+				
+
+				if (IsKeyTrigger('R'))
+				{
+					m_pGameManager->Reset();
+
+					m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
+				}
+				if (IsKeyTrigger('T'))
+				{
+					ChangeScene(SceneType::SCENE_RESULT);
+					m_replay = false;
+
+				}
+				if (IsKeyTrigger(VK_UP))	m_pPlayer->SetReplayState(Replaymovie::REPLAY_STOP);
+				if(IsKeyTrigger(VK_DOWN))	m_pPlayer->SetReplayState(Replaymovie::REPLAY_PLAY);
+				if(IsKeyTrigger(VK_LEFT))	m_pPlayer->SetReplayState(Replaymovie::REPLAY_REWIND);
+				if(IsKeyTrigger(VK_RIGHT))	m_pPlayer->SetReplayState(Replaymovie::REPLAY_FASTFORWARD);
+
+				if (m_pPlayer->GetReplayState() == Replaymovie::REPLAY_REWIND || m_pPlayer->GetReplayState() == Replaymovie::REPLAY_FASTFORWARD)
+				{
+					if (!(IsKeyPress(VK_LEFT) || IsKeyPress(VK_RIGHT)))
+						m_pPlayer->SetReplayState(Replaymovie::REPLAY_STOP);
+				}
+
 				break;
 			}
 
@@ -701,13 +876,14 @@ void SceneManeger::UpdateManeger()
 			case F_CameraMode:
 				m_tCamera->Update();
 				m_pPlayer->Update();
+				m_pWind->Update();
 				break;
 
 
 
 			case ShotMode:
 				m_pGround->Update();
-
+				m_pWind->Update();
 				// プレイヤーが移動する前に座標を保存
 				DirectX::XMFLOAT3 oldPos =
 					m_pPlayer->GetPos();
@@ -761,14 +937,18 @@ void SceneManeger::UpdateManeger()
 					m_pCamera = m_pPlayerCamera;
 				}
 
-				// トランポリン更新
-				if (m_pTrampoline)
+				for (int i = 0;i < 3;i++)
 				{
-					m_pTrampoline->Update(
-						m_pPlayer, oldPos
-					);
-				}
+					// トランポリン更新
+					if (m_pTrampoline[i])
+					{
+						m_pTrampoline[i]->Update(
+							m_pPlayer, oldPos
+						);
+					}
 
+				}
+			
 				// 消火栓更新
 				/*if (m_pFireHydrant)
 				{
@@ -782,7 +962,11 @@ void SceneManeger::UpdateManeger()
 					m_pCamera->Update();
 				
 
-				m_pWall->Update();
+				// 壁が生成されている場合のみ更新
+				if (m_pWall)
+				{
+					m_pWall->Update();
+				}
 				break;
 
 			}
@@ -817,36 +1001,55 @@ void SceneManeger::UpdateManeger()
 			}
 
 
-			if (m_timeMeter)
-			{
-				// 仮：60FPS固定
-				m_timeMeter->Update(1.0f / 60.0f);
-			}
+			//if (m_timeMeter)
+			//{
+			//	// 仮：60FPS固定
+			//	m_timeMeter->Update(1.0f / 60.0f);
+			//}
+
+			bool pHit = m_pPlayer->GetHit();
+			bool eAlive = m_pEnemy->GetHit();
 
 			//＝＝＝ゲームクリア判定＝＝＝
 			if (pHit == true && eAlive == false)
 			{
-				//m_pGameManager->GameClear();
+				m_pGameManager->GameClear();
 				GameClear = true;
 			}
 
 			//＝＝＝ゲームオーバー判定＝＝＝
-			if (pHit == true && eAlive == true)
+			if (pHit == true && eAlive == true && !m_waitDebris)
 			{
-				//m_pGameManager->GameOver();
+				m_pDebris->DebrisCreate(m_pPlayer->GetHitPos());
+				m_pGameManager->GameOver();
 				GameClear = false;
+
+				// 破片の演出終了待ちを開始
+				m_waitDebris = true;
 			}
-			//＝＝＝リザルトシーンへの切り替え＝＝＝
-			if (m_pGameManager->IsGameClear() ||
-				m_pGameManager->IsGameOver())
+			
+
+
+			// ゲームクリア・ゲームオーバー判定
+			GameState state = m_pGameManager->GetGameState();
+
+			if (state == GameState::CLEAR ||
+				(state == GameState::OVER && !m_waitDebris))
 			{
-				// SceneResultへ切り替える処理
-				ChangeScene(SceneType::SCENE_RESULT);
+				if (!m_replay)
+				{
+					ChangeScene(SceneType::SCENE_RESULT);
+				}
+				else
+				{
+					ChangeScene(SceneType::SCENE_REPLAY);
+				}
+
 				return;
 			}
 		}
-	}
-
+	
+	
 	
 	// オブジェクト
 	if (m_pStageObject)
@@ -899,6 +1102,90 @@ void SceneManeger::DrawManeger()
 {
 	bool m_pHit = m_pPlayer->GetHit();
 	SetDepthTest(DEPTH_ENABLE);
+	Camera* SkyCamera = nullptr;
+
+	if (m_AnimeStep)
+	{
+		SkyCamera = m_aCamera;
+	}
+	else if (m_nScene == F_CameraMode)
+	{
+		SkyCamera = m_tCamera;
+	}
+	else
+	{
+		SkyCamera = m_pCamera;
+	}
+	//カメラ行列を設定
+	if (SkyCamera)
+	{
+		DirectX::XMFLOAT4X4 view =
+			SkyCamera->GetViewMatrix(true);
+
+		DirectX::XMFLOAT4X4 projection =
+			SkyCamera->GetProjectionMatrix(true);
+
+		Geometory::SetView(view);
+		Geometory::SetProjection(projection);
+
+		ShaderList::SetView(view);
+		ShaderList::SetProjection(projection);
+	}
+	//その後にスカイスフィアを描画
+	if (m_pSkyBox && SkyCamera)
+	{
+		DirectX::XMFLOAT3 pos = SkyCamera->GetPos();
+		//========================================
+		// カメラごとの背景画像位置
+		//========================================
+		float offsetY = 0.0f;
+
+		if (SkyCamera == m_aCamera)
+		{
+			// アニメーションカメラ
+			offsetY = 0.00f;
+		}
+		else if (SkyCamera == m_tCamera)
+		{
+			// TopCamera
+			offsetY = 0.00f;
+		}
+		else if (SkyCamera == m_pFollowCamera)
+		{
+			// 追従カメラ
+			offsetY = 0.00f;
+		}
+		else if (SkyCamera == m_pPlayerCamera)
+		{
+			// 通常カメラ
+			offsetY = 0.00f;
+		}
+		m_pSkyBox->SetOffsetY(offsetY);
+
+		m_pSkyBox->SetPos(pos.x, pos.y, pos.z);
+
+		ID3D11RasterizerState* oldState = nullptr;
+		GetContext()->RSGetState(&oldState);
+
+		SetCullingMode(D3D11_CULL_NONE);
+
+		SetDepthTest(DEPTH_DISABLE);
+		m_pSkyBox->Draw();
+		SetDepthTest(DEPTH_ENABLE);
+
+		GetContext()->RSSetState(oldState);
+
+		if (oldState)
+		{
+			oldState->Release();
+		}
+	}
+
+	//注視点を描画
+	if (!m_AnimeStep && m_nScene == F_CameraMode)
+	{
+		fPoint->Draw();
+	}
 	if (m_AnimeStep == true)
 	{
 		Geometory::SetView(m_aCamera->GetViewMatrix(true));
@@ -906,75 +1193,21 @@ void SceneManeger::DrawManeger()
 		ShaderList::SetView(m_aCamera->GetViewMatrix(true));
 		ShaderList::SetProjection(m_aCamera->GetProjectionMatrix(true));
 	}
-	if (m_AnimeStep == false)
-	{
-		switch (m_nScene)
-		{
 
-		case F_CameraMode:
 
-			// TopCameraのビュー行列
-			Geometory::SetView(
-				m_tCamera->GetViewMatrix(true)
-			);
-
-			Geometory::SetProjection(
-				m_tCamera->GetProjectionMatrix(true)
-			);
-
-			ShaderList::SetView(
-				m_tCamera->GetViewMatrix(true)
-			);
-
-			ShaderList::SetProjection(
-				m_tCamera->GetProjectionMatrix(true)
-			);
-
-			fPoint->Draw();
-
-			break;
-
-		case ShotMode:
-
-			// 射撃モードのカメラ
-			Geometory::SetView(
-				m_pCamera->GetViewMatrix(true)
-			);
-
-			Geometory::SetProjection(
-				m_pCamera->GetProjectionMatrix(true)
-			);
-
-			ShaderList::SetView(
-				m_pCamera->GetViewMatrix(true)
-			);
-
-			ShaderList::SetProjection(
-				m_pCamera->GetProjectionMatrix(true)
-			);
-		}
-		
 // デバッグ用ライン
 #ifdef _DEBUG
 		Geometory::DrawLines();
 #endif
-
-
-
-		// リセット
-		if (IsKeyTrigger(VK_ESCAPE))
-		{
-			if (m_pEnemy)
-			{
-				m_pEnemy->Reset();
-			}
-		}
-	}
 	//常に表示するもの
 	m_pGround->Draw();
 	m_pPlayer->Draw();
-	//m_pWall->Draw();
-	m_pTrampoline->Draw();
+	m_pDebris->DrawDebris();
+
+	for (int i = 0;i < 3;i++)
+	{
+		m_pTrampoline[i]->Draw();
+	}
 	//m_pFireHydrant->Draw();
 
 	// オブジェクト
@@ -993,72 +1226,50 @@ void SceneManeger::DrawManeger()
 		m_pEnemy->Draw();
 	}
 
-	if (GameClear == true)
+	if (!m_replay)
 	{
-		DirectX::XMFLOAT4X4 view, proj;
-		DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH(
-			DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 1.0f),
-			DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
-			DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
-		);
-		DirectX::XMMATRIX mProj =
-			DirectX::XMMatrixOrthographicOffCenterLH(
-				0.0f,
-				1280.0f,
-				720.0f,
-				0.0f,
-				0.1f,
-				100.0f
-			);
-
-		// 行列を転置して格納
-		DirectX::XMStoreFloat4x4(
-			&view, DirectX::XMMatrixTranspose(mView));
-
-		DirectX::XMStoreFloat4x4(
-			&proj, DirectX::XMMatrixTranspose(mProj));
-		// 2D表示時は深度テストを無効にする
-		SetDepthTest(DEPTH_DISABLE);
-		// スプライトにカメラ行列を設定
-		Sprite::SetView(view);
-		Sprite::SetProjection(proj);
-		m_GameClearUI->Draw();
-	}
-	if (m_pHit == true && GameClear == false)
-	{
-		DirectX::XMFLOAT4X4 view, proj;
-		DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH(
-			DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 1.0f),
-			DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
-			DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
-		);
-		DirectX::XMMATRIX mProj =
-			DirectX::XMMatrixOrthographicOffCenterLH(
-				0.0f,
-				1280.0f,
-				720.0f,
-				0.0f,
-				0.1f,
-				100.0f
-			);
-
-		// 行列を転置して格納
-		DirectX::XMStoreFloat4x4(
-			&view, DirectX::XMMatrixTranspose(mView));
-
-		DirectX::XMStoreFloat4x4(
-			&proj, DirectX::XMMatrixTranspose(mProj));
-		// 2D表示時は深度テストを無効にする
-		SetDepthTest(DEPTH_DISABLE);
-		// スプライトにカメラ行列を設定
-		Sprite::SetView(view);
-		Sprite::SetProjection(proj);
-		m_GameOverUI->Draw();
+		if (GameClear == true)
+		{
+			if (SelectNumber == 1)
+			{
+				m_GameClearUI->Draw();
+			}
+			else if (SelectNumber == 2)
+			{
+				m_GameClearUI->Draw_2();
+			}
+			else if (SelectNumber == 3)
+			{
+				m_GameClearUI->Draw_3();
+			}
+			else if (SelectNumber == 4)
+			{
+				m_GameClearUI->Draw_4();
+			}
+		}
+		if (m_pHit == true &&
+			GameClear == false &&
+			!m_waitDebris)
+		{
+			if (SelectNumber == 1)
+			{
+				m_GameOverUI->Draw();
+			}
+			else if (SelectNumber == 2)
+			{
+				m_GameOverUI->Draw_2();
+			}
+			else if (SelectNumber == 3)
+			{
+				m_GameOverUI->Draw_3();
+			}
+		}
 	}
 	// 3D描画後にUIを表示
-	if (!m_AnimeStep && m_sceneType == SceneType::SCENE_GAME)
+	if ((!m_AnimeStep && m_sceneType == SceneType::SCENE_GAME) || m_sceneType == SceneType::SCENE_REPLAY)
 	{
 		UIDraw();
+		
 	}
 }
 
@@ -1125,7 +1336,11 @@ void SceneManeger::UIDraw()
 		pUIDepthState,
 		0
 	);
-
+	// 風UIの描画
+	if (m_pWind)
+	{
+		m_pWind->Draw();
+	}
 	//--------------------------------------------------
 	// 描画
 	//--------------------------------------------------
@@ -1138,7 +1353,7 @@ void SceneManeger::UIDraw()
 	// タイムメーターの描画
 	if (m_timeMeter)
 	{
-		m_timeMeter->Draw();
+		//m_timeMeter->Draw();
 	}
 	//--------------------------------------------------
 
@@ -1155,6 +1370,7 @@ void SceneManeger::UIDraw()
 // リスタート
 void SceneManeger::RestartGame()
 {
+	SelectNumber = 1;
 	//クリア状態リセット
 	GameClear = false;
 	// ゲームの進行状態をリセット
@@ -1168,6 +1384,10 @@ void SceneManeger::RestartGame()
 	m_pPlayer->initialize();
 	// 敵の状態をリセット
 	m_pEnemy->Reset();
+
+	//リプレイを強制終了
+	m_replay = false;
+
 
 	// タイムメーターのリセット
 	if (m_timeMeter)

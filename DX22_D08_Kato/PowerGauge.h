@@ -59,6 +59,7 @@ private:
 	float m_fPower;				// パワー
 	Texture* m_pGaugeTexture;	// ゲージのテクスチャのポインタ
 	Texture* m_pNeedleTexture;	// 矢印のテクスチャのポインタ
+	Texture* m_pGaugeFrame;		//パワーゲージのフレームポインタ
 	Player* m_pPlayer;			//パワーを決めるプレイヤー
 
 
