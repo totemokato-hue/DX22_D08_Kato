@@ -741,7 +741,7 @@ void SceneManeger::UpdateManeger()
 						m_pGameManager->Reset();
 						ChangeScene(SceneType::SCENE_REPLAY);
 
-
+						m_pEnemy->Reset();
 						m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
 						m_replay = true;
 					
@@ -772,7 +772,7 @@ void SceneManeger::UpdateManeger()
 					m_pGameManager->Reset();
 					ChangeScene(SceneType::SCENE_REPLAY);
 
-
+					m_pEnemy->Reset();
 					m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
 					m_replay = true;
 					
@@ -789,6 +789,9 @@ void SceneManeger::UpdateManeger()
 				// 既存のゲーム更新処理へ進む
 				break;
 			case SceneType::SCENE_REPLAY:
+
+				
+
 				if (IsKeyTrigger('R'))
 				{
 					m_pGameManager->Reset();
