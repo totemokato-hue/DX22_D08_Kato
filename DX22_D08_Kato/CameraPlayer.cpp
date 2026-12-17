@@ -119,14 +119,7 @@ void CameraPlayer::Update()
     // 上方向
     m_up = { 0.0f, 1.0f, 0.0f };
 
-    if (IsKeyTrigger('A'))
-    {
-
-    }
-    if (IsKeyTrigger('D'))
-    {
-
-    }
+   
 
 }
 

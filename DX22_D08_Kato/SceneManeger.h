@@ -116,8 +116,8 @@ private:
 	float m_deltaTime;                              //経過時間
 	bool GameClear;									//ゲームがクリアされているかどうか
 	bool m_replay;									//リプレイフラグ
-	bool m_waitDebris;						// 破片演出の終了待ち
-	
+	bool m_waitDebris;								// 破片演出の終了待ち
+	bool m_debrisCreated;							//破片が既に生成されたか
 	int SelectNumber;								//ゲームクリアセレクト
 	//==================================================
 	// メンバ関数

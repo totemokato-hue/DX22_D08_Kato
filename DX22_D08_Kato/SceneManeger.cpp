@@ -76,6 +76,7 @@ SceneManeger::SceneManeger()
 	,SelectNumber(1)
 	, m_pDebris(nullptr)
 	, m_waitDebris(false)
+	,m_debrisCreated(false)
 {
 }
 
@@ -675,7 +676,6 @@ void SceneManeger::UpdateManeger()
 	m_currentTime = timeGetTime();
 	m_deltaTime = (m_currentTime - m_prevTime) / 1000;
 	m_pHitStop->Update(m_deltaTime);
-
 	// 破片の演出中
 	if (m_waitDebris)
 	{
@@ -683,7 +683,12 @@ void SceneManeger::UpdateManeger()
 		if (m_pDebris->UpdateDebris())
 		{
 			m_waitDebris = false;
-
+			// Replay中はカメラの操作を許可
+			if (m_replay)
+			{
+				m_pCamera = m_pFollowCamera;
+				m_pCamera->Update();
+			}
 			// リザルトシーンへ移行
 			if (!m_replay)
 			{
@@ -772,6 +777,10 @@ void SceneManeger::UpdateManeger()
 						ChangeScene(SceneType::SCENE_REPLAY);
 
 						m_pEnemy->Reset();
+
+						// 追加
+						m_waitDebris = false;
+						m_debrisCreated = false;
 						m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
 						m_replay = true;
 					
@@ -803,6 +812,9 @@ void SceneManeger::UpdateManeger()
 					ChangeScene(SceneType::SCENE_REPLAY);
 
 					m_pEnemy->Reset();
+
+					m_waitDebris = false;
+					m_debrisCreated = false;
 					m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
 					m_replay = true;
 					
@@ -825,7 +837,11 @@ void SceneManeger::UpdateManeger()
 				if (IsKeyTrigger('R'))
 				{
 					m_pGameManager->Reset();
+					m_pEnemy->Reset();
 
+					// 破片の生成状態をリセット
+					m_waitDebris = false;
+					m_debrisCreated = false;
 					m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
 				}
 				if (IsKeyTrigger('T'))
@@ -1018,7 +1034,7 @@ void SceneManeger::UpdateManeger()
 			}
 
 			//＝＝＝ゲームオーバー判定＝＝＝
-			if (pHit == true && eAlive == true && !m_waitDebris)
+			if (pHit == true && eAlive == true && !m_waitDebris && !m_debrisCreated)
 			{
 				m_pDebris->DebrisCreate(m_pPlayer->GetHitPos());
 				m_pGameManager->GameOver();
@@ -1026,6 +1042,9 @@ void SceneManeger::UpdateManeger()
 
 				// 破片の演出終了待ちを開始
 				m_waitDebris = true;
+
+				// 破片生成済み
+				m_debrisCreated = true;
 			}
 			
 
@@ -1033,18 +1052,10 @@ void SceneManeger::UpdateManeger()
 			// ゲームクリア・ゲームオーバー判定
 			GameState state = m_pGameManager->GetGameState();
 
-			if (state == GameState::CLEAR ||
-				(state == GameState::OVER && !m_waitDebris))
+			if (!m_replay && (state == GameState::CLEAR ||
+				(state == GameState::OVER && !m_waitDebris)))
 			{
-				if (!m_replay)
-				{
 					ChangeScene(SceneType::SCENE_RESULT);
-				}
-				else
-				{
-					ChangeScene(SceneType::SCENE_REPLAY);
-				}
-
 				return;
 			}
 		}
@@ -1226,7 +1237,8 @@ void SceneManeger::DrawManeger()
 		m_pEnemy->Draw();
 	}
 
-	if (!m_replay)
+	if (!m_replay &&
+		m_sceneType == SceneType::SCENE_RESULT)
 	{
 		if (GameClear == true)
 		{
@@ -1247,9 +1259,7 @@ void SceneManeger::DrawManeger()
 				m_GameClearUI->Draw_4();
 			}
 		}
-		if (m_pHit == true &&
-			GameClear == false &&
-			!m_waitDebris)
+		if (GameClear == false && !m_waitDebris)
 		{
 			if (SelectNumber == 1)
 			{
@@ -1370,6 +1380,10 @@ void SceneManeger::UIDraw()
 // リスタート
 void SceneManeger::RestartGame()
 {
+	// 破片生成状態のリセット
+	m_waitDebris = false;
+	m_debrisCreated = false;
+
 	SelectNumber = 1;
 	//クリア状態リセット
 	GameClear = false;
