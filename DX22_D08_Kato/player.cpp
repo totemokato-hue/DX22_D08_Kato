@@ -495,8 +495,7 @@ void Player::UpdateAngle()
 		if (m_angle < 0.0f)//0°以下にはならない
 			m_angle = 0.0f;
 	}
-	if (m_Maneger && m_Maneger->GetScene() == ShotMode)
-	{
+
 		if (IsKeyTrigger(VK_SPACE))
 		{
 			m_shotStep = SHOT_POWER;
@@ -508,7 +507,7 @@ void Player::UpdateAngle()
 			m_shotStep = SHOT_POWER;
 			m_time = 0.0f;
 		}
-	}
+	
 	//if (IsKeyTrigger(VK_BACK)) m_shotStep = SHOT_IDLE;
 	if (m_pGamePad && m_pGamePad->IsTrigger(GamePad::Button_B)) m_shotStep = SHOT_SHOT;
 
