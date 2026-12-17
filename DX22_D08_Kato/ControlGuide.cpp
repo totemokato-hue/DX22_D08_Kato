@@ -7,7 +7,7 @@ using namespace DirectX;
 ControlGuide::ControlGuide()
     : m_pTexture(nullptr)
     , m_pos(210.0f, 360.0f)
-    , m_size(380.0f, 280.0f)
+    , m_size(400.0f, 280.0f)
     , m_isVisible(true)
 {
     // ‘€ìà–¾‰æ‘œ‚Ì“Ç‚İ‚İ
