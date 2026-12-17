@@ -95,55 +95,53 @@ void TopCamera::Update()
     float input = 0.0f;
 
     // 前進
-    if (IsKeyTrigger(VK_UP) && !IsKeyPress(VK_DOWN))
+    if (IsKeyPress(VK_UP))
     {
         input += 1.0f;
-
-        m_moveSE = SoundManager::GetInstance().StartPressHoldSE("Main", 10, 11, 12);
-    }
-    else if (IsKeyPress(VK_UP) && IsKeyRelease(VK_DOWN))
-    {
-        m_moveSE = SoundManager::GetInstance().StartPressHoldSE("Main", 10, 11, 12);
-    }
-    else if (IsKeyPress(VK_UP) && !IsKeyPress(VK_DOWN))
-    {
-        input += 1.0f;
-
-        SoundManager::GetInstance().UpdatePressHoldSE(m_moveSE, m_deltaTime);
-    }
-    else if (IsKeyRelease(VK_UP) && !IsKeyPress(VK_DOWN))
-    {
-        SoundManager::GetInstance().StopPressHoldSE(m_moveSE);
     }
 
     // 後退
-    if (IsKeyTrigger(VK_DOWN) && !IsKeyPress(VK_UP))
+    if (IsKeyPress(VK_DOWN))
     {
-        input -= 1.0;
+        input -= 1.0f;
+    }
+ 
+    bool up = IsKeyPress(VK_UP);
+    bool down = IsKeyPress(VK_DOWN);
 
-        m_moveSE = SoundManager::GetInstance().StartPressHoldSE("Main", 10, 11, 12);
-    }
-    else if (IsKeyPress(VK_DOWN) && IsKeyRelease(VK_UP))
+    // 前進・後退
+    if (up && !down)
     {
-        m_moveSE = SoundManager::GetInstance().StartPressHoldSE("Main", 10, 11, 12);
+        input += 1.0f;
+
+        if (IsKeyTrigger(VK_UP) || IsKeyRelease(VK_DOWN))
+        {
+            m_moveSE = SoundManager::GetInstance().StartPressHoldSE("Main", 10, 11, 12);
+        }
+        else
+        {
+            SoundManager::GetInstance().UpdatePressHoldSE(m_moveSE, m_deltaTime);
+        }
     }
-    else if (IsKeyPress(VK_DOWN) && !IsKeyPress(VK_UP))
+    else if (down && !up)
     {
         input -= 1.0f;
 
-        SoundManager::GetInstance().UpdatePressHoldSE(m_moveSE, m_deltaTime);
+        if (IsKeyTrigger(VK_DOWN) || IsKeyRelease(VK_UP))
+        {
+            m_moveSE = SoundManager::GetInstance().StartPressHoldSE("Main", 10, 11, 12);
+        }
+        else
+        {
+            SoundManager::GetInstance().UpdatePressHoldSE(m_moveSE, m_deltaTime);
+        }
     }
-    else if (IsKeyRelease(VK_DOWN) && !IsKeyPress(VK_UP))
+    else
     {
+        // 両方押されている、または両方離されている
         SoundManager::GetInstance().StopPressHoldSE(m_moveSE);
+        input = 0.0f;
     }
-
-    //両方押されている場合はSEを止める
-    if (IsKeyPress(VK_DOWN) && IsKeyPress(VK_UP))
-    {
-        SoundManager::GetInstance().StopPressHoldSE(m_moveSE);
-    }
-
 
     if (m_pGamePad && m_pGamePad->IsPressed(GamePad::Button_LS))
     {
