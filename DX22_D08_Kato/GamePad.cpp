@@ -1,325 +1,317 @@
 #include "GamePad.h"
-#include <cmath>
 
-//コンストラクタ
+// コンストラクタ
 GamePad::GamePad()
-	: m_pDirectInput(nullptr)
-	, m_pDevice(nullptr)
-	, m_hWnd(nullptr)
-	, m_state{}
-	, m_oldState{}
+    : m_pDirectInput(nullptr)
+    , m_pDevice(nullptr)
+    , m_hWnd(nullptr)
+    , m_state{}
+    , m_oldState{}
+    , m_retryCount(0)
 {
 }
 
-//デストラクタ
+// デストラクタ
 GamePad::~GamePad()
 {
     Release();
 }
 
-//初期化処理
+// シングルトンインスタンス取得
+GamePad& GamePad::GetInstance()
+{
+    static GamePad instance;
+    return instance;
+}
+
+// 初期化処理
 bool GamePad::Initialize(HINSTANCE hInstance, HWND hWnd)
 {
-	//ウィンドウハンドルを保存
     m_hWnd = hWnd;
 
-    //DirectInputの初期化
-   HRESULT hr = DirectInput8Create(
-	   hInstance,                //アプリケーションのインスタンスハンドル
-	   DIRECTINPUT_VERSION,      //DirectInputのバージョン
-	   IID_IDirectInput8,        //DirectInput8のインターフェースID
-	   (void**)&m_pDirectInput,  //DirectInput8のインターフェースポインタ
-	   nullptr                   //COMの所有権を持たない
+    HRESULT hr = DirectInput8Create(
+        hInstance,
+        DIRECTINPUT_VERSION,
+        IID_IDirectInput8,
+        (void**)&m_pDirectInput,
+        nullptr
     );
 
-   if (FAILED(hr)) {
-
-       return false;
-   }
-
-   //接続されているゲームパッドの列挙
-   hr = m_pDirectInput->EnumDevices(DI8DEVCLASS_GAMECTRL, EnumGamePadCallBack, this, DIEDFL_ATTACHEDONLY);
-
-   //ゲームパッドが見つからなかった場合は初期化失敗
-   if (FAILED(hr) || !m_pDevice) {
-
-        Release();
+    if (FAILED(hr))
         return false;
-   }
 
+    // ゲームパッド検索
+    FindDevice();
+
+    // ゲームパッドがなくても初期化成功とする
     return true;
 }
 
-//ゲームパッドの列挙コールバック関数
-BOOL CALLBACK GamePad::EnumGamePadCallBack(const DIDEVICEINSTANCE *instance, VOID *context)
+// ゲームパッド検索
+bool GamePad::FindDevice()
 {
-	//GamePadクラスのインスタンスを取得
-   GamePad* gamePad = static_cast<GamePad*>(context);
+    if (m_pDirectInput == nullptr || m_pDevice != nullptr)
+        return false;
 
-   //ゲームパッドのデバイスを作成するためのポインタ
-   IDirectInputDevice8* device = nullptr;
+    HRESULT hr = m_pDirectInput->EnumDevices(
+        DI8DEVCLASS_GAMECTRL,
+        EnumGamePadCallBack,
+        this,
+        DIEDFL_ATTACHEDONLY
+    );
 
-   //列挙されたゲームパッドのデバイスを作成
-   HRESULT hr = gamePad->m_pDirectInput->CreateDevice(instance->guidInstance, &device, nullptr);
-
-   //デバイスの作成に失敗した場合は次のゲームパッドを列挙
-   if (FAILED(hr)) {
-
-       return DIENUM_CONTINUE;
-   }
-
-   //入力データの形式を設定
-   //DIJOYSTATE2形式で入力情報を取得できるようにする
-   hr = device->SetDataFormat(&c_dfDIJoystick2);
-
-   //入力データの形式の設定に失敗した場合は次のゲームパッドを列挙
-   if (FAILED(hr)) {
-
-       device->Release();
-       return DIENUM_CONTINUE;
-   }
-
-   //DirectInputの協調レベルを設定
-   hr = device->SetCooperativeLevel(gamePad->m_hWnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
-
-   //協調レベルの設定に失敗した場合は次のゲームパッドを列挙
-   if (FAILED(hr)) {
-
-       device->Release();
-       return DIENUM_CONTINUE;
-   }
-
-   //使用するゲームパッドを保存
-   gamePad->m_pDevice = device;
-
-   //ゲームパッドの入力取得開始
-   gamePad->m_pDevice->Acquire();
-
-   //最初に取得できたゲームパッドを使用
-   //これ以上の列挙を行わない
-   return DIENUM_STOP;
+    return SUCCEEDED(hr) && m_pDevice != nullptr;
 }
 
-//更新処理
+// デバイス列挙コールバック
+BOOL CALLBACK GamePad::EnumGamePadCallBack(
+    const DIDEVICEINSTANCE* instance,
+    VOID* context
+)
+{
+    GamePad* gamePad = static_cast<GamePad*>(context);
+
+    IDirectInputDevice8* pDevice = nullptr;
+
+    HRESULT hr = gamePad->m_pDirectInput->CreateDevice(
+        instance->guidInstance,
+        &pDevice,
+        nullptr
+    );
+
+    if (FAILED(hr))
+        return DIENUM_CONTINUE;
+
+    // データ形式の設定
+    hr = pDevice->SetDataFormat(&c_dfDIJoystick2);
+
+    if (FAILED(hr))
+    {
+        pDevice->Release();
+        return DIENUM_CONTINUE;
+    }
+
+    // 協調レベルの設定
+    hr = pDevice->SetCooperativeLevel(
+        gamePad->m_hWnd,
+        DISCL_FOREGROUND | DISCL_NONEXCLUSIVE
+    );
+
+    if (FAILED(hr))
+    {
+        pDevice->Release();
+        return DIENUM_CONTINUE;
+    }
+
+    gamePad->m_pDevice = pDevice;
+
+    // 入力取得開始
+    gamePad->m_pDevice->Acquire();
+
+    return DIENUM_STOP;
+}
+
+// 更新処理
 void GamePad::Update()
 {
-    //ゲームパッドが存在しない場合は何もしない
-    if (!m_pDevice) {
+    // 前フレームの状態を保存
+    m_oldState = m_state;
+
+    // ゲームパッドが接続されていない場合
+    if (m_pDevice == nullptr)
+    {
+        ZeroMemory(&m_state, sizeof(m_state));
+        ZeroMemory(&m_oldState, sizeof(m_oldState));
+
+        m_retryCount++;
+
+        // 約30フレームごとに再検索
+        if (m_retryCount >= 30)
+        {
+            m_retryCount = 0;
+            FindDevice();
+        }
 
         return;
     }
 
-	m_oldState = m_state;  //前フレームの入力状態を保存
-
-    //ゲームパッドの状態を更新  
     HRESULT hr = m_pDevice->Poll();
 
-	//更新に失敗した場合は再取得を試みる
-    if (FAILED(hr)) {
-
-		//ゲームパッドの取得を試みる
+    if (FAILED(hr))
+    {
         hr = m_pDevice->Acquire();
 
-		//再取得に失敗した場合は更新を諦める
-        if (FAILED(hr)) {
-
-            return;
-        }
-
-        //再取得後にもう一度更新
-        hr = m_pDevice->Poll();
-
-		//更新に失敗した場合は更新を諦める
-        if (FAILED(hr)) {
-
-            return;
-        }
+        if (SUCCEEDED(hr))
+            hr = m_pDevice->Poll();
     }
 
-    //入力データを取得
-    hr = m_pDevice->GetDeviceState(sizeof(DIJOYSTATE2), &m_state);
-
-	//入力データの取得に失敗した場合は入力状態を初期化
-    if (FAILED(hr)) {
-    
-        ZeroMemory(&m_state, sizeof(m_state));
-    }
-}
-
-//指定したボタンが押されているか
-bool GamePad::IsPressed(int button) const
-{
-    //ボタン番号が範囲外の場合は押されていないとみなす
-    if (button < 0 || button >= 128)
-        return false;
-
-    //ボタンの状態を判定
-    return       (m_oldState.rgbButtons[button] & 0x80) && (m_state.rgbButtons[button] & 0x80);
-}
-
-//指定したボタンが押された瞬間か
-bool GamePad::IsTrigger(int button) const
-{
-
-	//ボタン番号が範囲外の場合は押されていないとみなす
-    if (button < 0 || button >= 128)
-        return false;
-    
-	//ボタンの状態を判定
-	return       !(m_oldState.rgbButtons[button] & 0x80) && (m_state.rgbButtons[button] & 0x80);
-}
-
-//指定したボタンが離された瞬間か
-bool GamePad::IsRelease(int button) const
-{
-	//ボタン番号が範囲外の場合は押されていないとみなす
-    if (button < 0 || button >= 128)
-		return false;
-
-	//ボタンの状態を判定
-	return    (m_oldState.rgbButtons[button] & 0x80) && !(m_state.rgbButtons[button] & 0x80);
-}
-
-/**
-* @brief    左スティックのX軸の入力値を取得
-* @return   LONG デッドゾーン処理後のX軸入力値
-*/
-LONG GamePad::GetLeftStickX() const
-{
-    // ゲームパッド未接続時
-    if (!m_pDevice)
-        return 0;
-
-    // 入力値の中心を0にする
-    LONG x = m_state.lX - 32767;
-    LONG y = m_state.lY - 32767;
-
-    // デッドゾーン処理
-    ApplyDeadZone(x, y);
-
-    return x;
-}
-
-/**
-* @brief    左スティックのY軸の入力値を取得
-* @return   LONG デッドゾーン処理後のY軸入力値
-*/
-LONG GamePad::GetLeftStickY() const
-{
-    // ゲームパッド未接続時
-    if (!m_pDevice)
-        return 0;
-
-    // 入力値の中心を0にする
-    LONG x = m_state.lX - 32767;
-    LONG y = m_state.lY - 32767;
-
-    // デッドゾーン処理
-    ApplyDeadZone(x, y);
-
-    return y;
-}
-
-/**
-* @brief    右スティックのX軸の入力値を取得
-* @return   LONG デッドゾーン処理後のX軸入力値
-*/
-LONG GamePad::GetRightStickX() const
-{
-    if (!m_pDevice)
-        return 0;
-
-    LONG x = 0;
-    LONG y = 0;
-
-    // 右スティックの入力値を取得
-    if (m_state.lRx == 0)
-    {
-        x = m_state.lZ - 32767;
-    }
-
-    if (m_state.lRy == 0)
-    {
-        y = m_state.lRz - 32767;
-    }
-
-    // デッドゾーン処理
-    ApplyDeadZone(x, y);
-
-    return x;
-}
-
-/**
-* @brief    右スティックのY軸の入力値を取得
-* @return   LONG デッドゾーン処理後のY軸入力値
-*/
-LONG GamePad::GetRightStickY() const
-{
-    if (!m_pDevice)
-        return 0;
-
-    LONG x = 0;
-    LONG y = 0;
-
-    // 右スティックの入力値を取得
-    if (m_state.lRx == 0)
-    {
-        x = m_state.lZ - 32767;
-    }
-
-    if (m_state.lRy == 0)
-    {
-        y = m_state.lRz - 32767;
-    }
-
-    // デッドゾーン処理
-    ApplyDeadZone(x, y);
-
-    return y;
-}
-
-//解放処理
-void GamePad::Release()
-{
-	//ゲームパッドのデバイスを解放
-    if (m_pDevice)
+    // 入力取得失敗
+    if (FAILED(hr))
     {
         m_pDevice->Unacquire();
         m_pDevice->Release();
         m_pDevice = nullptr;
-	}
 
-	//DirectInputの解放
-    if (m_pDirectInput)
+        ZeroMemory(&m_state, sizeof(m_state));
+        ZeroMemory(&m_oldState, sizeof(m_oldState));
+        return;
+    }
+
+    // 入力状態取得
+    hr = m_pDevice->GetDeviceState(
+        sizeof(DIJOYSTATE2),
+        &m_state
+    );
+
+    if (FAILED(hr))
+    {
+        m_pDevice->Unacquire();
+        m_pDevice->Release();
+        m_pDevice = nullptr;
+
+        ZeroMemory(&m_state, sizeof(m_state));
+        ZeroMemory(&m_oldState, sizeof(m_oldState));
+    }
+}
+
+// 解放処理
+void GamePad::Release()
+{
+    if (m_pDevice != nullptr)
+    {
+        m_pDevice->Unacquire();
+        m_pDevice->Release();
+        m_pDevice = nullptr;
+    }
+
+    if (m_pDirectInput != nullptr)
     {
         m_pDirectInput->Release();
         m_pDirectInput = nullptr;
     }
 
-	//ウィンドウハンドルを初期化 
     m_hWnd = nullptr;
-        
-	//入力状態を初期化
+
     ZeroMemory(&m_state, sizeof(m_state));
+    ZeroMemory(&m_oldState, sizeof(m_oldState));
+
+    m_retryCount = 0;
 }
 
-/**
-* @brief    スティックのデッドゾーン処理
-* @param    x X軸の入力値
-* @param    y Y軸の入力値
-*/
+// ボタンが押されているか
+bool GamePad::IsPressed(int button) const
+{
+    if (m_pDevice == nullptr)
+    {
+        return false;
+    }
+
+    if (button < 0 || button >= 128)
+        return false;
+
+    return (m_state.rgbButtons[button] & 0x80) != 0;
+}
+
+// ボタンが押された瞬間か
+bool GamePad::IsTrigger(int button) const
+{
+    if (m_pDevice == nullptr)
+    {
+        return false;
+    }
+
+    if (button < 0 || button >= 128)
+        return false;
+
+    return !(m_oldState.rgbButtons[button] & 0x80) &&
+        (m_state.rgbButtons[button] & 0x80);
+}
+
+// ボタンが離された瞬間か
+bool GamePad::IsRelease(int button) const
+{
+    if (m_pDevice == nullptr)
+    {
+        return false;
+    }
+
+    if (button < 0 || button >= 128)
+        return false;
+
+    return (m_oldState.rgbButtons[button] & 0x80) &&
+        !(m_state.rgbButtons[button] & 0x80);
+}
+
+// デッドゾーン処理
 void GamePad::ApplyDeadZone(LONG& x, LONG& y) const
 {
-    // スティックの入力の大きさを計算
-    float fx = static_cast<float>(x);
-    float fy = static_cast<float>(y);
-
-    float length = std::sqrt(fx * fx + fy * fy);
-
-    // デッドゾーン内なら入力を無効化
-    if (length <= DEAD_ZONE)
-    {
+    if (abs(x) < DEAD_ZONE)
         x = 0;
+
+    if (abs(y) < DEAD_ZONE)
         y = 0;
+}
+
+// 左スティックX軸
+LONG GamePad::GetLeftStickX() const
+{
+    if (m_pDevice == nullptr)
+    {
+        return false;
     }
+
+    LONG x = m_state.lX;
+    LONG y = m_state.lY;
+
+    ApplyDeadZone(x, y);
+
+    return x;
+}
+
+// 左スティックY軸
+LONG GamePad::GetLeftStickY() const
+{
+    if (m_pDevice == nullptr)
+    {
+        return false;
+    }
+
+    LONG x = m_state.lX;
+    LONG y = m_state.lY;
+
+    ApplyDeadZone(x, y);
+
+    return y;
+}
+
+// 右スティックX軸
+LONG GamePad::GetRightStickX() const
+{
+    if (m_pDevice == nullptr)
+    {
+        return false;
+    }
+
+    LONG x = m_state.lRx;
+    LONG y = m_state.lRy;
+
+    ApplyDeadZone(x, y);
+
+    return x;
+}
+
+// 右スティックY軸
+LONG GamePad::GetRightStickY() const
+{
+    if (m_pDevice == nullptr)
+    {
+        return false;
+    }
+
+    LONG x = m_state.lRx;
+    LONG y = m_state.lRy;
+
+    ApplyDeadZone(x, y);
+
+    return y;
 }

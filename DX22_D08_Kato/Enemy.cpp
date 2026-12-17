@@ -20,9 +20,25 @@ Enemy::Enemy()
 
     m_pModel = new Model();
 
-    if (!m_pModel->Load("Assets/Model/Enemy/Enemy_3.0.fbx", 1.0f, Model::ZFlip))
+    if (!m_pModel->Load("Assets/Model/Enemy/Enemy_4.0.fbx", 1.0f, Model::ZFlip))
     {
         MessageBox(NULL, "error", "Enemy model failed", MB_OK);
+    }
+
+    // テクスチャを直接読み込む
+    m_pEnemyTexture = new Texture();
+
+    if (FAILED(m_pEnemyTexture->Create("Assets/Model/Enemy/Enemy_texture_3.png")))
+    {
+        MessageBoxA(
+            NULL,
+            "Enemy Texture Load Error",
+            "Error",
+            MB_OK
+        );
+
+        delete m_pEnemyTexture;
+        m_pEnemyTexture = nullptr;
     }
 }
 
@@ -33,6 +49,10 @@ Enemy::~Enemy()
         delete m_pModel;
         m_pModel = nullptr;
     }
+
+    delete m_pEnemyTexture;
+    m_pEnemyTexture = nullptr;
+
 }
 
 void Enemy::Update()
@@ -149,8 +169,29 @@ void Enemy::Draw()
         const Model::Mesh* mesh =
             m_pModel->GetMesh(i);
 
-        Model::Material material =
-            *m_pModel->GetMaterial(mesh->materialID);
+        if (mesh == nullptr)
+            continue;
+
+        const Model::Material* src =
+            m_pModel->GetMaterial(mesh->materialID);
+
+        if (src == nullptr)
+            continue;
+
+        Model::Material material = *src;
+
+        // テクスチャを上書き
+        if (m_pEnemyTexture != nullptr)
+        {
+            material.pTexture = m_pEnemyTexture;
+        }
+
+        // モデルが暗くなるのを防ぐ
+        material.diffuse =
+            XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f);
+
+        material.ambient =
+            XMFLOAT4(0.7f, 0.7f, 0.7f, 1.0f);
 
         ShaderList::SetMaterial(material);
 

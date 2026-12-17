@@ -17,12 +17,15 @@
 #include "CameraFollow.h"
 
 #include <cmath>
-
+#include"Input.h"
 CameraFollow::CameraFollow()
     : m_pPlayer(nullptr)
     , m_distance(4.0f)
     , m_height(2.0f)
     , m_direction(0.0f, 0.0f, 1.0f)
+    ,m_radXZ(0.0f)
+    ,m_radY(0.0f)
+    ,radius(0.0f)
     ,m_isDown(false)
 {
 }
@@ -62,6 +65,8 @@ void CameraFollow::Update()
     {
 
     case false:
+        m_radXZ = 0.0f;  // 追加
+        m_height = 2.0f;
         m_height = 2.0f;
         // 移動している場合のみ方向を更新
         if (length > 0.0001f)
@@ -130,6 +135,8 @@ void CameraFollow::Update()
 
             // プレイヤーを見る
             m_look = pos;
+
+            
             // =========================================
             // ヒットストップ中のカメラシェイク
             // =========================================
@@ -164,6 +171,7 @@ void CameraFollow::Update()
                 m_look.x += rightX * shakeX;
                 m_look.y += shakeY;
                 m_look.z += rightZ * shakeX;
+              
             }
         }
         break;
@@ -181,18 +189,44 @@ void CameraFollow::Update()
             m_isDown = false;
             m_distance = 4.0f;
         }
-        if (m_pPlayer->IsFlying())
-        {
+      
                 
             m_distance = 14.0f;
             m_height = 10.0f;
        
 
            
-            // プレイヤーの後ろにカメラを配置
-            m_pos.x = pos.x - m_direction.x * m_distance;
+            // カメラの回転速度
+            const float rotateSpeed = 0.03f;
+
+            // Aキーで左回転
+            if (IsKeyPress('A'))
+            {
+                m_radXZ += rotateSpeed;
+            }
+
+            // Dキーで右回転
+            if (IsKeyPress('D'))
+            {
+                m_radXZ -= rotateSpeed;
+            }
+
+            // プレイヤーの進行方向の角度を取得
+            float baseRad = atan2f(
+                m_direction.x,
+                m_direction.z
+            );
+
+
+          
+
+            // 進行方向にカメラの回転角度を加える
+            float rad = baseRad + m_radXZ;
+
+            // カメラの座標を計算
+            m_pos.x = pos.x - sinf(rad) * m_distance;
             m_pos.y = pos.y + m_height;
-            m_pos.z = pos.z - m_direction.z * m_distance;
+            m_pos.z = pos.z - cosf(rad) * m_distance;
 
             // プレイヤーを見る
             m_look = pos;
@@ -218,8 +252,8 @@ void CameraFollow::Update()
                 float shakeY = cosf(t * 53.0f) * power * 0.7f;
 
                 // カメラから見た右方向
-                float rightX = m_direction.z;
-                float rightZ = -m_direction.x;
+                float rightX = cosf(rad);
+                float rightZ = -sinf(rad);
 
                 // カメラ位置を揺らす
                 m_pos.x += rightX * shakeX;
@@ -231,7 +265,6 @@ void CameraFollow::Update()
                 m_look.y += shakeY;
                 m_look.z += rightZ * shakeX;
             }
-        }
         break;
     }
 }

@@ -8,6 +8,7 @@
 #include "Defines.h"
 #include "ShaderList.h"
 #include "SoundManager.h"
+#include "GamePad.h"
 //テスト
 //--- グローバル変数
 Scene* g_pScene;
@@ -26,6 +27,7 @@ HRESULT Init(HWND hWnd, UINT width, UINT height)
 	ShaderList::Init();
 
 	SoundManager::GetInstance().Initialize("sounds/acf/HEW.acf");
+	GamePad::GetInstance().Initialize(GetModuleHandle(nullptr), GetActiveWindow());
 
 	// シーン
 	g_pScene = new SceneGame();
@@ -37,6 +39,7 @@ void Uninit()
 {
 	if (g_pScene) delete g_pScene;
 
+	GamePad::GetInstance().Release();
 	SoundManager::GetInstance().Finalize();
 
 	ShaderList::Uninit();
@@ -49,6 +52,7 @@ void Uninit()
 void Update()
 {
 	UpdateInput();
+	GamePad::GetInstance().Update();
 	SoundManager::GetInstance().Update();
 	g_pScene->RootUpdate();
 }

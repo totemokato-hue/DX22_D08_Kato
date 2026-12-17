@@ -55,7 +55,6 @@ SceneManeger::SceneManeger()
 	, pUIDepthState(nullptr)
 	, m_pWall(nullptr)
 	, m_pEnemy(nullptr)
-	, m_pGamePad(nullptr)
 	, m_aCamera(nullptr)
 	, m_timeMeter(nullptr)
 	, m_AnimeStep(true)
@@ -76,6 +75,8 @@ SceneManeger::SceneManeger()
 	,SelectNumber(1)
 	, m_pDebris(nullptr)
 	, m_waitDebris(false)
+	,m_debrisCreated(false)
+	,DrawContoller(false)
 {
 }
 
@@ -431,6 +432,17 @@ void SceneManeger::InitManeger()
 	m_GameOverUI = new GameOverUI;
 
 	//==================================================
+	// 操作説明UIの生成
+	//==================================================
+	m_pControlGuide = new ControlGuide();
+
+	// 表示位置
+	m_pControlGuide->SetPos(650.0f,400.0f);
+
+	// 表示サイズ
+	m_pControlGuide->SetSize(500.0f, 300.0f);
+
+	//==================================================
 	// 風ギミック
 	//==================================================
 	m_pWindSystem = new Wind;
@@ -443,6 +455,11 @@ void SceneManeger::InitManeger()
 	//==================================================
 	m_pWind = new WindUI;
 	m_pWind->SetWind(m_pWindSystem);
+
+	//==================================================
+	//	サウンドの読み込みとBGM再生
+	//==================================================
+
 	SoundManager::GetInstance().LoadAcb("Main", "sounds/acb/SceneGameCueSheet.acb", "sounds/acb/SceneGameCueSheet.awb");
 	SoundManager::GetInstance().SetCategoryVolume("BGM", 0.2f);
 	SoundManager::GetInstance().PlayBGM("Main", "GameBGM", 1000);
@@ -453,6 +470,9 @@ void SceneManeger::InitManeger()
 // デストラクタ(実質)
 void SceneManeger::Destructor()
 {
+	//==================================================
+	// BGMの停止とサウンドの解放
+	//==================================================
 	SoundManager::GetInstance().StopBGM();
 	SoundManager::GetInstance().UnloadAcb("Main");
 
@@ -590,6 +610,12 @@ void SceneManeger::Destructor()
 	}
 
 	//==================================================
+	// 操作説明UI
+	//==================================================
+	delete m_pControlGuide;
+	m_pControlGuide = nullptr;
+
+	//==================================================
 	// アニメーションカメラ
 	//==================================================
 	if (m_aCamera)
@@ -672,12 +698,24 @@ void SceneManeger::UpdateManeger()
 			RestartGame();
 		}
 	}
+	if (GamePad::GetInstance().IsTrigger(GamePad::Button_B))
+	{
+		RestartGame();
+	}
 	
 	m_prevTime = m_currentTime;
 	m_currentTime = timeGetTime();
 	m_deltaTime = (m_currentTime - m_prevTime) / 1000;
 	m_pHitStop->Update(m_deltaTime);
 
+	if (DrawContoller == false && IsKeyTrigger(VK_TAB))
+	{
+		DrawContoller = true;
+	}
+	else if (DrawContoller == true && IsKeyTrigger(VK_TAB))
+	{
+		DrawContoller = false;
+	}
 	// 破片の演出中
 	if (m_waitDebris)
 	{
@@ -685,7 +723,12 @@ void SceneManeger::UpdateManeger()
 		if (m_pDebris->UpdateDebris())
 		{
 			m_waitDebris = false;
-
+			// Replay中はカメラの操作を許可
+			if (m_replay)
+			{
+				m_pCamera = m_pFollowCamera;
+				m_pCamera->Update();
+			}
 			// リザルトシーンへ移行
 			if (!m_replay)
 			{
@@ -773,7 +816,11 @@ void SceneManeger::UpdateManeger()
 						m_pGameManager->Reset();
 						ChangeScene(SceneType::SCENE_REPLAY);
 
+						m_pEnemy->Reset();
 
+						// 追加
+						m_waitDebris = false;
+						m_debrisCreated = false;
 						m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
 						m_pEnemy->Reset();
 
@@ -806,7 +853,10 @@ void SceneManeger::UpdateManeger()
 					m_pGameManager->Reset();
 					ChangeScene(SceneType::SCENE_REPLAY);
 
+					m_pEnemy->Reset();
 
+					m_waitDebris = false;
+					m_debrisCreated = false;
 					m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
 					m_replay = true;
 					
@@ -823,10 +873,17 @@ void SceneManeger::UpdateManeger()
 				// 既存のゲーム更新処理へ進む
 				break;
 			case SceneType::SCENE_REPLAY:
+
+				
+
 				if (IsKeyTrigger('R'))
 				{
 					m_pGameManager->Reset();
+					m_pEnemy->Reset();
 
+					// 破片の生成状態をリセット
+					m_waitDebris = false;
+					m_debrisCreated = false;
 					m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
 					m_pEnemy->Reset();
 
@@ -1021,7 +1078,7 @@ void SceneManeger::UpdateManeger()
 			}
 
 			//＝＝＝ゲームオーバー判定＝＝＝
-			if (pHit == true && eAlive == true && !m_waitDebris)
+			if (pHit == true && eAlive == true && !m_waitDebris && !m_debrisCreated)
 			{
 				m_pDebris->DebrisCreate(m_pPlayer->GetHitPos());
 				m_pGameManager->GameOver();
@@ -1029,6 +1086,9 @@ void SceneManeger::UpdateManeger()
 
 				// 破片の演出終了待ちを開始
 				m_waitDebris = true;
+
+				// 破片生成済み
+				m_debrisCreated = true;
 			}
 			
 
@@ -1036,18 +1096,10 @@ void SceneManeger::UpdateManeger()
 			// ゲームクリア・ゲームオーバー判定
 			GameState state = m_pGameManager->GetGameState();
 
-			if (state == GameState::CLEAR ||
-				(state == GameState::OVER && !m_waitDebris))
+			if (!m_replay && (state == GameState::CLEAR ||
+				(state == GameState::OVER && !m_waitDebris)))
 			{
-				if (!m_replay)
-				{
 					ChangeScene(SceneType::SCENE_RESULT);
-				}
-				else
-				{
-					ChangeScene(SceneType::SCENE_REPLAY);
-				}
-
 				return;
 			}
 		}
@@ -1229,7 +1281,8 @@ void SceneManeger::DrawManeger()
 		m_pEnemy->Draw();
 	}
 
-	if (!m_replay)
+	if (!m_replay &&
+		m_sceneType == SceneType::SCENE_RESULT)
 	{
 		if (GameClear == true)
 		{
@@ -1250,9 +1303,7 @@ void SceneManeger::DrawManeger()
 				m_GameClearUI->Draw_4();
 			}
 		}
-		if (m_pHit == true &&
-			GameClear == false &&
-			!m_waitDebris)
+		if (GameClear == false && !m_waitDebris)
 		{
 			if (SelectNumber == 1)
 			{
@@ -1266,6 +1317,14 @@ void SceneManeger::DrawManeger()
 			{
 				m_GameOverUI->Draw_3();
 			}
+		}
+	}
+	if (DrawContoller == true)
+	{
+		// 操作説明UIの描画
+		if (m_pControlGuide)
+		{
+			m_pControlGuide->Draw();
 		}
 	}
 	// 3D描画後にUIを表示
@@ -1360,6 +1419,8 @@ void SceneManeger::UIDraw()
 	}
 	//--------------------------------------------------
 
+	
+
 	// 元の設定に戻す
 	context->OMSetDepthStencilState(
 		oldState,
@@ -1373,6 +1434,10 @@ void SceneManeger::UIDraw()
 // リスタート
 void SceneManeger::RestartGame()
 {
+	// 破片生成状態のリセット
+	m_waitDebris = false;
+	m_debrisCreated = false;
+
 	SelectNumber = 1;
 	//クリア状態リセット
 	GameClear = false;
