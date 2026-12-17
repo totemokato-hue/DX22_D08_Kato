@@ -8,6 +8,7 @@
 #include"SkyBox.h"
 #include"WindUI.h"
 #include "Wind.h"
+#include "ControlGuide.h"
 
 //＝＝＝前方宣言＝＝＝
 class GameManager;
@@ -109,6 +110,7 @@ private:
 	WindUI* m_pWind;								//風UI
 	Wind* m_pWindSystem = nullptr;					// 風の管理
 	CDebris* m_pDebris;								//破片
+	ControlGuide* m_pControlGuide = nullptr;		// 操作説明UI
 	bool m_AnimeStep;								// 開始演出のフラグ
 	int m_cameraPattern = 1;						// カメラ演出パターン
 	float m_currentTime;                            //現在の時間
@@ -116,8 +118,8 @@ private:
 	float m_deltaTime;                              //経過時間
 	bool GameClear;									//ゲームがクリアされているかどうか
 	bool m_replay;									//リプレイフラグ
-	bool m_waitDebris;						// 破片演出の終了待ち
-	
+	bool m_waitDebris;								// 破片演出の終了待ち
+
 	int SelectNumber;								//ゲームクリアセレクト
 	//==================================================
 	// メンバ関数
