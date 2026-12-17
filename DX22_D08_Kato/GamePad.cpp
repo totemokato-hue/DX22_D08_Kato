@@ -326,6 +326,35 @@ bool GamePad::IsDPadTrigger(DPad direction) const
     return !oldPressed && currentPressed;
 }
 
+//==== 十字キーが押されているか ====
+bool GamePad::IsDPadPressed(DPad direction) const
+{
+    if (!m_pDevice) return false;
+
+    DWORD pov = m_state.rgdwPOV[0];
+
+    // 十字キーが押されていない
+    if (pov == 0xFFFFFFFF)
+        return false;
+
+    switch (direction)
+    {
+    case DPad_Up:
+        return pov == 0 || pov == 4500 || pov == 31500;
+
+    case DPad_Down:
+        return pov == 18000 || pov == 13500 || pov == 22500;
+
+    case DPad_Left:
+        return pov == 27000 || pov == 22500 || pov == 31500;
+
+    case DPad_Right:
+        return pov == 9000 || pov == 4500 || pov == 13500;
+    }
+
+    return false;
+}
+
 //==== スティックのデッドゾーン処理 ====
 void GamePad::ApplyDeadZone(LONG& x, LONG& y) const
 {

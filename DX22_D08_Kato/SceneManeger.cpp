@@ -700,8 +700,6 @@ void SceneManeger::UpdateManeger()
 		}
 	}
 
-
-
 	if (GamePad::GetInstance().IsTrigger(GamePad::Button_B))
 	{
 		RestartGame();
@@ -816,6 +814,14 @@ void SceneManeger::UpdateManeger()
 						SelectNumber += 1;
 					}
 				}
+				if (GameClear == true && GamePad::GetInstance().IsDPadTrigger(GamePad::DPad_Down))
+				{
+					if (SelectNumber < 4)
+					{
+						SelectNumber += 1;
+					}
+				}
+
 				if (GameClear == true && IsKeyTrigger(VK_UP))
 				{
 					if (SelectNumber > 1)
@@ -823,6 +829,14 @@ void SceneManeger::UpdateManeger()
 						SelectNumber -= 1;
 					}
 				}
+				if (GameClear == true && GamePad::GetInstance().IsDPadTrigger(GamePad::DPad_Up))
+				{
+					if (SelectNumber > 1)
+					{
+						SelectNumber -= 1;
+					}
+				}
+
 				if (GameClear == true && SelectNumber == 3 && IsKeyTrigger(VK_RETURN))
 				{
 					
@@ -840,11 +854,35 @@ void SceneManeger::UpdateManeger()
 						m_replay = true;
 					
 				}
+				if (GameClear == true && SelectNumber == 3 && GamePad::GetInstance().IsTrigger(GamePad::Button_A))
+				{
+
+					m_pGameManager->Reset();
+					ChangeScene(SceneType::SCENE_REPLAY);
+
+					m_pEnemy->Reset();
+
+					// 追加
+					m_waitDebris = false;
+					m_debrisCreated = false;
+					m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
+					m_pEnemy->Reset();
+
+					m_replay = true;
+
+				}
+
+
 				
 				if (GameClear == true && SelectNumber == 2 && IsKeyTrigger(VK_RETURN))
 				{
 					RestartGame();
 				
+				}
+				if (GameClear == true && SelectNumber == 2 && GamePad::GetInstance().IsTrigger(GamePad::Button_A))
+				{
+					RestartGame();
+
 				}
 				if (GameClear == false && IsKeyTrigger(VK_DOWN))
 				{
@@ -853,6 +891,14 @@ void SceneManeger::UpdateManeger()
 						SelectNumber += 1;
 					}
 				}
+				if (GameClear == false && GamePad::GetInstance().IsDPadTrigger(GamePad::DPad_Down))
+				{
+					if (SelectNumber < 3)
+					{
+						SelectNumber += 1;
+					}
+				}
+
 				if (GameClear == false && IsKeyTrigger(VK_UP))
 				{
 					if (SelectNumber > 1)
@@ -860,6 +906,14 @@ void SceneManeger::UpdateManeger()
 						SelectNumber -= 1;
 					}
 				}
+				if (GameClear == false && GamePad::GetInstance().IsDPadTrigger(GamePad::DPad_Up))
+				{
+					if (SelectNumber > 1)
+					{
+						SelectNumber -= 1;
+					}
+				}
+
 				if (GameClear == false && SelectNumber == 2 && IsKeyTrigger(VK_RETURN))
 				{
 
@@ -874,10 +928,30 @@ void SceneManeger::UpdateManeger()
 					m_replay = true;
 					
 				}
+				if (GameClear == false && SelectNumber == 2 && GamePad::GetInstance().IsTrigger(GamePad::Button_A))
+				{
+
+					m_pGameManager->Reset();
+					ChangeScene(SceneType::SCENE_REPLAY);
+
+					m_pEnemy->Reset();
+
+					m_waitDebris = false;
+					m_debrisCreated = false;
+					m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
+					m_replay = true;
+
+				}
+
 				if (GameClear == false && SelectNumber == 1 && IsKeyTrigger(VK_RETURN))
 				{
 					RestartGame();
 				
+				}
+				if (GameClear == false && SelectNumber == 1 && GamePad::GetInstance().IsTrigger(GamePad::Button_A))
+				{
+					RestartGame();
+
 				}
 				
 				return;
@@ -912,10 +986,20 @@ void SceneManeger::UpdateManeger()
 				if(IsKeyTrigger(VK_LEFT))	m_pPlayer->SetReplayState(Replaymovie::REPLAY_REWIND);
 				if(IsKeyTrigger(VK_RIGHT))	m_pPlayer->SetReplayState(Replaymovie::REPLAY_FASTFORWARD);
 
+				if (GamePad::GetInstance().IsDPadTrigger(GamePad::DPad_Up))	m_pPlayer->SetReplayState(Replaymovie::REPLAY_STOP);
+				if (GamePad::GetInstance().IsDPadTrigger(GamePad::DPad_Down))	m_pPlayer->SetReplayState(Replaymovie::REPLAY_PLAY);
+				if (GamePad::GetInstance().IsDPadTrigger(GamePad::DPad_Left))	m_pPlayer->SetReplayState(Replaymovie::REPLAY_REWIND);
+				if (GamePad::GetInstance().IsDPadTrigger(GamePad::DPad_Right))	m_pPlayer->SetReplayState(Replaymovie::REPLAY_FASTFORWARD);
+
+
 				if (m_pPlayer->GetReplayState() == Replaymovie::REPLAY_REWIND || m_pPlayer->GetReplayState() == Replaymovie::REPLAY_FASTFORWARD)
 				{
 					if (!(IsKeyPress(VK_LEFT) || IsKeyPress(VK_RIGHT)))
 						m_pPlayer->SetReplayState(Replaymovie::REPLAY_STOP);
+
+					if (!(GamePad::GetInstance().IsDPadPressed(GamePad::DPad_Left) || GamePad::GetInstance().IsDPadPressed(GamePad::DPad_Right)))
+						m_pPlayer->SetReplayState(Replaymovie::REPLAY_STOP);
+
 				}
 
 				break;

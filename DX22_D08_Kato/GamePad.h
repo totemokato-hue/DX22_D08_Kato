@@ -106,6 +106,7 @@ public:
 
     // 十字キー判定
     bool IsDPadTrigger(DPad direction) const;
+    bool IsDPadPressed(DPad direction) const;
 
     // スティック入力状態取得
     void GetStick(Stick stick, LONG& x, LONG& y) const;
