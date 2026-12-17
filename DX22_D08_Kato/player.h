@@ -178,6 +178,8 @@ public:
 
 	DirectX::XMFLOAT3 GetHitPos() const { return m_hitpos; }
 
+	int GetState() { return m_shotStep; }
+
 	/**
 	* @brief	移動量のゲッター
 	* @return	現在の移動量

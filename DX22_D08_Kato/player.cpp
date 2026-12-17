@@ -843,11 +843,11 @@ void Player::UpdateMove()
 	// 当たり判定の位置を更新
 	m_collision.center = m_pos;
 
-	// キーボードによるリセット
-	if (IsKeyTrigger(VK_ESCAPE))
-	{
-		Player::initialize();
-	}
+	//// キーボードによるリセット
+	//if (IsKeyTrigger(VK_ESCAPE))
+	//{
+	//	Player::initialize();
+	//}
 
 	// ゲームパッドによるリセット
 	if (m_pGamePad &&

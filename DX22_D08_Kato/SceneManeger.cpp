@@ -665,10 +665,12 @@ void SceneManeger::Destructor()
 // 更新
 void SceneManeger::UpdateManeger()
 {
-
-	if (IsKeyTrigger(VK_ESCAPE))
+	if (m_pPlayer->GetState() != 4)
 	{
-		RestartGame();
+		if (IsKeyTrigger(VK_ESCAPE))
+		{
+			RestartGame();
+		}
 	}
 	
 	m_prevTime = m_currentTime;
@@ -773,6 +775,8 @@ void SceneManeger::UpdateManeger()
 
 
 						m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
+						m_pEnemy->Reset();
+
 						m_replay = true;
 					
 				}
@@ -824,6 +828,8 @@ void SceneManeger::UpdateManeger()
 					m_pGameManager->Reset();
 
 					m_pPlayer->Replay(0.0f, 4.3f, -6.0f);
+					m_pEnemy->Reset();
+
 				}
 				if (IsKeyTrigger('T'))
 				{
