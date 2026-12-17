@@ -55,7 +55,6 @@ SceneManeger::SceneManeger()
 	, pUIDepthState(nullptr)
 	, m_pWall(nullptr)
 	, m_pEnemy(nullptr)
-	, m_pGamePad(nullptr)
 	, m_aCamera(nullptr)
 	, m_timeMeter(nullptr)
 	, m_AnimeStep(true)
@@ -455,6 +454,11 @@ void SceneManeger::InitManeger()
 	//==================================================
 	m_pWind = new WindUI;
 	m_pWind->SetWind(m_pWindSystem);
+
+	//==================================================
+	//	サウンドの読み込みとBGM再生
+	//==================================================
+
 	SoundManager::GetInstance().LoadAcb("Main", "sounds/acb/SceneGameCueSheet.acb", "sounds/acb/SceneGameCueSheet.awb");
 	SoundManager::GetInstance().SetCategoryVolume("BGM", 0.2f);
 	SoundManager::GetInstance().PlayBGM("Main", "GameBGM", 1000);
@@ -465,6 +469,9 @@ void SceneManeger::InitManeger()
 // デストラクタ(実質)
 void SceneManeger::Destructor()
 {
+	//==================================================
+	// BGMの停止とサウンドの解放
+	//==================================================
 	SoundManager::GetInstance().StopBGM();
 	SoundManager::GetInstance().UnloadAcb("Main");
 
@@ -685,6 +692,10 @@ void SceneManeger::UpdateManeger()
 {
 
 	if (IsKeyTrigger(VK_ESCAPE))
+	{
+		RestartGame();
+	}
+	if (GamePad::GetInstance().IsTrigger(GamePad::Button_B))
 	{
 		RestartGame();
 	}

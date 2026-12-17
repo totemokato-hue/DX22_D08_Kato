@@ -24,7 +24,6 @@ class CameraFollow;
 class PowerGauge;
 class Wall;
 class Enemy;
-class GamePad;
 class AnimeCamera;
 class TimeMeter;
 class HitStop;
@@ -99,7 +98,6 @@ private:
 	Enemy* m_pEnemy;								// 敵オブジェクト
 	Gimmick* m_pTrampoline[3];							//ギミック　トランポリン
 	Gimmick* m_pFireHydrant;						//ギミック　消火栓
-	GamePad* m_pGamePad;							// ゲームパッドのポインタ
 	AnimeCamera* m_aCamera;							// アニメーションカメラ
 	TimeMeter* m_timeMeter;							// タイムメーター
 	HitStop* m_pHitStop;                            //ヒットストップ
