@@ -46,7 +46,7 @@ Player::Player()
 
 	// 発射情報
 	, basePos(0.0f, 0.0f, 0.0f)
-	, m_angle(0.0f)
+	, m_angle(20.0f)
 	, m_shotPower(0.0f)
 	, m_rotateset(0.0f)
 	, m_time(0.0f)
@@ -1438,8 +1438,9 @@ void Player::DrawArrowPart(const PredictArrow& arrow, const DirectX::XMFLOAT3& s
 		};
 
 		ShaderList::SetMaterial(material);
-
+	
 		arrow.model->Draw(i);
+		
 	}
 }
 

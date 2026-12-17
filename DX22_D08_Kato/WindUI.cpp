@@ -143,15 +143,17 @@ void WindUI::Draw()
 	Sprite::SetProjection(proj);
 	// 2D表示時は深度テストを無効にする
 	SetDepthTest(DEPTH_DISABLE);
+
 	//==============================
 	// 1枚目：風のUI
 	//==============================
+
 	DirectX::XMMATRIX S =
 		DirectX::XMMatrixScaling(1.0f, -1.0f, 1.0f);
 
 	DirectX::XMMATRIX T =
 		DirectX::XMMatrixTranslation(
-			1100.0f, 70.0f, 1.0f
+			1150.0f, 70.0f, 1.0f
 		);
 	DirectX::XMMATRIX R = DirectX::XMMatrixRotationZ(DirectX::XMConvertToRadians(0.0f));
 	DirectX::XMFLOAT4X4 fmat;
@@ -190,7 +192,7 @@ void WindUI::Draw()
 
 	// 矢印の表示位置
 	T = DirectX::XMMatrixTranslation(
-		1060.0f, 60.0f, 1.0f
+		1110.0f, 60.0f, 1.0f
 	);
 
 	// 矢印の回転
@@ -233,7 +235,7 @@ void WindUI::Draw()
 	// 表示位置
 	T =
 		DirectX::XMMatrixTranslation(
-			1030.0f, 95.0f, 1.0f
+			1080.0f, 95.0f, 1.0f
 		);
 	DirectX::XMStoreFloat4x4(
 		&fmat,
@@ -265,7 +267,7 @@ void WindUI::Draw()
 	// m/sの表示
 	//===========================//
 	T = DirectX::XMMatrixTranslation(
-		1070.0f, 92.0f, 1.0f
+		1120.0f, 92.0f, 1.0f
 	);
 	DirectX::XMStoreFloat4x4(
 		&fmat,
@@ -283,7 +285,7 @@ void WindUI::Draw()
 
 		//風量の強さ表示
 		T = DirectX::XMMatrixTranslation(
-			1150.0f, 100.0f, 1.0f
+			1200.0f, 100.0f, 1.0f
 		);
 		DirectX::XMStoreFloat4x4(
 			&fmat,
@@ -299,7 +301,7 @@ void WindUI::Draw()
 		
 		//風量の強さ表示
 		T = DirectX::XMMatrixTranslation(
-			1150.0f, 77.0f, 1.0f
+			1200.0f, 77.0f, 1.0f
 		);
 		DirectX::XMStoreFloat4x4(
 			&fmat,
@@ -314,7 +316,7 @@ void WindUI::Draw()
 
 		//風量の強さ表示
 		T = DirectX::XMMatrixTranslation(
-			1150.0f, 55.0f, 1.0f
+			1200.0f, 55.0f, 1.0f
 		);
 		DirectX::XMStoreFloat4x4(
 			&fmat,
