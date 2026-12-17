@@ -691,6 +691,7 @@ void SceneManeger::Destructor()
 // 更新
 void SceneManeger::UpdateManeger()
 {
+
 	if (m_pPlayer->GetState() != 4)
 	{
 		if (IsKeyTrigger(VK_ESCAPE))
@@ -698,6 +699,9 @@ void SceneManeger::UpdateManeger()
 			RestartGame();
 		}
 	}
+
+
+
 	if (GamePad::GetInstance().IsTrigger(GamePad::Button_B))
 	{
 		RestartGame();
@@ -943,10 +947,10 @@ void SceneManeger::UpdateManeger()
 
 				//正面のトップカメラ
 			case F_CameraMode:
-				// 先にプレイヤーを更新
+				
 				m_pPlayer->Update();
 
-				// 角度調整が終了した場合
+				
 				if (!m_pPlayer->IsAngleAdjusting())
 				{
 					// 通常の射撃モードに戻す
