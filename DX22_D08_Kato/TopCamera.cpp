@@ -108,7 +108,7 @@ void TopCamera::Update()
     LONG x = 0;
     LONG y = 0;
 
-    GamePad::GetInstance().GetStick(GamePad::Stick_Left, x, y);
+    GamePad::GetInstance().GetStick(GamePad::Stick_Right, x, y);
     input -= y / 32767.0f;
 
     // ˆÚ“®“ü—Í‚ª‚ ‚é‚©”»’è

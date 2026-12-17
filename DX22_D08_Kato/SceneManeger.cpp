@@ -462,6 +462,7 @@ void SceneManeger::InitManeger()
 
 	SoundManager::GetInstance().LoadAcb("Main", "sounds/acb/SceneGameCueSheet.acb", "sounds/acb/SceneGameCueSheet.awb");
 	SoundManager::GetInstance().SetCategoryVolume("BGM", 0.2f);
+	SoundManager::GetInstance().SetCategoryVolume("SE", 0.2f);
 	SoundManager::GetInstance().PlayBGM("Main", "GameBGM", 1000);
 
 
