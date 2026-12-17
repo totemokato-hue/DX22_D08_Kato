@@ -391,15 +391,15 @@ void GamePad::GetStick(
         LONG rightX;
         LONG rightY;
 
-        if (m_state.lRx == 0)
+        //if (m_state.lRx == 0)   R2
             rightX = m_state.lZ;
-        else
-            rightX = m_state.lRx;
+       // else
+         //   rightX = m_state.lRx;
 
-        if (m_state.lRy == 0)
+        //if (m_state.lRy == 0)
             rightY = m_state.lRz;
-        else
-            rightY = m_state.lRy;
+       // else
+         //   rightY = m_state.lRy;
 
         x = rightX - 32767;
         y = rightY - 32767;
