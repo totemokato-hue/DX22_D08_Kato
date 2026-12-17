@@ -28,6 +28,7 @@ class AnimeCamera;
 class TimeMeter;
 class HitStop;
 class StageObject;
+class CDebris;
 struct ID3D11DepthStencilState;
 
 constexpr int max_object = 100;
@@ -107,6 +108,7 @@ private:
 	SkyBox* m_pSkyBox;								//スカイボックス
 	WindUI* m_pWind;								//風UI
 	Wind* m_pWindSystem = nullptr;					// 風の管理
+	CDebris* m_pDebris;								//破片
 	bool m_AnimeStep;								// 開始演出のフラグ
 	int m_cameraPattern = 1;						// カメラ演出パターン
 	float m_currentTime;                            //現在の時間
@@ -114,6 +116,7 @@ private:
 	float m_deltaTime;                              //経過時間
 	bool GameClear;									//ゲームがクリアされているかどうか
 	bool m_replay;									//リプレイフラグ
+	bool m_waitDebris;						// 破片演出の終了待ち
 	
 	int SelectNumber;								//ゲームクリアセレクト
 	//==================================================
