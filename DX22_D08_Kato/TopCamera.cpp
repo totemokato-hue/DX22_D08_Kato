@@ -10,11 +10,11 @@ TopCamera::TopCamera()
     , m_acceleration(0.01f)
     , m_maxSpeed(1.0f)
     , m_previousDirection(0)
-	, m_pGamePad(nullptr)
     ,m_moveSE{}
     ,m_currentTime(0.0f)    
     ,m_prevTime(0.0f)
     ,m_deltaTime(0.0f)
+    ,m_SE(false)
 {
 
 }
@@ -89,69 +89,49 @@ void TopCamera::Update()
     float totalLength = distances.back();
 
     //----------------------------------
-    // 3. W/Sキーによる移動
+    // 3. W/Sキー ・ 左スティック移動
     //----------------------------------
 
     float input = 0.0f;
 
-    // 前進
-    if (IsKeyPress(VK_UP))
+    //キー 前進　後退
+    if (IsKeyPress(VK_UP) && !IsKeyPress(VK_DOWN))
     {
         input += 1.0f;
     }
-
-    // 後退
-    if (IsKeyPress(VK_DOWN))
+    else if (IsKeyPress(VK_DOWN) && !IsKeyPress(VK_UP))
     {
         input -= 1.0f;
     }
- 
-    bool up = IsKeyPress(VK_UP);
-    bool down = IsKeyPress(VK_DOWN);
 
-    // 前進・後退
-    if (up && !down)
+    //スティックの入力
+    LONG x = 0;
+    LONG y = 0;
+
+    GamePad::GetInstance().GetStick(GamePad::Stick_Left, x, y);
+    input -= y / 32767.0f;
+
+    // 移動入力があるか判定
+    if (input > 0.05f || input < -0.05f)
     {
-        input += 1.0f;
-
-        if (IsKeyTrigger(VK_UP) || IsKeyRelease(VK_DOWN))
+        // 移動開始時
+        if (m_previousDirection != input && !m_SE)
         {
             m_moveSE = SoundManager::GetInstance().StartPressHoldSE("Main", 10, 11, 12);
+            m_SE = true;
         }
         else
         {
-            SoundManager::GetInstance().UpdatePressHoldSE(m_moveSE, m_deltaTime);
-        }
-    }
-    else if (down && !up)
-    {
-        input -= 1.0f;
-
-        if (IsKeyTrigger(VK_DOWN) || IsKeyRelease(VK_UP))
-        {
-            m_moveSE = SoundManager::GetInstance().StartPressHoldSE("Main", 10, 11, 12);
-        }
-        else
-        {
-            SoundManager::GetInstance().UpdatePressHoldSE(m_moveSE, m_deltaTime);
+            // 移動中
+            SoundManager::GetInstance().UpdatePressHoldSE( m_moveSE, m_deltaTime);
         }
     }
     else
     {
-        // 両方押されている、または両方離されている
+        // 移動していない場合
         SoundManager::GetInstance().StopPressHoldSE(m_moveSE);
-        input = 0.0f;
+        m_SE = false;
     }
-
-    if (m_pGamePad && m_pGamePad->IsPressed(GamePad::Button_LS))
-    {
-        input -= 1.0f;
-    }
-
-    if (m_pGamePad && m_pGamePad->IsPressed(GamePad::Button_RS))
-    {
-        input += 1.0f;
-	}
 
     // キーを離した場合
     if (input == 0)
@@ -162,8 +142,10 @@ void TopCamera::Update()
     }
     else
     {
+        int direction = (input > 0.0f) ? 1 : -1;
+
         // 移動方向が切り替わった場合
-        if (input != m_previousDirection)
+        if (direction != m_previousDirection)
         {
             // 速度をリセット
             m_currentSpeed = 0.0f;
@@ -421,7 +403,3 @@ void TopCamera::RestPathPosition()
     m_pathDistance = 0.0f;
 }
 
-void TopCamera::SetGamePad(GamePad* pGamePad)
-{
-    m_pGamePad = pGamePad;
-}

@@ -698,12 +698,14 @@ void SceneManeger::UpdateManeger()
 		{
 			RestartGame();
 		}
+
+		if (GamePad::GetInstance().IsTrigger(GamePad::Button_Start))
+		{
+			RestartGame();
+		}
+
 	}
 
-	if (GamePad::GetInstance().IsTrigger(GamePad::Button_B))
-	{
-		RestartGame();
-	}
 	
 	m_prevTime = m_currentTime;
 	m_currentTime = timeGetTime();
@@ -1006,7 +1008,7 @@ void SceneManeger::UpdateManeger()
 			}
 
 			//射撃モードとカメラモードの切り替え
-			if (IsKeyTrigger('M'))
+			if (IsKeyTrigger('M') || GamePad::GetInstance().IsTrigger(GamePad::Button_X))
 			{
 				if (m_nScene == ShotMode)
 				{

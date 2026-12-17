@@ -13,7 +13,6 @@ private:
 	float lookHeight;
 	float side;
 
-	GamePad* m_pGamePad;
 
 public:
 	//基本の処理
@@ -24,5 +23,4 @@ public:
 
 	void SetPlayer(Player* player);
 
-	void SetGamePad(GamePad* pGamePad);
 };

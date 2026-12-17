@@ -1,6 +1,7 @@
 #include "AnimationCamera.h"
 #include"SceneManeger.h"
 #include"Input.h"
+#include "GamePad.h"
 AnimeCamera::AnimeCamera()
 :m_pPlayer(nullptr),m_pEnemy(nullptr),m_radius(7.0f),m_radXZ(DirectX::XMConvertToRadians(180.0f)),height(2.0f),m_AnimeFrame(0),Anime(true),m_radY(0.3),Start(true)
 {
@@ -56,6 +57,11 @@ void AnimeCamera::PatternUpdate1()
     {
         Anime = false;
     }
+    if (GamePad::GetInstance().IsPressed(GamePad::Button_A))
+    {
+        Anime = false;
+    }
+
     // アニメーション進行度
     float t = static_cast<float>(m_AnimeFrame)
         / static_cast<float>(maxFrame - 1);
@@ -152,6 +158,11 @@ void AnimeCamera::PatternUpdate2()
     {
         Anime = false;
     }
+    if (GamePad::GetInstance().IsPressed(GamePad::Button_A))
+    {
+        Anime = false;
+    }
+
     if (Anime == true)
     {
         // 0.0～1.0の進行割合
@@ -252,6 +263,11 @@ void AnimeCamera::PatternUpdate3()
     {
         Anime = false;
     }
+    if (GamePad::GetInstance().IsPressed(GamePad::Button_A))
+    {
+        Anime = false;
+    }
+
     if (Anime == true)
     {
         // 0.0～1.0の進行割合
@@ -344,6 +360,10 @@ void AnimeCamera::PatternUpdate4()
 
     m_AnimeFrame++;
     if (IsKeyPress(VK_SPACE))
+    {
+        Anime = false;
+    }
+    if (GamePad::GetInstance().IsPressed(GamePad::Button_A))
     {
         Anime = false;
     }

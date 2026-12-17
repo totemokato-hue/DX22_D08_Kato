@@ -38,7 +38,6 @@ private:
 	float m_prevTime;
 	float m_deltaTime;
 
-	GamePad* m_pGamePad;
 
 	SoundManager::PressHoldSEState m_moveSE;
 
@@ -53,4 +52,6 @@ private:
 
 	// ‘OƒtƒŒ[ƒ€‚ÌˆÚ“®•ûŒü
 	int m_previousDirection;
+
+	bool m_SE;
 };
