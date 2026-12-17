@@ -437,10 +437,10 @@ void SceneManeger::InitManeger()
 	m_pControlGuide = new ControlGuide();
 
 	// 表示位置
-	m_pControlGuide->SetPos(210.0f,600.0f);
+	m_pControlGuide->SetPos(150.0f,150.0f);
 
 	// 表示サイズ
-	m_pControlGuide->SetSize(400.0f, 280.0f);
+	m_pControlGuide->SetSize(300.0f, 200.0f);
 
 	//==================================================
 	// 風ギミック
