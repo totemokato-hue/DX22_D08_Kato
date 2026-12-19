@@ -114,15 +114,7 @@ void GameOverUI::Draw_2()
 		DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
 		DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
 	);
-	DirectX::XMMATRIX mProj =
-		DirectX::XMMatrixOrthographicOffCenterLH(
-			0.0f,
-			1280.0f,
-			720.0f,
-			0.0f,
-			0.1f,
-			100.0f
-		);
+	DirectX::XMMATRIX mProj = DirectX::XMMatrixOrthographicOffCenterLH(0.0f,1280.0f,720.0f,0.0f,0.1f,100.0f);
 
 	// çsóÒÇì]íuÇµÇƒäiî[
 	DirectX::XMStoreFloat4x4(
