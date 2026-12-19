@@ -213,35 +213,31 @@ void PowerGauge::Draw()
 	Sprite::Draw();
 }
 
-/**
-* @brief	ゲージの表示
-*/
+
+//ゲージの表示
 void PowerGauge::DisplayOn()
 {
 	m_bGaugeDisplay = true;
 	m_bGaugeMove = true;
 }
 
-/**
-* @brief	ゲージの非表示
-*/
+
+//ゲージの非表示
+
 void PowerGauge::DisplayOff()
 {
 	m_bGaugeDisplay = false;
 }
 
-/**
-* @brief	ゲージのストップ
-*/
+//ゲージのストップ
 void PowerGauge::Stop()
 {
 	m_bGaugeMove = false;
 }
 
-/**
-* @brief	現在のゲージの取得
-* @return	float 現在のパワー
-*/
+
+//* 現在のゲージの取得
+//* @return	float 現在のパワー
 float PowerGauge::GetPower()
 {
 	return m_fPower;
