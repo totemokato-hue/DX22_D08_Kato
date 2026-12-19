@@ -145,12 +145,6 @@ public:
 	void SetCamera(Camera* pCamera);
 
 	/**
-	* @brief	ゲームパッドのセッター
-	* @param	pGamePad ゲームパッドのポインター
-	*/
-	void SetGamePad(GamePad* pGamePad);
-
-	/**
 	* @brief プレイヤーに影響する風を設定する。
 	* @param pWind 風クラスへのポインタ
 	*/
@@ -316,7 +310,6 @@ private:
 	// 外部参照
 	SceneManeger* m_Maneger;			// シーンマネージャー
 	Camera* m_pCamera;				// 追従カメラ
-	GamePad* m_pGamePad;				// ゲームパッド
 	const Wind* m_pWind = nullptr; // 風の情報
 
 

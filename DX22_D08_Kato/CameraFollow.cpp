@@ -18,6 +18,7 @@
 
 #include <cmath>
 #include"Input.h"
+#include "GamePad.h"
 CameraFollow::CameraFollow()
     : m_pPlayer(nullptr)
     , m_distance(4.0f)
@@ -207,6 +208,15 @@ void CameraFollow::Update()
 
             // DÉLÅ[Ç≈âEâÒì]
             if (IsKeyPress('D'))
+            {
+                m_radXZ -= rotateSpeed;
+            }
+
+            if (GamePad::GetInstance().IsPressed(GamePad::Button_LB))
+            {
+                m_radXZ += rotateSpeed;
+            }
+            if (GamePad::GetInstance().IsPressed(GamePad::Button_RB))
             {
                 m_radXZ -= rotateSpeed;
             }

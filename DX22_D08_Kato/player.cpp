@@ -65,7 +65,6 @@ Player::Player()
 	// 外部参照
 	, m_Maneger(nullptr)
 	, m_pCamera(nullptr)
-	, m_pGamePad(nullptr)
 	,m_Replay(false)
 {
 	m_pModel = new Model();
@@ -469,32 +468,23 @@ void Player::Replay(float x,float y,float z)
 void Player::UpdateIdle()
 {
 	if (IsKeyTrigger(VK_SPACE)) m_shotStep = SHOT_ANGLE;
-	if (m_pGamePad && m_pGamePad->IsTrigger(GamePad::Button_A)) m_shotStep = SHOT_ANGLE;
+	if (GamePad::GetInstance().IsTrigger(GamePad::Button_A)) m_shotStep = SHOT_ANGLE;
 }
 
 // 発射ステート別更新：角度調整
 void Player::UpdateAngle()
 {
-	if (m_pGamePad)
-	{
-		LONG Y = m_pGamePad->GetLeftStickY();
+	LONG x = 0;
+	LONG y = 0;
 
-		const float rotateSpeed = 3.0f / FPS;
+	GamePad::GetInstance().GetStick(GamePad::Stick_Left, x, y);
+	m_angle -= y / 32767.0f;
 
-		const LONG deadZone = 20000;  // デッドゾーンの範囲
+	if (m_angle > 90.0f)//90°以上にはならない
+		m_angle = 90.0f;
+	if (m_angle < 0.0f)//0°以下にはならない
+		m_angle = 0.0f;
 
-		if (Y > -deadZone && Y < deadZone)
-		{
-			Y = 0;
-		}
-		m_angle -= static_cast<float>(Y) * 0.0001f; // Yの値に応じて角度を更新
-
-		if (m_angle > 90.0f)//90°以上にはならない
-			m_angle = 90.0f;
-
-		if (m_angle < 0.0f)//0°以下にはならない
-			m_angle = 0.0f;
-	}
 
 		if (IsKeyTrigger(VK_SPACE))
 		{
@@ -502,20 +492,20 @@ void Player::UpdateAngle()
 			m_time = 0.0f;
 		}
 
-		if (m_pGamePad && m_pGamePad->IsTrigger(GamePad::Button_A))
+		if (GamePad::GetInstance().IsTrigger(GamePad::Button_A))
 		{
 			m_shotStep = SHOT_POWER;
 			m_time = 0.0f;
 		}
 	
 	//if (IsKeyTrigger(VK_BACK)) m_shotStep = SHOT_IDLE;
-	if (m_pGamePad && m_pGamePad->IsTrigger(GamePad::Button_B)) m_shotStep = SHOT_SHOT;
+	if (GamePad::GetInstance().IsTrigger(GamePad::Button_B)) m_shotStep = SHOT_SHOT;
 
 	if (IsKeyPress('A'))//Aキーで左に回転
 	{
 		m_rotateset -= 0.01f;
 	}
-	if (m_pGamePad && m_pGamePad->IsPressed(GamePad::Button_LB))
+	if (GamePad::GetInstance().IsPressed(GamePad::Button_LB))
 	{
 		m_rotateset -= 0.01f;
 	}
@@ -524,7 +514,7 @@ void Player::UpdateAngle()
 	{
 		m_rotateset += 0.01f;
 	}
-	if (m_pGamePad && m_pGamePad->IsPressed(GamePad::Button_RB))
+	if (GamePad::GetInstance().IsPressed(GamePad::Button_RB))
 	{
 		m_rotateset += 0.01f;
 	}
@@ -543,9 +533,9 @@ void Player::UpdateAngle()
 			m_angle = 0.0f;
 	}
 
-	if (m_pGamePad && !IsKeyPress('A') && !IsKeyPress('D')  )
+	if (!IsKeyPress('A') && !IsKeyPress('D')  )
 	{
-		if (!m_pGamePad->IsPressed(GamePad::Button_LB) && !m_pGamePad->IsPressed(GamePad::Button_RB))
+		if (!GamePad::GetInstance().IsPressed(GamePad::Button_LB) && !GamePad::GetInstance().IsPressed(GamePad::Button_RB))
 		{
 			m_rotateset = 0.0f;
 		}
@@ -568,9 +558,9 @@ void Player::UpdateAngle()
 void Player::UpdatePower()
 {
 	if (IsKeyTrigger(VK_SPACE)) m_shotStep = SHOT_SHOT;
-	if (m_pGamePad && m_pGamePad->IsTrigger(GamePad::Button_A)) m_shotStep = SHOT_SHOT;
+	if (GamePad::GetInstance().IsTrigger(GamePad::Button_A)) m_shotStep = SHOT_SHOT;
 	if (IsKeyTrigger(VK_BACK)) m_shotStep = SHOT_ANGLE;
-	if (m_pGamePad && m_pGamePad->IsTrigger(GamePad::Button_B)) m_shotStep = SHOT_ANGLE;
+	if (GamePad::GetInstance().IsTrigger(GamePad::Button_B)) m_shotStep = SHOT_ANGLE;
 
 	if (plus)	m_time++;
 	else		m_time--;
@@ -849,8 +839,7 @@ void Player::UpdateMove()
 	//}
 
 	// ゲームパッドによるリセット
-	if (m_pGamePad &&
-		m_pGamePad->IsTrigger(GamePad::Button_Start))
+	if (GamePad::GetInstance().IsTrigger(GamePad::Button_Start))
 	{
 		Player::initialize();
 	}
@@ -923,12 +912,6 @@ void Player::SetSceneManeger(SceneManeger* manager)
 void Player::SetCamera(Camera* pCamera)
 {
 	m_pCamera = pCamera;
-}
-
-// ゲームパッドの設定
-void Player::SetGamePad(GamePad* pGamePad)
-{
-	m_pGamePad = pGamePad;
 }
 
 // 風の設定
