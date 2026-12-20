@@ -36,6 +36,8 @@
 #include "RedCar.h"
 #include "BrokenBlueCar.h"
 #include "Debris.h"
+#include "StageManager.h"
+#include "StageObject.h"
 
 
 
@@ -198,171 +200,45 @@ void SceneManeger::InitManeger()
 	m_pSkyBox->SetPos(0.0f, 0.0f, 0.0f);
 	m_pSkyBox->SetScale(60.0f, 60.0f, 60.0f);
 	//==================================================
-	// オブジェクト
-	//==================================================
-	//家
-	m_pStageObject[0] = new RedHouse();
-	m_pStageObject[0]->SetPos(-5.0f, 0.0f, -6.0f);
-	m_pStageObject[0]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[1] = new RedHouse();
-	m_pStageObject[1]->SetPos(0.0f, 0.0f, -6.0f);
-	m_pStageObject[1]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[2] = new RedHouse();
-	m_pStageObject[2]->SetPos(5.0f, 0.0f, -6.0f);
-	m_pStageObject[2]->SetScale(1.0f, 1.0f, 1.0f);
+// ステージオブジェクト
+//==================================================
 
-	//木柵
-	m_pStageObject[3] = new WoodFence();
-	m_pStageObject[3]->SetPos(-8.0f, 0.0f, -1.0f);
-	m_pStageObject[3]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[4] = new WoodFence();
-	m_pStageObject[4]->SetPos(-4.0f, 0.0f, -1.0f);
-	m_pStageObject[4]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[5] = new WoodFence();
-	m_pStageObject[5]->SetPos(0.0f, 0.0f, -1.0f);
-	m_pStageObject[5]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[6] = new WoodFence();
-	m_pStageObject[6]->SetPos(4.0f, 0.0f, -1.0f);
-	m_pStageObject[6]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[7] = new WoodFence();
-	m_pStageObject[7]->SetPos(8.0f, 0.0f, -1.0f);
-	m_pStageObject[7]->SetScale(1.0f, 1.0f, 1.0f);
+	m_pStageManager = new StageManager();
 
-	//草
-	m_pStageObject[8] = new Bush();
-	m_pStageObject[8]->SetPos(-4.0f, 0.0f, -4.5f);
-	m_pStageObject[8]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[9] = new Bush();
-	m_pStageObject[9]->SetPos(1.0f, 0.0f, -4.5f);
-	m_pStageObject[9]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[10] = new Bush();
-	m_pStageObject[10]->SetPos(6.0f, 0.0f, -4.5f);
-	m_pStageObject[10]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[11] = new Bush();
-	m_pStageObject[11]->SetPos(-8.0f, 0.0f, 0.0f);
-	m_pStageObject[11]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[12] = new Bush();
-	m_pStageObject[12]->SetPos(-5.5f, 0.0f, 0.0f);
-	m_pStageObject[12]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[13] = new Bush();
-	m_pStageObject[13]->SetPos(-3.0f, 0.0f, 0.0f);
-	m_pStageObject[13]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[14] = new Bush();
-	m_pStageObject[14]->SetPos(-0.5f, 0.0f, 0.0f);
-	m_pStageObject[14]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[15] = new Bush();
-	m_pStageObject[15]->SetPos(2.0f, 0.0f, 0.0f);
-	m_pStageObject[15]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[16] = new Bush();
-	m_pStageObject[16]->SetPos(4.5f, 0.0f, 0.0f);
-	m_pStageObject[16]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[17] = new Bush();
-	m_pStageObject[17]->SetPos(7.0f, 0.0f, 0.0f);
-	m_pStageObject[17]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[18] = new Bush();
-	m_pStageObject[18]->SetPos(9.0f, 0.0f, 1.0f);
-	m_pStageObject[18]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[18]->SetRotate(1.0f, 90.0f, 1.0f);
-	m_pStageObject[19] = new Bush();
-	m_pStageObject[19]->SetPos(9.0f, 0.0f, 6.0f);
-	m_pStageObject[19]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[19]->SetRotate(1.0f, 90.0f, 1.0f);
-	m_pStageObject[20] = new Bush();
-	m_pStageObject[20]->SetPos(9.0f, 0.0f, 8.5f);
-	m_pStageObject[20]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[20]->SetRotate(1.0f, 90.0f, 1.0f);
-	m_pStageObject[21] = new Bush();
-	m_pStageObject[21]->SetPos(9.0f, 0.0f, 11.0f);
-	m_pStageObject[21]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[21]->SetRotate(1.0f, 90.0f, 1.0f);
-	m_pStageObject[22] = new Bush();
-	m_pStageObject[22]->SetPos(-9.0f, 0.0f, 2.0f);
-	m_pStageObject[22]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[22]->SetRotate(1.0f, 90.0f, 1.0f);
-	m_pStageObject[23] = new Bush();
-	m_pStageObject[23]->SetPos(-9.0f, 0.0f, 4.5f);
-	m_pStageObject[23]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[23]->SetRotate(1.0f, 90.0f, 1.0f);
-	m_pStageObject[24] = new Bush();
-	m_pStageObject[24]->SetPos(-9.0f, 0.0f, 7.0f);
-	m_pStageObject[24]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[24]->SetRotate(1.0f, 90.0f, 1.0f);
-	m_pStageObject[25] = new Bush();
-	m_pStageObject[25]->SetPos(-9.0f, 0.0f, 12.0f);
-	m_pStageObject[25]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[25]->SetRotate(1.0f, 90.0f, 1.0f);
-	m_pStageObject[26] = new Bush();
-	m_pStageObject[26]->SetPos(-7.0f, 0.0f, 13.0f);
-	m_pStageObject[26]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[27] = new Bush();
-	m_pStageObject[27]->SetPos(-4.5f, 0.0f, 13.0f);
-	m_pStageObject[27]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[28] = new Bush();
-	m_pStageObject[28]->SetPos(-2.0f, 0.0f, 13.0f);
-	m_pStageObject[28]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[29] = new Bush();
-	m_pStageObject[29]->SetPos(0.5f, 0.0f, 13.0f);
-	m_pStageObject[29]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[30] = new Bush();
-	m_pStageObject[30]->SetPos(3.0f, 0.0f, 13.0f);
-	m_pStageObject[30]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[31] = new Bush();
-	m_pStageObject[31]->SetPos(5.5f, 0.0f, 13.0f);
-	m_pStageObject[31]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[32] = new Bush();
-	m_pStageObject[32]->SetPos(8.0f, 0.0f, 13.0f);
-	m_pStageObject[32]->SetScale(1.0f, 1.0f, 1.0f);
+	// ステージデータ読み込み
+	if (m_pStageManager->Load("Assets/Stage/Stage1.csv"))
+	{
+		const auto& objects = m_pStageManager->GetObjects();
 
-	//ポール
-	m_pStageObject[33] = new Paul();
-	m_pStageObject[33]->SetPos(-9.0f, 0.0f, 10.0f);
-	m_pStageObject[33]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[34] = new Paul();
-	m_pStageObject[34]->SetPos(-9.0f, 0.0f, 9.0f);
-	m_pStageObject[34]->SetScale(1.0f, 1.0f, 1.0f);
-
-	//Uポール
-	m_pStageObject[35] = new UPaul();
-	m_pStageObject[35]->SetPos(9.0f, 0.0f, 3.0f);
-	m_pStageObject[35]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[35]->SetRotate(0.0f, 90.0f, 0.0f);
-	m_pStageObject[36] = new UPaul();
-	m_pStageObject[36]->SetPos(9.0f, 0.0f, 4.0f);
-	m_pStageObject[36]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[36]->SetRotate(0.0f, 90.0f, 0.0f);
-
-	//シーソー
-	m_pStageObject[37] = new Siso();
-	m_pStageObject[37]->SetPos(-4.0f, 0.0f, 7.0f);
-	m_pStageObject[37]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[37]->SetRotate(0.0f, 90.0f, 0.0f);
-
-	//滑り台
-	m_pStageObject[38] = new Suberidai();
-	m_pStageObject[38]->SetPos(4.0f, 0.0f, 6.0f);
-	m_pStageObject[38]->SetScale(1.0f, 1.0f, 1.0f);
-
-	//木
-	m_pStageObject[39] = new Wood();
-	m_pStageObject[39]->SetPos(-7.0f, 0.0f, 11.0f);
-	m_pStageObject[39]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[40] = new Wood();
-	m_pStageObject[40]->SetPos(8.0f, 0.0f, 11.0f);
-	m_pStageObject[40]->SetScale(1.0f, 1.0f, 1.0f);
-
-	//車
-	m_pStageObject[41] = new BlueCar();
-	m_pStageObject[41]->SetPos(5.0f, 0.0f, 19.5f);
-	m_pStageObject[41]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[41]->SetRotate(0.0f, 270.0f, 0.0f);
-	m_pStageObject[42] = new RedCar();
-	m_pStageObject[42]->SetPos(5.0f, 0.0f, 22.5f);
-	m_pStageObject[42]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[42]->SetRotate(0.0f, 270.0f, 0.0f);
-	m_pStageObject[43] = new BrokenBlueCar();
-	m_pStageObject[43]->SetPos(-5.0f, 0.0f, 22.5f);
-	m_pStageObject[43]->SetScale(1.0f, 1.0f, 1.0f);
-	m_pStageObject[43]->SetRotate(0.0f, 90.0f, 0.0f);
+		// 配列の最大数を超えていないか確認
+		if (objects.size() <= max_object)
+		{
+			// オブジェクト生成
+			for (size_t i = 0; i < objects.size(); i++)
+			{
+				m_pStageObject[i] =
+					m_pStageManager->CreateObject(objects[i]);
+			}
+		}
+		else
+		{
+			MessageBoxA(
+				NULL,
+				"ステージオブジェクトの最大数を超えています",
+				"Stage Error",
+				MB_OK | MB_ICONERROR
+			);
+		}
+	}
+	else
+	{
+		MessageBoxA(
+			NULL,
+			m_pStageManager->GetError().c_str(),
+			"Stage Error",
+			MB_OK | MB_ICONERROR
+		);
+	}
 
 
 
@@ -384,10 +260,10 @@ void SceneManeger::InitManeger()
 	// 開始演出が終わるまで待機
 
 	//==================================================
-// ギミック
-//==================================================
+	// ギミック
+	//==================================================
 
-// トランポリン
+	// トランポリン
 	m_pTrampoline[0] = new Gimmick(Gimmick::TRAMPOLINE);
 	m_pTrampoline[0]->SetPos(-1.0f, 0.5f, 16.0f);
 	m_pTrampoline[0]->SetModelScale(0.2f, 0.3f, 0.2f);
@@ -593,6 +469,13 @@ void SceneManeger::Destructor()
 			m_pStageObject[i] = nullptr;
 		}
 	}
+
+	//==================================================
+	// ステージマネージャー
+	//==================================================
+
+	delete m_pStageManager;
+	m_pStageManager = nullptr;
 
 	//破片
 	if (m_pDebris)

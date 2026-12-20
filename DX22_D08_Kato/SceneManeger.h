@@ -29,6 +29,7 @@ class TimeMeter;
 class HitStop;
 class StageObject;
 class CDebris;
+class StageManager;
 struct ID3D11DepthStencilState;
 
 constexpr int max_object = 100;
@@ -108,6 +109,7 @@ private:
 	WindUI* m_pWind;								//風UI
 	Wind* m_pWindSystem = nullptr;					// 風の管理
 	CDebris* m_pDebris;								//破片
+	StageManager* m_pStageManager = nullptr;
 	ControlGuide* m_pControlGuide = nullptr;		// 操作説明UI
 	bool m_AnimeStep;								// 開始演出のフラグ
 	int m_cameraPattern = 1;						// カメラ演出パターン
