@@ -878,14 +878,31 @@ void SceneManeger::UpdateManeger()
 				if (GamePad::GetInstance().IsDPadTrigger(GamePad::DPad_Right))	m_pPlayer->SetReplayState(Replaymovie::REPLAY_FASTFORWARD);
 
 
-				if (m_pPlayer->GetReplayState() == Replaymovie::REPLAY_REWIND || m_pPlayer->GetReplayState() == Replaymovie::REPLAY_FASTFORWARD)
+				if (m_pPlayer->GetReplayState() == Replaymovie::REPLAY_REWIND ||
+					m_pPlayer->GetReplayState() == Replaymovie::REPLAY_FASTFORWARD)
 				{
-					if (!(IsKeyPress(VK_LEFT) || IsKeyPress(VK_RIGHT)))
-						m_pPlayer->SetReplayState(Replaymovie::REPLAY_STOP);
+					// キーボード・ゲームパッドの入力を取得
+					bool leftPressed =
+						IsKeyPress(VK_LEFT) ||
+						GamePad::GetInstance().IsDPadPressed(GamePad::DPad_Left);
 
-					if (!(GamePad::GetInstance().IsDPadPressed(GamePad::DPad_Left) || GamePad::GetInstance().IsDPadPressed(GamePad::DPad_Right)))
-						m_pPlayer->SetReplayState(Replaymovie::REPLAY_STOP);
+					bool rightPressed =
+						IsKeyPress(VK_RIGHT) ||
+						GamePad::GetInstance().IsDPadPressed(GamePad::DPad_Right);
 
+					// 巻き戻し中に左入力を離した場合
+					if (m_pPlayer->GetReplayState() == Replaymovie::REPLAY_REWIND &&
+						!leftPressed)
+					{
+						m_pPlayer->SetReplayState(Replaymovie::REPLAY_STOP);
+					}
+
+					// 早送り中に右入力を離した場合
+					if (m_pPlayer->GetReplayState() == Replaymovie::REPLAY_FASTFORWARD &&
+						!rightPressed)
+					{
+						m_pPlayer->SetReplayState(Replaymovie::REPLAY_STOP);
+					}
 				}
 
 				break;
