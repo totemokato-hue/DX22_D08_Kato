@@ -32,6 +32,7 @@ class CDebris;
 class StageManager;
 class EditorCamera;
 class StageEditor;
+class StageEditorUI;
 struct ID3D11DepthStencilState;
 
 constexpr int max_object = 100;
@@ -115,6 +116,7 @@ private:
 	StageEditor* m_pStageEditor = nullptr;			// ステージエディター
 	ControlGuide* m_pControlGuide = nullptr;		// 操作説明UI
 	EditorCamera* m_pEditorCamera = nullptr;		// ステージエディター
+	StageEditorUI* m_pStageEditorUI = nullptr;		// ステージエディターUI
 	bool m_AnimeStep;								// 開始演出のフラグ
 	int m_cameraPattern = 1;						// カメラ演出パターン
 	float m_currentTime;                            // 現在の時間

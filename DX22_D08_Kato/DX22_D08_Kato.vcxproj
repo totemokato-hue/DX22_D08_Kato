@@ -181,6 +181,7 @@
     <ClCompile Include="DirectX.cpp" />
     <ClCompile Include="EditorCamera.cpp" />
     <ClCompile Include="Enemy.cpp" />
+    <ClCompile Include="Font.cpp" />
     <ClCompile Include="ForcusPoint.cpp" />
     <ClCompile Include="GameClear.cpp" />
     <ClCompile Include="GameManager.cpp" />
@@ -190,6 +191,7 @@
     <ClCompile Include="Gimmick.cpp" />
     <ClCompile Include="Goal.cpp" />
     <ClCompile Include="Ground.cpp" />
+    <ClCompile Include="GUI.cpp" />
     <ClCompile Include="HitStop.cpp" />
     <ClCompile Include="Input.cpp" />
     <ClCompile Include="Main.cpp" />
@@ -211,6 +213,7 @@
     <ClCompile Include="SoundManager.cpp" />
     <ClCompile Include="Sprite.cpp" />
     <ClCompile Include="StageEditor.cpp" />
+    <ClCompile Include="StageEditorUI.cpp" />
     <ClCompile Include="StageManager.cpp" />
     <ClCompile Include="StageObject.cpp" />
     <ClCompile Include="Startup.cpp" />
@@ -243,6 +246,7 @@
     <ClInclude Include="DirectX.h" />
     <ClInclude Include="EditorCamera.h" />
     <ClInclude Include="Enemy.h" />
+    <ClInclude Include="Font.h" />
     <ClInclude Include="ForcusPoint.h" />
     <ClInclude Include="GameClear.h" />
     <ClInclude Include="GameManager.h" />
@@ -252,6 +256,7 @@
     <ClInclude Include="Gimmick.h" />
     <ClInclude Include="Goal.h" />
     <ClInclude Include="Ground.h" />
+    <ClInclude Include="GUI.h" />
     <ClInclude Include="HitStop.h" />
     <ClInclude Include="Input.h" />
     <ClInclude Include="Main.h" />
@@ -286,6 +291,7 @@
     <ClInclude Include="WindUI.h" />
     <ClInclude Include="Wood.h" />
     <ClInclude Include="WoodFence.h" />
+    <ClInclude Include="StageEditorUI.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

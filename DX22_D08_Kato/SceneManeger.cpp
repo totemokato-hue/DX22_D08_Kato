@@ -43,6 +43,7 @@
 #include "StageObject.h"
 #include "EditorCamera.h"
 #include "StageEditor.h"
+#include "StageEditorUI.h"
 
 
 // コンストラクタ
@@ -370,6 +371,25 @@ void SceneManeger::InitManeger()
 		m_pStageEditor = nullptr;
 	}
 
+	// ステージエディターUI生成
+	if (m_pStageEditor)
+	{
+		m_pStageEditorUI = new StageEditorUI();
+
+		if (!m_pStageEditorUI->Init(m_pStageEditor))
+		{
+			MessageBoxA(
+				nullptr,
+				"StageEditorUI initialization failed.",
+				"Error",
+				MB_OK
+			);
+
+			delete m_pStageEditorUI;
+			m_pStageEditorUI = nullptr;
+		}
+	}
+
 }
 
 // デストラクタ(実質)
@@ -597,6 +617,13 @@ void SceneManeger::Destructor()
 	{
 		delete m_pWindSystem;
 		m_pWindSystem = nullptr;
+	}
+
+	// ステージエディターUI解放
+	if (m_pStageEditorUI)
+	{
+		delete m_pStageEditorUI;
+		m_pStageEditorUI = nullptr;
 	}
 
 	//==================================================
@@ -1598,8 +1625,23 @@ void SceneManeger::UpdateEditor()
 	if (!m_pEditorCamera || !m_pGround)
 		return;
 
-	// Ctrl操作中はカメラ移動を停止
-	if (!IsKeyPress(VK_CONTROL))
+	// GUI更新
+	bool mouseOnUI = false;
+
+	if (m_pStageEditorUI)
+	{
+		if (m_pStageEditorUI)
+		{
+			m_pStageEditorUI->SyncInput();
+		}
+		m_pStageEditorUI->Update();
+
+		mouseOnUI =
+			m_pStageEditorUI->IsMouseOnUI();
+	}
+
+	// GUI上ではカメラ操作を停止
+	if (!IsKeyPress(VK_CONTROL) && !mouseOnUI)
 	{
 		m_pEditorCamera->Update();
 	}
@@ -1610,21 +1652,26 @@ void SceneManeger::UpdateEditor()
 
 	m_editorHasHit = false;
 
-	bool hasRay =
-		m_pEditorCamera->GetMouseRay(
-			origin,
-			direction
-		);
+	bool hasRay = false;
 
-	if (hasRay)
+	// GUI上ではレイを生成しない
+	if (!mouseOnUI)
 	{
-		// 地面との交差判定
-		m_editorHasHit =
-			m_pGround->Raycast(
+		hasRay =
+			m_pEditorCamera->GetMouseRay(
 				origin,
-				direction,
-				m_editorHitPos
+				direction
 			);
+
+		if (hasRay)
+		{
+			m_editorHasHit =
+				m_pGround->Raycast(
+					origin,
+					direction,
+					m_editorHitPos
+				);
+		}
 	}
 
 	// 左クリック取得
@@ -1641,7 +1688,10 @@ void SceneManeger::UpdateEditor()
 	if (m_pStageEditor)
 	{
 		m_pStageEditor->Update(
-			mouseTrigger && hasRay,
+			mouseTrigger &&
+			hasRay &&
+			!mouseOnUI,
+
 			m_editorHasHit,
 			m_editorHitPos,
 			origin,
@@ -1789,5 +1839,13 @@ void SceneManeger::DrawEditor()
 
 		// 深度テストを元に戻す
 		SetDepthTest(DEPTH_ENABLE);
+	}
+
+	//==================================================
+	// ステージエディターUI描画
+	//==================================================
+	if (m_pStageEditorUI)
+	{
+		m_pStageEditorUI->Draw();
 	}
 }
