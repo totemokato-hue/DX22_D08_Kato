@@ -68,9 +68,38 @@ namespace
     StageObject* MakeObject(const StageObjectData& data)
     {
         std::unique_ptr<T> object(new T());
-        object->SetPos(data.pos.x, data.pos.y, data.pos.z);
-        object->SetScale(data.scale.x, data.scale.y, data.scale.z);
-        object->SetRotate(data.rotate.x, data.rotate.y, data.rotate.z);
+
+        // À•WÝ’è
+        object->SetPos(
+            data.pos.x,
+            data.pos.y,
+            data.pos.z
+        );
+
+        // Šg‘å—¦Ý’è
+        object->SetScale(
+            data.scale.x,
+            data.scale.y,
+            data.scale.z
+        );
+
+        // ‰ñ“]Šp“x‚ð³‹K‰»
+        float rotateY =
+            std::fmod(data.rotate.y, 360.0f);
+
+        if (rotateY > 180.0f)
+            rotateY -= 360.0f;
+
+        if (rotateY < -180.0f)
+            rotateY += 360.0f;
+
+        // ‰ñ“]Ý’è
+        object->SetRotate(
+            data.rotate.x,
+            rotateY,
+            data.rotate.z
+        );
+
         return object.release();
     }
 }

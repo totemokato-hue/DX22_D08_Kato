@@ -1260,6 +1260,12 @@ void SceneManeger::DrawManeger()
 	}
 	else
 	{
+		// 移動途中ならキャンセル
+		if (m_pStageEditor)
+		{
+			m_pStageEditor->CancelMove();
+		}
+
 		DXGI_SWAP_CHAIN_DESC desc{};
 
 		if (GetSwapChain() &&
@@ -1592,27 +1598,33 @@ void SceneManeger::UpdateEditor()
 	if (!m_pEditorCamera || !m_pGround)
 		return;
 
-	// Ctrl操作中はカメラを移動させない
+	// Ctrl操作中はカメラ移動を停止
 	if (!IsKeyPress(VK_CONTROL))
 	{
 		m_pEditorCamera->Update();
 	}
 
-	// マウスからレイを生成
+	// マウスレイ
 	DirectX::XMFLOAT3 origin{};
 	DirectX::XMFLOAT3 direction{};
 
 	m_editorHasHit = false;
 
-	if (m_pEditorCamera->GetMouseRay(
-		origin, direction))
+	bool hasRay =
+		m_pEditorCamera->GetMouseRay(
+			origin,
+			direction
+		);
+
+	if (hasRay)
 	{
 		// 地面との交差判定
-		m_editorHasHit = m_pGround->Raycast(
-			origin,
-			direction,
-			m_editorHitPos
-		);
+		m_editorHasHit =
+			m_pGround->Raycast(
+				origin,
+				direction,
+				m_editorHitPos
+			);
 	}
 
 	// 左クリック取得
@@ -1620,19 +1632,20 @@ void SceneManeger::UpdateEditor()
 		(GetAsyncKeyState(VK_LBUTTON)
 			& 0x8000) != 0;
 
-	// 押した瞬間のみ反応
 	bool mouseTrigger =
 		mousePressed && !m_oldEditorMouse;
 
 	m_oldEditorMouse = mousePressed;
 
-	// ステージ編集処理
+	// ステージ編集
 	if (m_pStageEditor)
 	{
 		m_pStageEditor->Update(
-			mouseTrigger,
+			mouseTrigger && hasRay,
 			m_editorHasHit,
-			m_editorHitPos
+			m_editorHitPos,
+			origin,
+			direction
 		);
 	}
 }
@@ -1686,12 +1699,29 @@ void SceneManeger::DrawEditor()
 	}
 
 	//==================================================
+	// 選択中のオブジェクトを表示
+	//==================================================
+	if (m_pStageEditor)
+	{
+		SetDepthTest(DEPTH_DISABLE);
+
+		Geometory::SetView(view);
+		Geometory::SetProjection(projection);
+
+		m_pStageEditor->Draw();
+
+		Geometory::DrawLines();
+
+		SetDepthTest(DEPTH_ENABLE);
+	}
+
+	//==================================================
 	// マウスと地面の交点を表示
 	//==================================================
 	// 既存のデバッグラインを先に描画
 	Geometory::DrawLines();
 
-	if (m_editorHasHit)
+	if (m_editorHasHit &&(!m_pStageEditor || m_pStageEditor->GetMode() == EditorMode::PLACE || m_pStageEditor->IsMoving()))
 	{
 		// 深度テストを無効化
 		SetDepthTest(DEPTH_DISABLE);
