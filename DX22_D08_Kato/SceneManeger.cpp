@@ -1,5 +1,8 @@
 ﻿//＝＝＝インクルード＝＝＝
 #include "SceneManeger.h"
+
+#include <cstdio>
+
 #include "Wind.h"
 #include "GameManager.h"
 #include "SceneResult.h"
@@ -38,6 +41,7 @@
 #include "Debris.h"
 #include "StageManager.h"
 #include "StageObject.h"
+#include "EditorCamera.h"
 
 
 
@@ -200,8 +204,8 @@ void SceneManeger::InitManeger()
 	m_pSkyBox->SetPos(0.0f, 0.0f, 0.0f);
 	m_pSkyBox->SetScale(60.0f, 60.0f, 60.0f);
 	//==================================================
-// ステージオブジェクト
-//==================================================
+	// ステージオブジェクト
+	//==================================================
 
 	m_pStageManager = new StageManager();
 
@@ -341,6 +345,10 @@ void SceneManeger::InitManeger()
 	SoundManager::GetInstance().SetCategoryVolume("SE", 0.2f);
 	SoundManager::GetInstance().PlayBGM("Main", "GameBGM", 1000);
 
+	//==================================================
+	// ステージ編集用カメラ
+	//==================================================
+	m_pEditorCamera = new EditorCamera();
 
 }
 
@@ -570,11 +578,54 @@ void SceneManeger::Destructor()
 		delete m_pWindSystem;
 		m_pWindSystem = nullptr;
 	}
+
+	//==================================================
+	// ステージ編集用カメラの解放
+	//==================================================
+	if (m_pEditorCamera)
+	{
+		delete m_pEditorCamera;
+		m_pEditorCamera = nullptr;
+	}
 }
 
 // 更新
 void SceneManeger::UpdateManeger()
 {
+	//==================================================
+	// ステージ編集モード
+	//==================================================
+	if (IsKeyTrigger(VK_F1) && m_pEditorCamera)
+	{
+		m_isEditMode = !m_isEditMode;
+
+		if (m_isEditMode)
+		{
+			m_pEditorCamera->Reset();
+
+			m_oldEditorMouse =
+				(GetAsyncKeyState(VK_LBUTTON)
+					& 0x8000) != 0;
+
+			m_editorHasHit = false;
+		}
+
+		// 編集終了後の経過時間の急増を防止
+		m_currentTime =
+			static_cast<float>(timeGetTime());
+
+		m_prevTime = m_currentTime;
+
+		return;
+	}
+
+	// 編集中はゲームを更新しない
+	if (m_isEditMode)
+	{
+		UpdateEditor();
+		return;
+	}
+
 
 	if (m_pPlayer->GetState() != 4)
 	{
@@ -1174,6 +1225,13 @@ void SceneManeger::UpdateManeger()
 
 void SceneManeger::DrawManeger()
 {
+	// 編集モードの描画
+	if (m_isEditMode)
+	{
+		DrawEditor();
+		return;
+	}
+
 	bool m_pHit = m_pPlayer->GetHit();
 	SetDepthTest(DEPTH_ENABLE);
 	Camera* SkyCamera = nullptr;
@@ -1486,4 +1544,176 @@ void SceneManeger::RestartGame()
 	m_nScene = ShotMode;
 	// ゲームシーンへ切り替え
 	ChangeScene(SceneType::SCENE_GAME);
+}
+
+// ステージエディター更新
+void SceneManeger::UpdateEditor()
+{
+	if (!m_pEditorCamera || !m_pGround)
+		return;
+
+	// 編集用カメラ更新
+	m_pEditorCamera->Update();
+
+	// マウスからレイを生成
+	DirectX::XMFLOAT3 origin{};
+	DirectX::XMFLOAT3 direction{};
+
+	m_editorHasHit = false;
+
+	if (m_pEditorCamera->GetMouseRay(
+		origin, direction))
+	{
+		// 地面との交差判定
+		m_editorHasHit = m_pGround->Raycast(
+			origin,
+			direction,
+			m_editorHitPos
+		);
+	}
+
+	// 左クリック取得
+	bool mousePressed =
+		(GetAsyncKeyState(VK_LBUTTON)
+			& 0x8000) != 0;
+
+	bool mouseTrigger =
+		mousePressed && !m_oldEditorMouse;
+
+	m_oldEditorMouse = mousePressed;
+
+	// 地面をクリックした瞬間
+	if (mouseTrigger && m_editorHasHit)
+	{
+		// 取得した座標を出力
+		char text[256];
+
+		sprintf_s(
+			text,
+			"Ground Hit : X=%.3f Y=%.3f Z=%.3f\n",
+			m_editorHitPos.x,
+			m_editorHitPos.y,
+			m_editorHitPos.z
+		);
+
+		OutputDebugStringA(text);
+	}
+}
+
+// ステージエディター描画
+void SceneManeger::DrawEditor()
+{
+	if (!m_pEditorCamera)
+		return;
+
+	SetDepthTest(DEPTH_ENABLE);
+
+	// カメラ行列取得
+	DirectX::XMFLOAT4X4 view =
+		m_pEditorCamera->GetViewMatrix(true);
+
+	DirectX::XMFLOAT4X4 projection =
+		m_pEditorCamera->GetProjectionMatrix(true);
+
+	// カメラ行列設定
+	Geometory::SetView(view);
+	Geometory::SetProjection(projection);
+
+	ShaderList::SetView(view);
+	ShaderList::SetProjection(projection);
+
+	// 地面
+	if (m_pGround)
+		m_pGround->Draw();
+
+	// ステージオブジェクト
+	for (int i = 0; i < max_object; ++i)
+	{
+		if (m_pStageObject[i])
+			m_pStageObject[i]->Draw();
+	}
+
+	// プレイヤー
+	if (m_pPlayer)
+		m_pPlayer->Draw();
+
+	// 敵
+	if (m_pEnemy)
+		m_pEnemy->Draw();
+
+	// トランポリン
+	for (int i = 0; i < 3; ++i)
+	{
+		if (m_pTrampoline[i])
+			m_pTrampoline[i]->Draw();
+	}
+
+	//==================================================
+	// マウスと地面の交点を表示
+	//==================================================
+	// 既存のデバッグラインを先に描画
+	Geometory::DrawLines();
+
+	if (m_editorHasHit)
+	{
+		// 深度テストを無効化
+		SetDepthTest(DEPTH_DISABLE);
+
+		DirectX::XMFLOAT3 pos = m_editorHitPos;
+
+		// マーカーを地面から少し浮かせる
+		pos.y += 0.2f;
+
+		// マーカーの大きさ
+		float size = 1.0f;
+		float height = 3.0f;
+
+		// 黄色
+		DirectX::XMFLOAT4 color(
+			1.0f, 1.0f, 0.0f, 1.0f);
+
+		// X軸方向
+		Geometory::AddLine(
+			{ pos.x - size, pos.y, pos.z },
+			{ pos.x + size, pos.y, pos.z },
+			color
+		);
+
+		// Z軸方向
+		Geometory::AddLine(
+			{ pos.x, pos.y, pos.z - size },
+			{ pos.x, pos.y, pos.z + size },
+			color
+		);
+
+		// 上方向に長い線を表示
+		Geometory::AddLine(
+			pos,
+			{ pos.x, pos.y + height, pos.z },
+			color
+		);
+
+		// 上部の十字マーカー
+		Geometory::AddLine(
+			{ pos.x - size, pos.y + height, pos.z },
+			{ pos.x + size, pos.y + height, pos.z },
+			color
+		);
+
+		Geometory::AddLine(
+			{ pos.x, pos.y + height, pos.z - size },
+			{ pos.x, pos.y + height, pos.z + size },
+			color
+		);
+
+		// カメラ行列を再設定
+		Geometory::SetView(view);
+		Geometory::SetProjection(projection);
+
+		// マーカー描画
+		Geometory::DrawLines();
+
+		// 深度テストを元に戻す
+		SetDepthTest(DEPTH_ENABLE);
+	}
 }

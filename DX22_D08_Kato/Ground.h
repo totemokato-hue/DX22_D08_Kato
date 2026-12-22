@@ -26,6 +26,9 @@ public:
 	void SetScale(float x, float y, float z);
 	void SetRotate(float x, float y, float z);
 
+	// ƒŒƒC‚Æ’n–Ê‚ÌŒğ·”»’è
+	bool Raycast(const DirectX::XMFLOAT3& origin,const DirectX::XMFLOAT3& direction,DirectX::XMFLOAT3& hitPos);
+
 	//À•Wæ“¾
 	DirectX::XMFLOAT3 GetPos();
 };

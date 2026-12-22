@@ -30,6 +30,7 @@ class HitStop;
 class StageObject;
 class CDebris;
 class StageManager;
+class EditorCamera;
 struct ID3D11DepthStencilState;
 
 constexpr int max_object = 100;
@@ -97,35 +98,43 @@ private:
 	ID3D11DepthStencilState* pUIDepthState;			// UI用深度テストの設定のポインタ
 	Wall* m_pWall;									// 壁オブジェクト
 	Enemy* m_pEnemy;								// 敵オブジェクト
-	Gimmick* m_pTrampoline[3];							//ギミック　トランポリン
-	Gimmick* m_pFireHydrant;						//ギミック　消火栓
+	Gimmick* m_pTrampoline[3];						// ギミック　トランポリン
+	Gimmick* m_pFireHydrant;						// ギミック　消火栓
 	AnimeCamera* m_aCamera;							// アニメーションカメラ
 	TimeMeter* m_timeMeter;							// タイムメーター
-	HitStop* m_pHitStop;                            //ヒットストップ
-	StageObject* m_pStageObject[max_object];		//オブジェクト
-	GameClearUI* m_GameClearUI;						//ゲームクリアUI
-	GameOverUI* m_GameOverUI;						//ゲームオーバーUI
-	SkyBox* m_pSkyBox;								//スカイボックス
-	WindUI* m_pWind;								//風UI
+	HitStop* m_pHitStop;                            // ヒットストップ
+	StageObject* m_pStageObject[max_object];		// オブジェクト
+	GameClearUI* m_GameClearUI;						// ゲームクリアUI
+	GameOverUI* m_GameOverUI;						// ゲームオーバーUI
+	SkyBox* m_pSkyBox;								// スカイボックス
+	WindUI* m_pWind;								// 風UI
 	Wind* m_pWindSystem = nullptr;					// 風の管理
-	CDebris* m_pDebris;								//破片
-	StageManager* m_pStageManager = nullptr;
+	CDebris* m_pDebris;								// 破片
+	StageManager* m_pStageManager = nullptr;		// ステージマネージャー
 	ControlGuide* m_pControlGuide = nullptr;		// 操作説明UI
+	EditorCamera* m_pEditorCamera = nullptr;		// ステージエディター
 	bool m_AnimeStep;								// 開始演出のフラグ
 	int m_cameraPattern = 1;						// カメラ演出パターン
-	float m_currentTime;                            //現在の時間
-	float m_prevTime;                               //前の時間
-	float m_deltaTime;                              //経過時間
-	bool GameClear;									//ゲームがクリアされているかどうか
-	bool m_replay;									//リプレイフラグ
+	float m_currentTime;                            // 現在の時間
+	float m_prevTime;                               // 前の時間
+	float m_deltaTime;                              // 経過時間
+	bool GameClear;									// ゲームがクリアされているかどうか
+	bool m_replay;									// リプレイフラグ
 	bool m_waitDebris;								// 破片演出の終了待ち
-	bool m_debrisCreated;							//破片が既に生成されたか
-	int SelectNumber;								//ゲームクリアセレクト
-	bool DrawContoller;								//操作方法を描くか
+	bool m_debrisCreated;							// 破片が既に生成されたか
+	int SelectNumber;								// ゲームクリアセレクト
+	bool DrawContoller;								// 操作方法を描くか
+	bool m_isEditMode = false;						// 編集モード
+	bool m_oldEditorMouse = false;					// マウス入力
+	DirectX::XMFLOAT3 m_editorHitPos{};				// 地面との交点
+	bool m_editorHasHit = false;					// 交点フラグ
+
 	//==================================================
 	// メンバ関数
 	//==================================================
 	void UIDepthInit();		// UI用深度テストの初期化
 	void UIDraw();			// UIの表示
 	void RestartGame();		// リスタート
+	void UpdateEditor();	// ステージエディター更新
+	void DrawEditor();		// ステージエディター描画
 };

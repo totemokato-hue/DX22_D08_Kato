@@ -179,6 +179,7 @@
     <ClCompile Include="ControlGuide.cpp" />
     <ClCompile Include="Debris.cpp" />
     <ClCompile Include="DirectX.cpp" />
+    <ClCompile Include="EditorCamera.cpp" />
     <ClCompile Include="Enemy.cpp" />
     <ClCompile Include="ForcusPoint.cpp" />
     <ClCompile Include="GameClear.cpp" />
@@ -239,6 +240,7 @@
     <ClInclude Include="Debris.h" />
     <ClInclude Include="Defines.h" />
     <ClInclude Include="DirectX.h" />
+    <ClInclude Include="EditorCamera.h" />
     <ClInclude Include="Enemy.h" />
     <ClInclude Include="ForcusPoint.h" />
     <ClInclude Include="GameClear.h" />
