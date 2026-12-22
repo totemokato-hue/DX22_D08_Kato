@@ -42,7 +42,7 @@
 #include "StageManager.h"
 #include "StageObject.h"
 #include "EditorCamera.h"
-
+#include "StageEditor.h"
 
 
 // コンストラクタ
@@ -350,6 +350,26 @@ void SceneManeger::InitManeger()
 	//==================================================
 	m_pEditorCamera = new EditorCamera();
 
+	// ステージエディター生成
+	m_pStageEditor = new StageEditor();
+
+	// ステージエディター初期化
+	if (!m_pStageEditor->Init(
+		m_pStageManager,
+		m_pStageObject,
+		max_object))
+	{
+		MessageBoxA(
+			nullptr,
+			"StageEditor initialization failed.",
+			"StageEditor",
+			MB_OK
+		);
+
+		delete m_pStageEditor;
+		m_pStageEditor = nullptr;
+	}
+
 }
 
 // デストラクタ(実質)
@@ -586,6 +606,13 @@ void SceneManeger::Destructor()
 	{
 		delete m_pEditorCamera;
 		m_pEditorCamera = nullptr;
+	}
+
+	// ステージエディター解放
+	if (m_pStageEditor)
+	{
+		delete m_pStageEditor;
+		m_pStageEditor = nullptr;
 	}
 }
 
@@ -1231,6 +1258,19 @@ void SceneManeger::DrawManeger()
 		DrawEditor();
 		return;
 	}
+	else
+	{
+		DXGI_SWAP_CHAIN_DESC desc{};
+
+		if (GetSwapChain() &&
+			SUCCEEDED(GetSwapChain()->GetDesc(&desc)))
+		{
+			SetWindowTextA(
+				desc.OutputWindow,
+				"DX22_Golf"
+			);
+		}
+	}
 
 	bool m_pHit = m_pPlayer->GetHit();
 	SetDepthTest(DEPTH_ENABLE);
@@ -1552,8 +1592,11 @@ void SceneManeger::UpdateEditor()
 	if (!m_pEditorCamera || !m_pGround)
 		return;
 
-	// 編集用カメラ更新
-	m_pEditorCamera->Update();
+	// Ctrl操作中はカメラを移動させない
+	if (!IsKeyPress(VK_CONTROL))
+	{
+		m_pEditorCamera->Update();
+	}
 
 	// マウスからレイを生成
 	DirectX::XMFLOAT3 origin{};
@@ -1577,26 +1620,20 @@ void SceneManeger::UpdateEditor()
 		(GetAsyncKeyState(VK_LBUTTON)
 			& 0x8000) != 0;
 
+	// 押した瞬間のみ反応
 	bool mouseTrigger =
 		mousePressed && !m_oldEditorMouse;
 
 	m_oldEditorMouse = mousePressed;
 
-	// 地面をクリックした瞬間
-	if (mouseTrigger && m_editorHasHit)
+	// ステージ編集処理
+	if (m_pStageEditor)
 	{
-		// 取得した座標を出力
-		char text[256];
-
-		sprintf_s(
-			text,
-			"Ground Hit : X=%.3f Y=%.3f Z=%.3f\n",
-			m_editorHitPos.x,
-			m_editorHitPos.y,
-			m_editorHitPos.z
+		m_pStageEditor->Update(
+			mouseTrigger,
+			m_editorHasHit,
+			m_editorHitPos
 		);
-
-		OutputDebugStringA(text);
 	}
 }
 
@@ -1660,6 +1697,13 @@ void SceneManeger::DrawEditor()
 		SetDepthTest(DEPTH_DISABLE);
 
 		DirectX::XMFLOAT3 pos = m_editorHitPos;
+
+		// 高さ補正をマーカーにも反映
+		if (m_pStageEditor)
+		{
+			pos.y +=
+				m_pStageEditor->GetHeightOffset();
+		}
 
 		// マーカーを地面から少し浮かせる
 		pos.y += 0.2f;

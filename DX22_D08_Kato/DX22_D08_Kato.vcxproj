@@ -210,6 +210,7 @@
     <ClCompile Include="SkyBox.cpp" />
     <ClCompile Include="SoundManager.cpp" />
     <ClCompile Include="Sprite.cpp" />
+    <ClCompile Include="StageEditor.cpp" />
     <ClCompile Include="StageManager.cpp" />
     <ClCompile Include="StageObject.cpp" />
     <ClCompile Include="Startup.cpp" />
@@ -272,6 +273,7 @@
     <ClInclude Include="SoundManager.h" />
     <ClInclude Include="Sprite.h" />
     <ClInclude Include="StageData.h" />
+    <ClInclude Include="StageEditor.h" />
     <ClInclude Include="StageManager.h" />
     <ClInclude Include="StageObject.h" />
     <ClInclude Include="Suberidai.h" />

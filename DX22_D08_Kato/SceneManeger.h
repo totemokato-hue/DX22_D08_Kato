@@ -31,6 +31,7 @@ class StageObject;
 class CDebris;
 class StageManager;
 class EditorCamera;
+class StageEditor;
 struct ID3D11DepthStencilState;
 
 constexpr int max_object = 100;
@@ -111,6 +112,7 @@ private:
 	Wind* m_pWindSystem = nullptr;					// 風の管理
 	CDebris* m_pDebris;								// 破片
 	StageManager* m_pStageManager = nullptr;		// ステージマネージャー
+	StageEditor* m_pStageEditor = nullptr;			// ステージエディター
 	ControlGuide* m_pControlGuide = nullptr;		// 操作説明UI
 	EditorCamera* m_pEditorCamera = nullptr;		// ステージエディター
 	bool m_AnimeStep;								// 開始演出のフラグ

@@ -14,6 +14,17 @@
 
 //＝＝＝インクルード＝＝＝
 #include "StageManager.h"
+
+#include <fstream>
+#include <sstream>
+#include <cmath>
+#include <utility>
+#include <locale>
+#include <memory>
+#include <iomanip>
+#include <limits>
+#include <Windows.h>
+
 #include "StageObject.h"
 #include "RedHouse.h"
 #include "WoodFence.h"
@@ -26,12 +37,6 @@
 #include "BlueCar.h"
 #include "RedCar.h"
 #include "BrokenBlueCar.h"
-#include <fstream>
-#include <sstream>
-#include <cmath>
-#include <utility>
-#include <locale>
-#include <memory>
 
 namespace
 {
@@ -145,4 +150,89 @@ StageObject* StageManager::CreateObject(const StageObjectData& data) const
     if (data.type == "RedCar") return MakeObject<RedCar>(data);
     if (data.type == "BrokenBlueCar") return MakeObject<BrokenBlueCar>(data);
     return nullptr;
+}
+
+// CSV保存
+bool StageManager::Save(
+    const char* fileName,
+    const std::vector<StageObjectData>& objects)
+{
+    m_error.clear();
+
+    // 一時ファイルに保存
+    std::string tempFile =
+        std::string(fileName) + ".tmp";
+
+    std::ofstream file(
+        tempFile,
+        std::ios::out | std::ios::trunc
+    );
+
+    if (!file)
+    {
+        m_error = "Cannot open temporary CSV";
+        return false;
+    }
+
+    // 小数点の形式を統一
+    file.imbue(std::locale::classic());
+
+    // floatの精度を維持
+    file << std::setprecision(
+        std::numeric_limits<float>::max_digits10
+    );
+
+    // CSVヘッダー
+    file <<
+        "Type,PosX,PosY,PosZ,"
+        "ScaleX,ScaleY,ScaleZ,"
+        "RotX,RotY,RotZ\n";
+
+    // 全オブジェクトの情報を書き込む
+    for (const auto& data : objects)
+    {
+        file
+            << data.type << ","
+
+            << data.pos.x << ","
+            << data.pos.y << ","
+            << data.pos.z << ","
+
+            << data.scale.x << ","
+            << data.scale.y << ","
+            << data.scale.z << ","
+
+            << data.rotate.x << ","
+            << data.rotate.y << ","
+            << data.rotate.z << "\n";
+    }
+
+    file.close();
+
+    if (!file)
+    {
+        DeleteFileA(tempFile.c_str());
+
+        m_error = "CSV write failed";
+        return false;
+    }
+
+    // 正常に保存できた場合のみ
+    // 元のCSVを置き換える
+    if (!MoveFileExA(
+        tempFile.c_str(),
+        fileName,
+        MOVEFILE_REPLACE_EXISTING |
+        MOVEFILE_WRITE_THROUGH))
+    {
+        DeleteFileA(tempFile.c_str());
+
+        m_error = "CSV replace failed";
+        return false;
+    }
+
+    // 管理している配置情報も更新
+    m_objects = objects;
+
+    return true;
 }
