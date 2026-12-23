@@ -1,14 +1,20 @@
-/**
+ï»¿/**
 * @file     GUI.cpp
-* @brief    GUI‚ÌŠî–{‹@”\
+* @brief    GUIã®åŸºæœ¬æ©Ÿèƒ½
 */
 
-//ƒCƒ“ƒNƒ‹[ƒh
+//ï¼ï¼ï¼ã‚¤ãƒ³ã‚¯ãƒ«ãƒ¼ãƒ‰ï¼ï¼ï¼
 #include "GUI.h"
 #include "Sprite.h"
 #include "DirectX.h"
+#include "Input.h"
+#include <sstream>
+#include <iomanip>
+#include <locale>
+#include <limits>
+#include <cmath>
 
-//’è”
+//ï¼ï¼ï¼å®šæ•°ï¼ï¼ï¼
 namespace
 {
     constexpr float GUI_WIDTH = 1280.0f;
@@ -16,7 +22,7 @@ namespace
 }
 
 //==================================================
-// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //==================================================
 GUI::GUI()
     : m_pWhiteTexture(nullptr)
@@ -33,18 +39,18 @@ GUI::GUI()
 }
 
 //==================================================
-// ƒfƒXƒgƒ‰ƒNƒ^
+// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //==================================================
 GUI::~GUI()
 {
-    // ƒtƒHƒ“ƒg‰ğ•ú
+    // ãƒ•ã‚©ãƒ³ãƒˆè§£æ”¾
     m_font.Uninit();
 
-    // ”’FƒeƒNƒXƒ`ƒƒ‰ğ•ú
+    // ç™½è‰²ãƒ†ã‚¯ã‚¹ãƒãƒ£è§£æ”¾
     delete m_pWhiteTexture;
     m_pWhiteTexture = nullptr;
 
-    // ƒuƒŒƒ“ƒhƒXƒe[ƒg‰ğ•ú
+    // ãƒ–ãƒ¬ãƒ³ãƒ‰ã‚¹ãƒ†ãƒ¼ãƒˆè§£æ”¾
     if (m_pBlendState)
     {
         m_pBlendState->Release();
@@ -59,14 +65,14 @@ GUI::~GUI()
 }
 
 //==================================================
-// ‰Šú‰»
+// åˆæœŸåŒ–
 //==================================================
 bool GUI::Init()
 {
     if (m_pWhiteTexture && m_pBlendState)
         return true;
 
-    // ”’FƒeƒNƒXƒ`ƒƒ¶¬
+    // ç™½è‰²ãƒ†ã‚¯ã‚¹ãƒãƒ£ç”Ÿæˆ
     m_pWhiteTexture = new Texture();
 
     unsigned char pixel[4] =
@@ -89,7 +95,7 @@ bool GUI::Init()
         return false;
     }
 
-    // ƒtƒHƒ“ƒg‰Šú‰»
+    // ãƒ•ã‚©ãƒ³ãƒˆåˆæœŸåŒ–
     if (!m_font.Init(18))
     {
         delete m_pWhiteTexture;
@@ -98,7 +104,7 @@ bool GUI::Init()
         return false;
     }
 
-    // ƒAƒ‹ƒtƒ@ƒuƒŒƒ“ƒhİ’è
+    // ã‚¢ãƒ«ãƒ•ã‚¡ãƒ–ãƒ¬ãƒ³ãƒ‰è¨­å®š
     D3D11_BLEND_DESC desc{};
 
     desc.AlphaToCoverageEnable = FALSE;
@@ -127,7 +133,7 @@ bool GUI::Init()
     desc.RenderTarget[0].RenderTargetWriteMask =
         D3D11_COLOR_WRITE_ENABLE_ALL;
 
-    // ƒuƒŒƒ“ƒhƒXƒe[ƒg¶¬
+    // ãƒ–ãƒ¬ãƒ³ãƒ‰ã‚¹ãƒ†ãƒ¼ãƒˆç”Ÿæˆ
     hr = GetDevice()->CreateBlendState(
         &desc,
         &m_pBlendState
@@ -143,7 +149,7 @@ bool GUI::Init()
         return false;
     }
 
-    // ‰Šú‰»‚ÌŒëƒNƒŠƒbƒN–h~
+    // åˆæœŸåŒ–æ™‚ã®èª¤ã‚¯ãƒªãƒƒã‚¯é˜²æ­¢
     m_oldMouseDown =
         (GetAsyncKeyState(VK_LBUTTON)
             & 0x8000) != 0;
@@ -152,7 +158,7 @@ bool GUI::Init()
 }
 
 //==================================================
-// ƒ}ƒEƒXXV
+// ãƒã‚¦ã‚¹æ›´æ–°
 //==================================================
 void GUI::Update()
 {
@@ -170,7 +176,7 @@ void GUI::Update()
     if (!GetSwapChain())
         return;
 
-    // ƒEƒBƒ“ƒhƒEƒnƒ“ƒhƒ‹æ“¾
+    // ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ãƒãƒ³ãƒ‰ãƒ«å–å¾—
     DXGI_SWAP_CHAIN_DESC desc{};
 
     if (FAILED(
@@ -181,17 +187,17 @@ void GUI::Update()
 
     HWND hWnd = desc.OutputWindow;
 
-    // ”ñƒAƒNƒeƒBƒu‚Í–³Œø
+    // éã‚¢ã‚¯ãƒ†ã‚£ãƒ–æ™‚ã¯ç„¡åŠ¹
     if (GetForegroundWindow() != hWnd)
         return;
 
-    // ƒ}ƒEƒXÀ•Wæ“¾
+    // ãƒã‚¦ã‚¹åº§æ¨™å–å¾—
     POINT mouse{};
 
     if (!GetCursorPos(&mouse))
         return;
 
-    // ƒNƒ‰ƒCƒAƒ“ƒgÀ•W‚É•ÏŠ·
+    // ã‚¯ãƒ©ã‚¤ã‚¢ãƒ³ãƒˆåº§æ¨™ã«å¤‰æ›
     if (!ScreenToClient(hWnd, &mouse))
         return;
 
@@ -213,7 +219,7 @@ void GUI::Update()
     if (width <= 0.0f || height <= 0.0f)
         return;
 
-    // ƒEƒBƒ“ƒhƒEŠO‚È‚ç–³Œø
+    // ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦å¤–ãªã‚‰ç„¡åŠ¹
     if (mouse.x < 0 ||
         mouse.x >= width ||
         mouse.y < 0 ||
@@ -222,7 +228,7 @@ void GUI::Update()
         return;
     }
 
-    // GUIÀ•W‚É•ÏŠ·
+    // GUIåº§æ¨™ã«å¤‰æ›
     m_mousePos.x =
         static_cast<float>(mouse.x)
         / width * GUI_WIDTH;
@@ -235,23 +241,23 @@ void GUI::Update()
 }
 
 //==================================================
-// GUI•`‰æŠJn
+// GUIæç”»é–‹å§‹
 //==================================================
 void GUI::BeginDraw()
 {
     using namespace DirectX;
 
-    // [“xƒeƒXƒg–³Œø
+    // æ·±åº¦ãƒ†ã‚¹ãƒˆç„¡åŠ¹
     SetDepthTest(DEPTH_DISABLE);
 
-    // Œ»İ‚ÌƒuƒŒƒ“ƒhƒXƒe[ƒg‚ğ•Û‘¶
+    // ç¾åœ¨ã®ãƒ–ãƒ¬ãƒ³ãƒ‰ã‚¹ãƒ†ãƒ¼ãƒˆã‚’ä¿å­˜
     GetContext()->OMGetBlendState(
         &m_pOldBlendState,
         m_oldBlendFactor,
         &m_oldSampleMask
     );
 
-    // GUI—pƒuƒŒƒ“ƒhƒXƒe[ƒg
+    // GUIç”¨ãƒ–ãƒ¬ãƒ³ãƒ‰ã‚¹ãƒ†ãƒ¼ãƒˆ
     float blendFactor[4] =
     {
         0.0f, 0.0f, 0.0f, 0.0f
@@ -263,7 +269,7 @@ void GUI::BeginDraw()
         0xffffffff
     );
 
-    // •W€SpriteƒVƒF[ƒ_[‚ğg—p
+    // æ¨™æº–Spriteã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã‚’ä½¿ç”¨
     Sprite::SetVertexShader(nullptr);
     Sprite::SetPixelShader(nullptr);
 
@@ -281,8 +287,8 @@ void GUI::BeginDraw()
         XMMatrixIdentity()
     );
 
-    // Šù‘¶Sprite‚Æ“¯‚¶À•WŒn
-    // — –ÊƒJƒŠƒ“ƒO‘Îô
+    // æ—¢å­˜Spriteã¨åŒã˜åº§æ¨™ç³»
+    // è£é¢ã‚«ãƒªãƒ³ã‚°å¯¾ç­–
     XMStoreFloat4x4(
         &projection,
         XMMatrixTranspose(
@@ -311,18 +317,18 @@ void GUI::BeginDraw()
 }
 
 //==================================================
-// GUI•`‰æI—¹
+// GUIæç”»çµ‚äº†
 //==================================================
 void GUI::EndDraw()
 {
-    // Sprite‚ÌF‚ğ–ß‚·
+    // Spriteã®è‰²ã‚’æˆ»ã™
     Sprite::SetColor(
         { 1.0f, 1.0f, 1.0f, 1.0f }
     );
 
     Sprite::SetTexture(nullptr);
 
-    // Œ³‚ÌƒuƒŒƒ“ƒhƒXƒe[ƒg‚É–ß‚·
+    // å…ƒã®ãƒ–ãƒ¬ãƒ³ãƒ‰ã‚¹ãƒ†ãƒ¼ãƒˆã«æˆ»ã™
     GetContext()->OMSetBlendState(
         m_pOldBlendState,
         m_oldBlendFactor,
@@ -335,12 +341,12 @@ void GUI::EndDraw()
         m_pOldBlendState = nullptr;
     }
 
-    // [“xƒeƒXƒg—LŒø
+    // æ·±åº¦ãƒ†ã‚¹ãƒˆæœ‰åŠ¹
     SetDepthTest(DEPTH_ENABLE);
 }
 
 //==================================================
-// ƒeƒNƒXƒ`ƒƒ•`‰æ
+// ãƒ†ã‚¯ã‚¹ãƒãƒ£æç”»
 //==================================================
 void GUI::DrawTexture(
     Texture* texture,
@@ -358,7 +364,7 @@ void GUI::DrawTexture(
 
     Sprite::SetTexture(texture);
 
-    // ¶ãŒ´“_‚©‚çSpriteÀ•W‚É•ÏŠ·
+    // å·¦ä¸ŠåŸç‚¹ã‹ã‚‰Spriteåº§æ¨™ã«å¤‰æ›
     Sprite::SetOffset(
         {
             rect.x + rect.width * 0.5f,
@@ -389,7 +395,7 @@ void GUI::DrawTexture(
 }
 
 //==================================================
-// lŠpŒ`•`‰æ
+// å››è§’å½¢æç”»
 //==================================================
 void GUI::DrawRect(
     const GUIRect& rect,
@@ -403,7 +409,7 @@ void GUI::DrawRect(
 }
 
 //==================================================
-// ƒ{ƒ^ƒ“•`‰æ
+// ãƒœã‚¿ãƒ³æç”»
 //==================================================
 void GUI::DrawButton(
     const GUIRect& rect,
@@ -411,7 +417,7 @@ void GUI::DrawButton(
 {
     DirectX::XMFLOAT4 color;
 
-    // ‘I‘ğó‘Ô
+    // é¸æŠçŠ¶æ…‹
     if (selected)
     {
         color =
@@ -427,7 +433,7 @@ void GUI::DrawButton(
         };
     }
 
-    // ƒ}ƒEƒX‚ªd‚È‚Á‚Ä‚¢‚é
+    // ãƒã‚¦ã‚¹ãŒé‡ãªã£ã¦ã„ã‚‹
     if (IsHover(rect))
     {
         color =
@@ -435,7 +441,7 @@ void GUI::DrawButton(
             0.38f, 0.52f, 0.65f, 1.0f
         };
 
-        // ‰Ÿ‚µ‚Ä‚¢‚é
+        // æŠ¼ã—ã¦ã„ã‚‹
         if (m_mouseDown)
         {
             color =
@@ -445,13 +451,13 @@ void GUI::DrawButton(
         }
     }
 
-    // ŠO˜g
+    // å¤–æ 
     DrawRect(
         rect,
         { 0.10f, 0.11f, 0.13f, 1.0f }
     );
 
-    // “à‘¤
+    // å†…å´
     DrawRect(
         {
             rect.x + 1.0f,
@@ -464,17 +470,17 @@ void GUI::DrawButton(
 }
 
 //==================================================
-// •¶š•t‚«ƒ{ƒ^ƒ“•`‰æ
+// æ–‡å­—ä»˜ããƒœã‚¿ãƒ³æç”»
 //==================================================
 void GUI::DrawButton(
     const GUIRect& rect,
     const wchar_t* text,
     bool selected)
 {
-    // ƒ{ƒ^ƒ“”wŒi
+    // ãƒœã‚¿ãƒ³èƒŒæ™¯
     DrawButton(rect, selected);
 
-    // ƒ{ƒ^ƒ“’†‰›‚É•¶š•`‰æ
+    // ãƒœã‚¿ãƒ³ä¸­å¤®ã«æ–‡å­—æç”»
     if (text)
     {
         DrawTextCenter(text, rect);
@@ -482,7 +488,7 @@ void GUI::DrawButton(
 }
 
 //==================================================
-// •¶š•`‰æ
+// æ–‡å­—æç”»
 //==================================================
 void GUI::DrawText(
     const std::wstring& text,
@@ -490,7 +496,7 @@ void GUI::DrawText(
     float y,
     const DirectX::XMFLOAT4& color)
 {
-    // •¶šƒeƒNƒXƒ`ƒƒæ“¾
+    // æ–‡å­—ãƒ†ã‚¯ã‚¹ãƒãƒ£å–å¾—
     Texture* texture =
         m_font.GetTexture(text);
 
@@ -507,7 +513,7 @@ void GUI::DrawText(
             texture->GetHeight()
             );
 
-    // •¶š•`‰æ
+    // æ–‡å­—æç”»
     DrawTexture(
         texture,
         {
@@ -521,7 +527,7 @@ void GUI::DrawText(
 }
 
 //==================================================
-// ’†‰›‘µ‚¦•¶š•`‰æ
+// ä¸­å¤®æƒãˆæ–‡å­—æç”»
 //==================================================
 void GUI::DrawTextCenter(
     const std::wstring& text,
@@ -552,7 +558,7 @@ void GUI::DrawTextCenter(
         return;
     }
 
-    // ƒ{ƒ^ƒ“‚Ì”ÍˆÍ‚Éû‚ß‚é
+    // ãƒœã‚¿ãƒ³ã®ç¯„å›²ã«åã‚ã‚‹
     float scale = 1.0f;
 
     if (width > rect.width)
@@ -564,7 +570,7 @@ void GUI::DrawTextCenter(
     width *= scale;
     height *= scale;
 
-    // ’†‰›À•WŒvZ
+    // ä¸­å¤®åº§æ¨™è¨ˆç®—
     float x =
         rect.x +
         (rect.width - width) * 0.5f;
@@ -586,7 +592,7 @@ void GUI::DrawTextCenter(
 }
 
 //==================================================
-// ƒzƒo[”»’è
+// ãƒ›ãƒãƒ¼åˆ¤å®š
 //==================================================
 bool GUI::IsHover(
     const GUIRect& rect) const
@@ -602,7 +608,7 @@ bool GUI::IsHover(
 }
 
 //==================================================
-// ƒNƒŠƒbƒN”»’è
+// ã‚¯ãƒªãƒƒã‚¯åˆ¤å®š
 //==================================================
 bool GUI::IsClicked(
     const GUIRect& rect) const
@@ -610,4 +616,242 @@ bool GUI::IsClicked(
     return
         m_mouseTrigger &&
         IsHover(rect);
+}
+
+//==================================================
+// å…±é€šã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒãƒ¼ã®åº§æ¨™è¨ˆç®—
+//==================================================
+namespace
+{
+    struct ScrollLayout
+    {
+        GUIRect up;
+        GUIRect down;
+        GUIRect track;
+        GUIRect thumb;
+    };
+
+    ScrollLayout GetScrollLayout(const GUIRect& rect,
+        int total, int visible, int first)
+    {
+        float arrow = rect.width;
+        if (arrow > rect.height * 0.25f)
+            arrow = rect.height * 0.25f;
+
+        ScrollLayout layout{};
+        layout.up = { rect.x, rect.y, rect.width, arrow };
+        layout.down = { rect.x, rect.y + rect.height - arrow,
+            rect.width, arrow };
+        layout.track = { rect.x, rect.y + arrow,
+            rect.width, rect.height - arrow * 2.0f };
+
+        float thumbHeight = layout.track.height;
+        int maxFirst = total - visible;
+        float thumbY = layout.track.y;
+        if (maxFirst > 0 && visible > 0)
+        {
+            thumbHeight *= static_cast<float>(visible) / total;
+            if (thumbHeight < 10.0f) thumbHeight = 10.0f;
+            if (thumbHeight > layout.track.height)
+                thumbHeight = layout.track.height;
+            thumbY += (layout.track.height - thumbHeight) *
+                static_cast<float>(first) / maxFirst;
+        }
+        layout.thumb = { rect.x + 2.0f, thumbY,
+            rect.width - 4.0f, thumbHeight };
+        return layout;
+    }
+}
+
+//==================================================
+// ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ä½ç½®ã®ç¯„å›²åˆ¶é™
+//==================================================
+int GUI::ClampScroll(int first, int total, int visible)
+{
+    if (visible <= 0 || total <= visible)
+        return 0;
+    if (first < 0) return 0;
+    if (first > total - visible) return total - visible;
+    return first;
+}
+
+//==================================================
+// ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒãƒ¼å…¥åŠ›
+//==================================================
+bool GUI::UpdateScrollBar(const GUIRect& rect,
+    int total, int visible, int& first)
+{
+    first = ClampScroll(first, total, visible);
+    if (visible <= 0 || total <= visible || !IsClicked(rect))
+        return false;
+
+    const auto layout = GetScrollLayout(rect, total, visible, first);
+    if (IsClicked(layout.up))
+        --first;
+    else if (IsClicked(layout.down))
+        ++first;
+    else if (IsClicked(layout.track))
+    {
+        // ã¤ã¾ã¿ã®ä¸Šä¸‹ã‚’ã‚¯ãƒªãƒƒã‚¯ã™ã‚‹ã¨1ç”»é¢åˆ†ç§»å‹•
+        if (m_mousePos.y < layout.thumb.y)
+            first -= visible;
+        else if (m_mousePos.y >= layout.thumb.y + layout.thumb.height)
+            first += visible;
+    }
+    first = ClampScroll(first, total, visible);
+    return true;
+}
+
+//==================================================
+// ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒãƒ¼æç”»
+//==================================================
+void GUI::DrawScrollBar(const GUIRect& rect,
+    int total, int visible, int first)
+{
+    if (visible <= 0 || total <= visible)
+        return;
+
+    first = ClampScroll(first, total, visible);
+    const auto layout = GetScrollLayout(rect, total, visible, first);
+    DrawRect(layout.track, { 0.09f, 0.10f, 0.12f, 1.0f });
+    DrawRect(layout.thumb, { 0.46f, 0.50f, 0.56f, 1.0f });
+    DrawButton(layout.up, L"^", false);
+    DrawButton(layout.down, L"v", false);
+}
+
+//==================================================
+// æ•°å€¤å…¥åŠ›é–‹å§‹
+//==================================================
+void GUI::BeginNumberEdit(float value)
+{
+    std::wostringstream stream;
+    stream.imbue(std::locale::classic());
+    stream << std::setprecision(std::numeric_limits<float>::max_digits10) << value;
+    m_numberText = stream.str();
+    m_numberOriginal = value;
+    m_numberEditing = true;
+    m_numberSelectAll = true;
+    m_numberInvalid = false;
+    m_numberDirty = false;
+}
+
+//==================================================
+// æ•°å€¤å…¥åŠ›ã‚­ãƒ£ãƒ³ã‚»ãƒ«
+//==================================================
+void GUI::CancelNumberEdit()
+{
+    m_numberEditing = false;
+    m_numberSelectAll = false;
+    m_numberInvalid = false;
+    m_numberDirty = false;
+    m_numberText.clear();
+}
+
+//==================================================
+// æ•°å€¤å…¥åŠ›æ›´æ–°ï¼ˆGUI::Updateã¯ã“ã“ã§ã¯å‘¼ã°ãªã„ï¼‰
+//==================================================
+GUINumberResult GUI::UpdateNumberEdit(float& value)
+{
+    if (!m_numberEditing) return GUINumberResult::NONE;
+
+    DXGI_SWAP_CHAIN_DESC desc{};
+    if (!GetSwapChain() || FAILED(GetSwapChain()->GetDesc(&desc)) ||
+        GetForegroundWindow() != desc.OutputWindow || IsKeyTrigger(VK_ESCAPE))
+    {
+        CancelNumberEdit();
+        return GUINumberResult::CANCEL;
+    }
+
+    if (IsKeyTrigger(VK_RETURN))
+    {
+        float parsed = m_numberOriginal;
+        if (m_numberDirty)
+        {
+            std::wistringstream stream(m_numberText);
+            stream.imbue(std::locale::classic());
+            if (!(stream >> parsed) || !std::isfinite(parsed))
+            {
+                m_numberInvalid = true;
+                return GUINumberResult::INVALID;
+            }
+            stream >> std::ws;
+            if (!stream.eof())
+            {
+                m_numberInvalid = true;
+                return GUINumberResult::INVALID;
+            }
+        }
+        value = parsed;
+        CancelNumberEdit();
+        return GUINumberResult::COMMIT;
+    }
+
+    if (IsKeyPress(VK_CONTROL))
+    {
+        if (IsKeyTrigger('A')) m_numberSelectAll = true;
+        return GUINumberResult::NONE;
+    }
+
+    if (IsKeyTrigger(VK_BACK) || IsKeyTrigger(VK_DELETE))
+    {
+        if (m_numberSelectAll || IsKeyTrigger(VK_DELETE)) m_numberText.clear();
+        else if (!m_numberText.empty()) m_numberText.pop_back();
+        m_numberSelectAll = false;
+        m_numberDirty = true;
+        m_numberInvalid = false;
+        return GUINumberResult::NONE;
+    }
+
+    wchar_t ch = 0;
+    for (int i = 0; i < 10; ++i)
+    {
+        if (IsKeyTrigger(static_cast<BYTE>('0' + i)) ||
+            IsKeyTrigger(static_cast<BYTE>(VK_NUMPAD0 + i)))
+        {
+            ch = static_cast<wchar_t>(L'0' + i);
+            break;
+        }
+    }
+    if (IsKeyTrigger(VK_OEM_PERIOD) || IsKeyTrigger(VK_DECIMAL)) ch = L'.';
+    if (IsKeyTrigger(VK_OEM_MINUS) || IsKeyTrigger(VK_SUBTRACT)) ch = L'-';
+    if (ch != 0)
+    {
+        if (m_numberSelectAll) m_numberText.clear();
+        m_numberSelectAll = false;
+        if (m_numberText.size() < 24)
+        {
+            m_numberText += ch;
+            m_numberDirty = true;
+            m_numberInvalid = false;
+        }
+    }
+    return GUINumberResult::NONE;
+}
+
+//==================================================
+// æ•°å€¤æ¬„æç”»
+//==================================================
+void GUI::DrawNumberField(const GUIRect& rect, float value, bool active)
+{
+    active = active && m_numberEditing;
+    DirectX::XMFLOAT4 border = { 0.10f, 0.11f, 0.13f, 1.0f };
+    if (active)
+        border = m_numberInvalid ? DirectX::XMFLOAT4(0.85f, 0.25f, 0.25f, 1.0f)
+                                 : DirectX::XMFLOAT4(0.25f, 0.62f, 0.95f, 1.0f);
+    else if (IsHover(rect))
+        border = { 0.42f, 0.52f, 0.65f, 1.0f };
+    DrawRect(rect, border);
+    GUIRect inner{ rect.x + 2.0f, rect.y + 2.0f, rect.width - 4.0f, rect.height - 4.0f };
+    DrawRect(inner, active && m_numberSelectAll ? DirectX::XMFLOAT4(0.20f, 0.42f, 0.65f, 1.0f)
+                                              : DirectX::XMFLOAT4(0.19f, 0.21f, 0.24f, 1.0f));
+    std::wstring text;
+    if (active) text = m_numberText;
+    else
+    {
+        std::wostringstream stream;
+        stream.imbue(std::locale::classic());
+        stream << std::setprecision(6) << value;
+        text = stream.str();
+    }
+    DrawTextCenter(text, inner);
 }

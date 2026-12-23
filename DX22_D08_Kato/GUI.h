@@ -1,17 +1,17 @@
-/**
+ï»¿/**
 * @file     GUI.h
-* @brief    GUI‚ÌŠî–{‹@”\
+* @brief    GUIã®åŸºæœ¬æ©Ÿèƒ½
 */
 
 #pragma once
 
-//ƒCƒ“ƒNƒ‹[ƒh
+//ï¼ï¼ï¼ã‚¤ãƒ³ã‚¯ãƒ«ãƒ¼ãƒ‰ï¼ï¼ï¼
 #include "Texture.h"
 #include "Font.h"
 #include <DirectXMath.h>
 #include <string>
 
-//\‘¢‘Ì
+//ï¼ï¼ï¼æ§‹é€ ä½“ï¼ï¼ï¼
 struct GUIRect
 {
     float x;
@@ -20,43 +20,50 @@ struct GUIRect
     float height;
 };
 
-//ƒNƒ‰ƒXéŒ¾
+// æ•°å€¤å…¥åŠ›ã®çµæœ
+// NONE: å…¥åŠ›ç¶™ç¶š / COMMIT: ç¢ºå®š / CANCEL: ã‚­ãƒ£ãƒ³ã‚»ãƒ« / INVALID: ä¸æ­£å€¤
+enum class GUINumberResult
+{
+    NONE, COMMIT, CANCEL, INVALID
+};
+
+//ï¼ï¼ï¼ã‚¯ãƒ©ã‚¹å®£è¨€ï¼ï¼ï¼
 class GUI
 {
 public:
     GUI();
     ~GUI();
 
-    // ‰Šú‰»
+    // åˆæœŸåŒ–
     bool Init();
 
-    // ƒ}ƒEƒXXV
+    // ãƒã‚¦ã‚¹æ›´æ–°
     void Update();
 
-    // GUI•`‰æŠJnEI—¹
+    // GUIæç”»é–‹å§‹ãƒ»çµ‚äº†
     void BeginDraw();
     void EndDraw();
 
-    // lŠpŒ`•`‰æ
+    // å››è§’å½¢æç”»
     void DrawRect(
         const GUIRect& rect,
         const DirectX::XMFLOAT4& color
     );
 
-    // ƒ{ƒ^ƒ“•`‰æ
+    // ãƒœã‚¿ãƒ³æç”»
     void DrawButton(
         const GUIRect& rect,
         bool selected = false
     );
 
-    // •¶š•t‚«ƒ{ƒ^ƒ“•`‰æ
+    // æ–‡å­—ä»˜ããƒœã‚¿ãƒ³æç”»
     void DrawButton(
         const GUIRect& rect,
         const wchar_t* text,
         bool selected = false
     );
 
-    // •¶š•`‰æ
+    // æ–‡å­—æç”»
     void DrawText(
         const std::wstring& text,
         float x,
@@ -65,7 +72,7 @@ public:
         { 1.0f, 1.0f, 1.0f, 1.0f }
     );
 
-    // ’†‰›‘µ‚¦•¶š•`‰æ
+    // ä¸­å¤®æƒãˆæ–‡å­—æç”»
     void DrawTextCenter(
         const std::wstring& text,
         const GUIRect& rect,
@@ -73,58 +80,84 @@ public:
         { 1.0f, 1.0f, 1.0f, 1.0f }
     );
 
-    // ƒ}ƒEƒX‚ª”ÍˆÍ“à‚É‚ ‚é‚©
+    // ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ä½ç½®ã®ç¯„å›²åˆ¶é™ï¼ˆè¡Œå˜ä½ï¼‰
+    static int ClampScroll(int first, int total, int visible);
+
+    // ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒãƒ¼å…¥åŠ›ï¼ˆã‚¯ãƒªãƒƒã‚¯ã‚’æ¶ˆè²»ã—ãŸå ´åˆã¯trueï¼‰
+    bool UpdateScrollBar(const GUIRect& rect,
+        int total, int visible, int& first);
+
+    // ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒãƒ¼æç”»
+    void DrawScrollBar(const GUIRect& rect,
+        int total, int visible, int first);
+
+    // æ•°å€¤å…¥åŠ›ï¼ˆåŒæ™‚ã«1ã¤ã®æ¬„ã‚’ç·¨é›†ï¼‰
+    void BeginNumberEdit(float value);
+    GUINumberResult UpdateNumberEdit(float& value);
+    void CancelNumberEdit();
+    bool IsNumberEditing() const { return m_numberEditing; }
+    void DrawNumberField(const GUIRect& rect, float value, bool active);
+
+    // ãƒã‚¦ã‚¹ãŒç¯„å›²å†…ã«ã‚ã‚‹ã‹
     bool IsHover(const GUIRect& rect) const;
 
-    // ƒ{ƒ^ƒ“‚ªƒNƒŠƒbƒN‚³‚ê‚½‚©
+    // ãƒœã‚¿ãƒ³ãŒã‚¯ãƒªãƒƒã‚¯ã•ã‚ŒãŸã‹
     bool IsClicked(const GUIRect& rect) const;
 
-    // ƒ}ƒEƒXÀ•Wæ“¾
+    // ãƒã‚¦ã‚¹åº§æ¨™å–å¾—
     DirectX::XMFLOAT2 GetMousePos() const
     {
         return m_mousePos;
     }
 
-    // ¶ƒNƒŠƒbƒN’†‚©
+    // å·¦ã‚¯ãƒªãƒƒã‚¯ä¸­ã‹
     bool IsMouseDown() const
     {
         return m_mouseDown;
     }
 
-    // ¶ƒNƒŠƒbƒN‚µ‚½uŠÔ‚©
+    // å·¦ã‚¯ãƒªãƒƒã‚¯ã—ãŸç¬é–“ã‹
     bool IsMouseTrigger() const
     {
         return m_mouseTrigger;
     }
 
 private:
-    // ƒeƒNƒXƒ`ƒƒ•`‰æ
+    // ãƒ†ã‚¯ã‚¹ãƒãƒ£æç”»
     void DrawTexture(
         Texture* texture,
         const GUIRect& rect,
         const DirectX::XMFLOAT4& color
     );
 
-    // ”’FƒeƒNƒXƒ`ƒƒ
+    // ç™½è‰²ãƒ†ã‚¯ã‚¹ãƒãƒ£
     Texture* m_pWhiteTexture;
 
-    // ƒtƒHƒ“ƒg
+    // ãƒ•ã‚©ãƒ³ãƒˆ
     Font m_font;
 
-    // ƒAƒ‹ƒtƒ@ƒuƒŒƒ“ƒh
+    // ã‚¢ãƒ«ãƒ•ã‚¡ãƒ–ãƒ¬ãƒ³ãƒ‰
     ID3D11BlendState* m_pBlendState;
 
-    // •`‰æ‘O‚ÌƒuƒŒƒ“ƒhƒXƒe[ƒg
+    // æç”»å‰ã®ãƒ–ãƒ¬ãƒ³ãƒ‰ã‚¹ãƒ†ãƒ¼ãƒˆ
     ID3D11BlendState* m_pOldBlendState;
     float m_oldBlendFactor[4];
     UINT m_oldSampleMask;
 
-    // ƒ}ƒEƒXÀ•W
+    // ãƒã‚¦ã‚¹åº§æ¨™
     DirectX::XMFLOAT2 m_mousePos;
 
-    // ƒ}ƒEƒXó‘Ô
+    // ãƒã‚¦ã‚¹çŠ¶æ…‹
     bool m_mouseDown;
     bool m_oldMouseDown;
     bool m_mouseTrigger;
     bool m_mouseValid;
+
+    // æ•°å€¤å…¥åŠ›çŠ¶æ…‹
+    bool m_numberEditing = false;
+    bool m_numberSelectAll = false;
+    bool m_numberInvalid = false;
+    bool m_numberDirty = false;
+    float m_numberOriginal = 0.0f;
+    std::wstring m_numberText;
 };

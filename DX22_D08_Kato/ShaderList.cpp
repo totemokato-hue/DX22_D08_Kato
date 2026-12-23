@@ -1,4 +1,4 @@
-#include "ShaderList.h"
+ï»¿#include "ShaderList.h"
 
 
 VertexShader* ShaderList::m_pVS[VS_KIND_MAX];
@@ -21,6 +21,7 @@ void ShaderList::Init()
 	MakeSpecularPS();
 	MakeToonPS();
 	MakeFogPS();
+	MakePreviewPS();
 
 	DirectX::XMFLOAT4X4 mat[250];
 	for (int i = 0; i < 250; ++i)
@@ -389,7 +390,7 @@ float4 main(PS_IN pin) : SV_TARGET
 	float3 diffuse = objDiffuse.rgb * lightDiffuse.rgb;
 	float3 ambient = objAmbient.rgb * lightDiffuse.rgb;
 	float3 specular = objSpecular.rgb * lightDiffuse.rgb;
-	float toonNL = saturate(dotNL * 70.0f); // ‰A‚Ì‹«–Ú‚ð_‚ç‚©‚­
+	float toonNL = saturate(dotNL * 70.0f); // é™°ã®å¢ƒç›®ã‚’æŸ”ã‚‰ã‹ã
 	color.rgb *= saturate(lerp(diffuse * ambient, diffuse, toonNL));
 	if(objSpecular.a >= 1.0f) {
 		float3 R = reflect(-V, N);
@@ -398,7 +399,7 @@ float4 main(PS_IN pin) : SV_TARGET
 		toonSpec = saturate((toonSpec - 0.8f) / 0.2f);
 		color.rgb += specular * saturate(toonSpec * 70.0f);
 	}
-	// ƒGƒZƒAƒEƒgƒ‰ƒCƒ“
+	// ã‚¨ã‚»ã‚¢ã‚¦ãƒˆãƒ©ã‚¤ãƒ³
 	float edge = 1.0f - saturate(dot(V, N));
 	edge = step(0.8f, edge);
 	color.rgb *= 1.0f - edge;
@@ -459,4 +460,48 @@ float4 main(PS_IN pin) : SV_TARGET
 })EOT";
 	m_pPS[PS_FOG] = new PixelShader();
 	m_pPS[PS_FOG]->Compile(code);
+}
+
+void ShaderList::MakePreviewPS()
+{
+	//color.rgb *= saturate(lerp(diffuse * ambient, diffuse, dotNL));
+
+	const char* code = R"EOT(
+struct PS_IN {
+	float4 pos : SV_POSITION;
+	float3 normal : NORMAL0;
+	float2 uv : TEXCOORD0;
+	float4 color : COLOR0;
+};
+cbuffer Material : register(b0)
+{
+	float4 objDiffuse;
+	float4 objAmbient;
+	float4 objSpecular;
+};
+cbuffer Light : register(b1)
+{
+	float4 lightDiffuse;
+	float4 lightDir;
+};
+Texture2D tex : register(t0);
+SamplerState samp : register(s0);
+float4 main(PS_IN pin) : SV_TARGET
+{
+	float4 color = float4(1.0f, 1.0f, 1.0f, 1.0f);
+	if(objAmbient.a >= 1.0f)
+		color = tex.Sample(samp, pin.uv);
+	float3 N = normalize(pin.normal);
+	float3 L = normalize(-lightDir);
+	float dotNL = saturate(dot(N, L));
+	float3 diffuse = objDiffuse.rgb * lightDiffuse.rgb;
+	float3 ambient = objAmbient.rgb * lightDiffuse.rgb;
+	float3 specular = objSpecular.rgb * lightDiffuse.rgb;
+	color.rgb *= saturate(lerp(diffuse * ambient, diffuse, dotNL));
+	// ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼å°‚ç”¨ã®é€æ˜Žåº¦
+	color.a *= saturate(objDiffuse.a);
+	return color;
+})EOT";
+	m_pPS[PS_PREVIEW] = new PixelShader();
+	m_pPS[PS_PREVIEW]->Compile(code);
 }

@@ -1,57 +1,82 @@
-/**
+ï»¿/**
 * @file     StageEditorUI.h
-* @brief    ƒXƒe[ƒWƒGƒfƒBƒ^[UI
+* @brief    ã‚¹ãƒ†ãƒ¼ã‚¸ã‚¨ãƒ‡ã‚£ã‚¿ãƒ¼UI
 */
 
 #pragma once
 
-//ƒCƒ“ƒNƒ‹[ƒh
+//ï¼ï¼ï¼ã‚¤ãƒ³ã‚¯ãƒ«ãƒ¼ãƒ‰ï¼ï¼ï¼
 #include "GUI.h"
 
-//‘O•ûéŒ¾
+//ï¼ï¼ï¼å‰æ–¹å®£è¨€ï¼ï¼ï¼
 class StageEditor;
 
-//ƒNƒ‰ƒXéŒ¾
+//ï¼ï¼ï¼ã‚¯ãƒ©ã‚¹å®£è¨€ï¼ï¼ï¼
 class StageEditorUI
 {
 public:
     StageEditorUI();
     ~StageEditorUI();
 
-    // ‰Šú‰»
+    // åˆæœŸåŒ–
     bool Init(StageEditor* editor);
 
-    // XV
+    // æ›´æ–°
     void Update();
 
-    // •`‰æ
+    // æç”»
     void Draw();
 
-    // GUIã‚Éƒ}ƒEƒX‚ª‚ ‚é‚©
+    // GUIä¸Šã«ãƒã‚¦ã‚¹ãŒã‚ã‚‹ã‹
     bool IsMouseOnUI() const;
 
-    // ƒ}ƒEƒX“ü—Í‚Ì“¯Šú
+    // æ•°å€¤å…¥åŠ›ä¸­ã¯ã‚«ãƒ¡ãƒ©ãƒ»ã‚¹ãƒ†ãƒ¼ã‚¸ã®ã‚­ãƒ¼æ“ä½œã‚’åœæ­¢
+    bool IsKeyboardCaptured() const { return m_keyboardCaptured; }
+
+    // ãƒã‚¦ã‚¹å…¥åŠ›ã®åŒæœŸ
     void SyncInput()
     {
         m_gui.Update();
+        CancelInspectorEdit();
+        m_keyboardCaptured = false;
     }
 
 private:
+    // ä¸€è¦§ã®è¡¨ç¤ºä½ç½®ã‚’é¸æŠçŠ¶æ…‹ãƒ»å€‹æ•°ã«åŒæœŸ
+    void SyncLists();
+
+    // Inspector
+    void CancelInspectorEdit();
+    bool UpdateInspector();
+    void DrawInspector();
+    int m_editField = -1;
+    int m_editObject = -1;
+    bool m_keyboardCaptured = false;
+    std::wstring m_inspectorStatus;
+
     // GUI
     GUI m_gui;
 
-    // ƒXƒe[ƒWƒGƒfƒBƒ^[
+    // ã‚¹ãƒ†ãƒ¼ã‚¸ã‚¨ãƒ‡ã‚£ã‚¿ãƒ¼
     StageEditor* m_pStageEditor;
 
-    // ƒpƒlƒ‹
+    // ãƒ‘ãƒãƒ«
     GUIRect m_toolbar;
     GUIRect m_hierarchy;
     GUIRect m_inspector;
     GUIRect m_palette;
 
-    // ƒ{ƒ^ƒ“
+    // ãƒœã‚¿ãƒ³
     GUIRect m_saveButton;
     GUIRect m_undoButton;
     GUIRect m_duplicateButton;
     GUIRect m_deleteButton;
+
+    // ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ä½ç½®ï¼ˆè¡Œç•ªå·ï¼‰
+    int m_hierarchyFirst;
+    int m_paletteFirst;
+
+    // å‰å›ã®é¸æŠç•ªå·ï¼ˆé¸æŠå¤‰æ›´æ™‚ã ã‘è‡ªå‹•ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ï¼‰
+    int m_lastSelectedIndex;
+    int m_lastSelectedType;
 };

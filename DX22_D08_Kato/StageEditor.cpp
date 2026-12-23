@@ -1,10 +1,10 @@
-/**
+ï»¿/**
 * @file     StageEditor.cpp
-* @brief    ƒXƒe[ƒW•ÒW
-* @author   ˆÉ“Ş‘ñ“m
+* @brief    ã‚¹ãƒ†ãƒ¼ã‚¸ç·¨é›†
+* @author   ä¼Šå¥ˆæ‹“æœ
 */
 
-//ƒCƒ“ƒNƒ‹[ƒh
+//ï¼ï¼ï¼ã‚¤ãƒ³ã‚¯ãƒ«ãƒ¼ãƒ‰ï¼ï¼ï¼
 #include "StageEditor.h"
 #include "StageManager.h"
 #include "StageObject.h"
@@ -18,9 +18,12 @@
 #include <limits>
 #include <memory>
 #include <utility>
+#include <commdlg.h>
+
+#pragma comment(lib, "comdlg32.lib")
 
 //==================================================
-// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //==================================================
 StageEditor::StageEditor()
     : m_pStageManager(nullptr)
@@ -53,16 +56,19 @@ StageEditor::StageEditor()
 }
 
 //==================================================
-// ƒfƒXƒgƒ‰ƒNƒ^
+// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //==================================================
 StageEditor::~StageEditor()
 {
-    // ƒIƒuƒWƒFƒNƒg‚Ì‰ğ•ú‚Í
-    // SceneManeger‘¤‚Ås‚¤
+    // ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ã ã‘ã¯StageEditorãŒæ‰€æœ‰ã™ã‚‹
+    delete m_pPreview;
+    m_pPreview = nullptr;
+
+    // å®Ÿéš›ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®è§£æ”¾ã¯SceneManegerå´ã§è¡Œã†
 }
 
 //==================================================
-// ‰Šú‰»
+// åˆæœŸåŒ–
 //==================================================
 bool StageEditor::Init(
     StageManager* manager,
@@ -77,7 +83,7 @@ bool StageEditor::Init(
     if (data.size() > static_cast<size_t>(maxObjects))
         return false;
 
-    // CSV‚ÆƒIƒuƒWƒFƒNƒg”z—ñ‚Ìˆê’vŠm”F
+    // CSVã¨ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆé…åˆ—ã®ä¸€è‡´ç¢ºèª
     for (int i = 0; i < maxObjects; ++i)
     {
         bool expected =
@@ -87,11 +93,17 @@ bool StageEditor::Init(
             return false;
     }
 
+    delete m_pPreview;
+    m_pPreview = nullptr;
+    m_previewType = -1;
+    m_previewVisible = false;
+
     m_pStageManager = manager;
     m_pObjects = objects;
     m_maxObjects = maxObjects;
 
     m_objects = data;
+    m_savedObjects = data;
     m_history.clear();
 
     m_selectedIndex = -1;
@@ -102,7 +114,7 @@ bool StageEditor::Init(
 }
 
 //==================================================
-// XV
+// æ›´æ–°
 //==================================================
 void StageEditor::Update(
     bool mouseTrigger,
@@ -114,7 +126,7 @@ void StageEditor::Update(
     if (!m_pStageManager || !m_pObjects)
         return;
 
-    // ƒQ[ƒ€ƒEƒBƒ“ƒhƒEŠm”F
+    // ã‚²ãƒ¼ãƒ ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ç¢ºèª
     DXGI_SWAP_CHAIN_DESC desc{};
 
     if (!GetSwapChain() ||
@@ -132,10 +144,10 @@ void StageEditor::Update(
             & 0x8000) != 0;
 
     //==================================================
-    // ‹¤’Ê‘€ì
+    // å…±é€šæ“ä½œ
     //==================================================
 
-    // ˆÚ“®ƒLƒƒƒ“ƒZƒ‹E‘I‘ğ‰ğœ
+    // ç§»å‹•ã‚­ãƒ£ãƒ³ã‚»ãƒ«ãƒ»é¸æŠè§£é™¤
     if (IsKeyTrigger(VK_ESCAPE))
     {
         if (m_isMoving)
@@ -152,7 +164,7 @@ void StageEditor::Update(
         return;
     }
 
-    // ƒ‚[ƒhØ‚è‘Ö‚¦
+    // ãƒ¢ãƒ¼ãƒ‰åˆ‡ã‚Šæ›¿ãˆ
     if (IsKeyTrigger(VK_TAB))
     {
         CancelMove();
@@ -175,7 +187,7 @@ void StageEditor::Update(
         return;
     }
 
-    // Ctrl‘€ì
+    // Ctrlæ“ä½œ
     if (ctrl)
     {
         if (IsKeyTrigger('S'))
@@ -206,11 +218,11 @@ void StageEditor::Update(
     }
 
     //==================================================
-    // ”z’uƒ‚[ƒh
+    // é…ç½®ãƒ¢ãƒ¼ãƒ‰
     //==================================================
     if (m_mode == EditorMode::PLACE)
     {
-        // ‘O‚Ìí—Ş
+        // å‰ã®ç¨®é¡
         if (IsKeyTrigger('Z'))
         {
             --m_selectType;
@@ -222,7 +234,7 @@ void StageEditor::Update(
             }
         }
 
-        // Ÿ‚Ìí—Ş
+        // æ¬¡ã®ç¨®é¡
         if (IsKeyTrigger('X'))
         {
             ++m_selectType;
@@ -234,7 +246,7 @@ void StageEditor::Update(
             }
         }
 
-        // ”z’uŠp“x•ÏX
+        // é…ç½®è§’åº¦å¤‰æ›´
         if (IsKeyTrigger('R'))
         {
             m_rotation += 90.0f;
@@ -243,7 +255,7 @@ void StageEditor::Update(
                 m_rotation = 0.0f;
         }
 
-        // ‚‚³•â³
+        // é«˜ã•è£œæ­£
         if (IsKeyTrigger(VK_PRIOR))
             m_heightOffset += 0.1f;
 
@@ -253,7 +265,7 @@ void StageEditor::Update(
         if (IsKeyTrigger(VK_HOME))
             m_heightOffset = 0.0f;
 
-        // V‹K”z’u
+        // æ–°è¦é…ç½®
         if (mouseTrigger && hasHit && !rightPressed)
         {
             Place(hitPos);
@@ -261,11 +273,11 @@ void StageEditor::Update(
     }
 
     //==================================================
-    // ‘I‘ğƒ‚[ƒh
+    // é¸æŠãƒ¢ãƒ¼ãƒ‰
     //==================================================
     else
     {
-        // ˆÚ“®’†
+        // ç§»å‹•ä¸­
         if (m_isMoving)
         {
             if (IsKeyTrigger(VK_PRIOR))
@@ -274,13 +286,13 @@ void StageEditor::Update(
             if (IsKeyTrigger(VK_NEXT))
                 m_heightOffset -= 0.1f;
 
-            // ’nŒ`‚É’Ç]
+            // åœ°å½¢ã«è¿½å¾“
             if (hasHit && !rightPressed)
             {
                 MoveSelected(hitPos);
             }
 
-            // ˆÚ“®Šm’è
+            // ç§»å‹•ç¢ºå®š
             if (IsKeyTrigger('G') &&
                 hasHit && !rightPressed)
             {
@@ -290,7 +302,7 @@ void StageEditor::Update(
         }
         else
         {
-            // ƒIƒuƒWƒFƒNƒg‘I‘ğ
+            // ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆé¸æŠ
             if (mouseTrigger && !rightPressed)
             {
                 Select(rayOrigin, rayDirection);
@@ -298,7 +310,7 @@ void StageEditor::Update(
 
             if (HasSelected())
             {
-                // ˆÚ“®ŠJn
+                // ç§»å‹•é–‹å§‹
                 if (IsKeyTrigger('G'))
                 {
                     PushHistory();
@@ -310,24 +322,24 @@ void StageEditor::Update(
                     m_isMoving = true;
                     m_status = "Moving";
                 }
-                // ‰ñ“]
+                // å›è»¢
                 else if (IsKeyTrigger('R'))
                 {
                     RotateSelected();
                 }
-                // Šg‘åEk¬
+                // æ‹¡å¤§ãƒ»ç¸®å°
                 else if (IsKeyTrigger('T'))
                 {
                     ScaleSelected(
                         shift ? 0.9f : 1.1f
                     );
                 }
-                // íœ
+                // å‰Šé™¤
                 else if (IsKeyTrigger(VK_DELETE))
                 {
                     DeleteSelected();
                 }
-                // ‚‚³‚ğã‚°‚é
+                // é«˜ã•ã‚’ä¸Šã’ã‚‹
                 else if (IsKeyTrigger(VK_PRIOR))
                 {
                     PushHistory();
@@ -345,7 +357,7 @@ void StageEditor::Update(
 
                     m_status = "Height changed";
                 }
-                // ‚‚³‚ğ‰º‚°‚é
+                // é«˜ã•ã‚’ä¸‹ã’ã‚‹
                 else if (IsKeyTrigger(VK_NEXT))
                 {
                     PushHistory();
@@ -371,7 +383,7 @@ void StageEditor::Update(
 }
 
 //==================================================
-// ‘I‘ğó‘ÔŠm”F
+// é¸æŠçŠ¶æ…‹ç¢ºèª
 //==================================================
 bool StageEditor::HasSelected() const
 {
@@ -384,7 +396,7 @@ bool StageEditor::HasSelected() const
 }
 
 //==================================================
-// —š—ğ•Û‘¶
+// å±¥æ­´ä¿å­˜
 //==================================================
 void StageEditor::PushHistory()
 {
@@ -392,7 +404,7 @@ void StageEditor::PushHistory()
 }
 
 //==================================================
-// ƒIƒuƒWƒFƒNƒg”z’u
+// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆé…ç½®
 //==================================================
 bool StageEditor::Place(
     const DirectX::XMFLOAT3& pos)
@@ -451,7 +463,7 @@ bool StageEditor::Place(
 }
 
 //==================================================
-// ƒIƒuƒWƒFƒNƒg‘I‘ğ
+// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆé¸æŠ
 //==================================================
 void StageEditor::Select(
     const DirectX::XMFLOAT3& origin,
@@ -467,7 +479,7 @@ void StageEditor::Select(
 
     m_selectedIndex = -1;
 
-    // –³Œø‚ÈƒŒƒC‚ğœŠO
+    // ç„¡åŠ¹ãªãƒ¬ã‚¤ã‚’é™¤å¤–
     float length =
         XMVectorGetX(
             XMVector3Length(rayDirection)
@@ -496,7 +508,7 @@ void StageEditor::Select(
         const auto& collision =
             m_pObjects[i]->GetCollisionBox();
 
-        // “–‚½‚è”»’è‚ğBoundingBox‚É•ÏŠ·
+        // å½“ãŸã‚Šåˆ¤å®šã‚’BoundingBoxã«å¤‰æ›
         BoundingBox box;
 
         box.Center = collision.center;
@@ -510,13 +522,13 @@ void StageEditor::Select(
 
         float distance = 0.0f;
 
-        // ƒŒƒC‚Æ“–‚½‚è”»’è‚ÌŒğ·
+        // ãƒ¬ã‚¤ã¨å½“ãŸã‚Šåˆ¤å®šã®äº¤å·®
         if (box.Intersects(
             rayOrigin,
             rayDirection,
             distance))
         {
-            // Å‚àè‘O‚É‚ ‚é‚à‚Ì‚ğ‘I‘ğ
+            // æœ€ã‚‚æ‰‹å‰ã«ã‚ã‚‹ã‚‚ã®ã‚’é¸æŠ
             if (distance >= 0.0f &&
                 distance < nearest)
             {
@@ -539,7 +551,7 @@ void StageEditor::Select(
 }
 
 //==================================================
-// ‘I‘ğ’†‚ÌƒIƒuƒWƒFƒNƒg‚ğˆÚ“®
+// é¸æŠä¸­ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ç§»å‹•
 //==================================================
 void StageEditor::MoveSelected(
     const DirectX::XMFLOAT3& pos)
@@ -557,7 +569,7 @@ void StageEditor::MoveSelected(
         pos.z
     };
 
-    // ˆÚ“®‚Íƒ‚ƒfƒ‹‚ğÄ¶¬‚µ‚È‚¢
+    // ç§»å‹•æ™‚ã¯ãƒ¢ãƒ‡ãƒ«ã‚’å†ç”Ÿæˆã—ãªã„
     m_pObjects[m_selectedIndex]->SetPos(
         data.pos.x,
         data.pos.y,
@@ -566,7 +578,7 @@ void StageEditor::MoveSelected(
 }
 
 //==================================================
-// ˆÚ“®ƒLƒƒƒ“ƒZƒ‹
+// ç§»å‹•ã‚­ãƒ£ãƒ³ã‚»ãƒ«
 //==================================================
 void StageEditor::CancelMove()
 {
@@ -596,7 +608,7 @@ void StageEditor::CancelMove()
 }
 
 //==================================================
-// ƒIƒuƒWƒFƒNƒgÄ¶¬
+// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆå†ç”Ÿæˆ
 //==================================================
 bool StageEditor::RecreateObject(int index)
 {
@@ -615,7 +627,7 @@ bool StageEditor::RecreateObject(int index)
         return false;
     }
 
-    // ¶¬¬Œ÷Œã‚ÉŒÃ‚¢ƒ‚ƒfƒ‹‚ğ‰ğ•ú
+    // ç”ŸæˆæˆåŠŸå¾Œã«å¤ã„ãƒ¢ãƒ‡ãƒ«ã‚’è§£æ”¾
     delete m_pObjects[index];
 
     m_pObjects[index] = object;
@@ -624,7 +636,7 @@ bool StageEditor::RecreateObject(int index)
 }
 
 //==================================================
-// ‰ñ“]
+// å›è»¢
 //==================================================
 void StageEditor::RotateSelected()
 {
@@ -652,7 +664,7 @@ void StageEditor::RotateSelected()
 }
 
 //==================================================
-// Šg‘åEk¬
+// æ‹¡å¤§ãƒ»ç¸®å°
 //==================================================
 void StageEditor::ScaleSelected(float value)
 {
@@ -668,7 +680,7 @@ void StageEditor::ScaleSelected(float value)
     scale.y *= value;
     scale.z *= value;
 
-    // Šg‘å—¦§ŒÀ
+    // æ‹¡å¤§ç‡åˆ¶é™
     if (scale.x < 0.05f) scale.x = 0.05f;
     if (scale.y < 0.05f) scale.y = 0.05f;
     if (scale.z < 0.05f) scale.z = 0.05f;
@@ -688,7 +700,7 @@ void StageEditor::ScaleSelected(float value)
 }
 
 //==================================================
-// ƒIƒuƒWƒFƒNƒgíœ
+// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆå‰Šé™¤
 //==================================================
 void StageEditor::DeleteSelected()
 {
@@ -701,7 +713,7 @@ void StageEditor::DeleteSelected()
 
     delete m_pObjects[index];
 
-    // Œã‚ë‚ÌƒIƒuƒWƒFƒNƒg‚ğ‘O‚É‹l‚ß‚é
+    // å¾Œã‚ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å‰ã«è©°ã‚ã‚‹
     for (int i = index;
         i < static_cast<int>(m_objects.size()) - 1;
         ++i)
@@ -710,10 +722,10 @@ void StageEditor::DeleteSelected()
             m_pObjects[i + 1];
     }
 
-    // ÅŒã‚Ìƒ|ƒCƒ“ƒ^‚ğ‰Šú‰»
+    // æœ€å¾Œã®ãƒã‚¤ãƒ³ã‚¿ã‚’åˆæœŸåŒ–
     m_pObjects[m_objects.size() - 1] = nullptr;
 
-    // ”z’uî•ñíœ
+    // é…ç½®æƒ…å ±å‰Šé™¤
     m_objects.erase(
         m_objects.begin() + index
     );
@@ -724,7 +736,7 @@ void StageEditor::DeleteSelected()
 }
 
 //==================================================
-// ƒIƒuƒWƒFƒNƒg•¡»
+// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆè¤‡è£½
 //==================================================
 void StageEditor::DuplicateSelected()
 {
@@ -741,7 +753,7 @@ void StageEditor::DuplicateSelected()
     StageObjectData data =
         m_objects[m_selectedIndex];
 
-    // Œ³‚Ìƒ‚ƒfƒ‹‚Æd‚È‚ç‚È‚¢‚æ‚¤‚É‚·‚é
+    // å…ƒã®ãƒ¢ãƒ‡ãƒ«ã¨é‡ãªã‚‰ãªã„ã‚ˆã†ã«ã™ã‚‹
     data.pos.x += 1.0f;
 
     StageObject* object =
@@ -761,14 +773,14 @@ void StageEditor::DuplicateSelected()
     m_pObjects[index] = object;
     m_objects.push_back(data);
 
-    // •¡»‚µ‚½•û‚ğ‘I‘ğ
+    // è¤‡è£½ã—ãŸæ–¹ã‚’é¸æŠ
     m_selectedIndex = index;
 
     m_status = "Duplicated";
 }
 
 //==================================================
-// ‘SƒIƒuƒWƒFƒNƒgÄ\’z
+// å…¨ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆå†æ§‹ç¯‰
 //==================================================
 bool StageEditor::RebuildObjects(
     const std::vector<StageObjectData>& data)
@@ -780,7 +792,7 @@ bool StageEditor::RebuildObjects(
         static_cast<size_t>(m_maxObjects))
         return false;
 
-    // æ‚É•œŒ³‚·‚éƒ‚ƒfƒ‹‚ğ¶¬
+    // å…ˆã«å¾©å…ƒã™ã‚‹ãƒ¢ãƒ‡ãƒ«ã‚’ç”Ÿæˆ
     std::vector<
         std::unique_ptr<StageObject>
     > newObjects;
@@ -801,14 +813,14 @@ bool StageEditor::RebuildObjects(
         );
     }
 
-    // ‘S¶¬¬Œ÷Œã‚ÉŒÃ‚¢ƒ‚ƒfƒ‹‚ğ‰ğ•ú
+    // å…¨ç”ŸæˆæˆåŠŸå¾Œã«å¤ã„ãƒ¢ãƒ‡ãƒ«ã‚’è§£æ”¾
     for (int i = 0; i < m_maxObjects; ++i)
     {
         delete m_pObjects[i];
         m_pObjects[i] = nullptr;
     }
 
-    // V‚µ‚¢ƒ‚ƒfƒ‹‚ğ“o˜^
+    // æ–°ã—ã„ãƒ¢ãƒ‡ãƒ«ã‚’ç™»éŒ²
     for (size_t i = 0; i < newObjects.size(); ++i)
     {
         m_pObjects[i] =
@@ -821,7 +833,7 @@ bool StageEditor::RebuildObjects(
 }
 
 //==================================================
-// •ÒWæ‚èÁ‚µ
+// ç·¨é›†å–ã‚Šæ¶ˆã—
 //==================================================
 void StageEditor::Undo()
 {
@@ -846,32 +858,35 @@ void StageEditor::Undo()
 }
 
 //==================================================
-// CSV•Û‘¶
+// CSVä¿å­˜
 //==================================================
 void StageEditor::Save()
 {
+    SaveCurrentStage();
+}
+
+bool StageEditor::SaveCurrentStage()
+{
     if (!m_pStageManager || m_isMoving)
-        return;
+        return false;
 
-    if (m_pStageManager->Save(
-        m_fileName.c_str(),
-        m_objects))
+    if (!m_pStageManager->Save(m_fileName.c_str(), m_objects))
     {
-        m_status = "CSV saved!";
-    }
-    else
-    {
-        m_status =
-            "Save failed: " +
-            m_pStageManager->GetError();
+        m_status = "Save failed: " + m_pStageManager->GetError();
+        OutputDebugStringA(m_status.c_str());
+        OutputDebugStringA("\n");
+        UpdateTitle();
+        return false;
     }
 
-    OutputDebugStringA(m_status.c_str());
-    OutputDebugStringA("\n");
+    m_savedObjects = m_objects;
+    m_status = "CSV saved!";
+    UpdateTitle();
+    return true;
 }
 
 //==================================================
-// ‘I‘ğ’†‚ÌƒIƒuƒWƒFƒNƒg•`‰æ
+// é¸æŠä¸­ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆæç”»
 //==================================================
 void StageEditor::Draw()
 {
@@ -883,7 +898,7 @@ void StageEditor::Draw()
         m_pObjects[m_selectedIndex]
         ->GetCollisionBox();
 
-    // ‰©F‚¢“–‚½‚è”»’è‚ğ•\¦
+    // é»„è‰²ã„å½“ãŸã‚Šåˆ¤å®šã‚’è¡¨ç¤º
     Collision::Draw(
         collision,
         DirectX::XMFLOAT4(
@@ -891,25 +906,25 @@ void StageEditor::Draw()
         )
     );
 
-    // ƒIƒuƒWƒFƒNƒgŒ´“_
+    // ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆåŸç‚¹
     const auto& pos =
         m_objects[m_selectedIndex].pos;
 
-    // X²FÔ
+    // Xè»¸ï¼šèµ¤
     Geometory::AddLine(
         pos,
         { pos.x + 2.0f, pos.y, pos.z },
         { 1.0f, 0.0f, 0.0f, 1.0f }
     );
 
-    // Y²F—Î
+    // Yè»¸ï¼šç·‘
     Geometory::AddLine(
         pos,
         { pos.x, pos.y + 2.0f, pos.z },
         { 0.0f, 1.0f, 0.0f, 1.0f }
     );
 
-    // Z²FÂ
+    // Zè»¸ï¼šé’
     Geometory::AddLine(
         pos,
         { pos.x, pos.y, pos.z + 2.0f },
@@ -918,7 +933,7 @@ void StageEditor::Draw()
 }
 
 //==================================================
-// ƒ^ƒCƒgƒ‹ƒo[XV
+// ã‚¿ã‚¤ãƒˆãƒ«ãƒãƒ¼æ›´æ–°
 //==================================================
 void StageEditor::UpdateTitle()
 {
@@ -932,7 +947,7 @@ void StageEditor::UpdateTitle()
 
     char text[512];
 
-    // ”z’uƒ‚[ƒh
+    // é…ç½®ãƒ¢ãƒ¼ãƒ‰
     if (m_mode == EditorMode::PLACE)
     {
         sprintf_s(
@@ -949,7 +964,7 @@ void StageEditor::UpdateTitle()
             m_status.c_str()
         );
     }
-    // ƒIƒuƒWƒFƒNƒg‘I‘ğ’†
+    // ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆé¸æŠä¸­
     else if (HasSelected())
     {
         const auto& data =
@@ -978,7 +993,7 @@ void StageEditor::UpdateTitle()
             m_status.c_str()
         );
     }
-    // –¢‘I‘ğ
+    // æœªé¸æŠ
     else
     {
         sprintf_s(
@@ -992,5 +1007,443 @@ void StageEditor::UpdateTitle()
         );
     }
 
-    SetWindowTextA(desc.OutputWindow, text);
+    // ãƒ•ã‚¡ã‚¤ãƒ«åã¨æœªä¿å­˜ãƒãƒ¼ã‚¯ã‚’ã‚¿ã‚¤ãƒˆãƒ«ãƒãƒ¼ã«ã‚‚è¡¨ç¤º
+    std::string name = m_fileName.substr(m_fileName.find_last_of("/\\") + 1);
+    std::string title = std::string(text) + " | " + name + (IsDirty() ? " *" : "");
+    SetWindowTextA(desc.OutputWindow, title.c_str());
+}
+
+//==================================================
+// é…ç½®ã™ã‚‹ç¨®é¡ã‚’é¸æŠ
+//==================================================
+bool StageEditor::SelectType(int index)
+{
+    if (!m_pStageManager || !m_pObjects || m_isMoving)
+        return false;
+
+    if (index < 0 || index >= GetTypeCount())
+        return false;
+
+    // é¸æŠãƒ¢ãƒ¼ãƒ‰ã‹ã‚‰åˆ‡ã‚Šæ›¿ãˆã‚‹å ´åˆã¯é«˜ã•è£œæ­£ã‚’æˆ»ã™
+    if (m_mode != EditorMode::PLACE)
+        m_heightOffset = 0.0f;
+
+    m_selectType = index;
+    m_mode = EditorMode::PLACE;
+    m_selectedIndex = -1;
+    m_status = "Place type: " + m_types[index];
+    UpdateTitle();
+    return true;
+}
+
+//==================================================
+// ä¸€è¦§ã‹ã‚‰ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’é¸æŠ
+//==================================================
+bool StageEditor::SelectObjectByIndex(int index)
+{
+    if (!m_pStageManager || !m_pObjects || m_isMoving)
+        return false;
+
+    if (index < 0 || index >= static_cast<int>(m_objects.size()) ||
+        !m_pObjects[index])
+        return false;
+
+    if (m_mode != EditorMode::SELECT)
+        m_heightOffset = 0.0f;
+
+    m_mode = EditorMode::SELECT;
+    m_selectedIndex = index;
+    m_status = "Selected " + m_objects[index].type;
+    UpdateTitle();
+    return true;
+}
+
+//==================================================
+// é¸æŠä¸­ã®Transformå¤‰æ›´ï¼ˆInspectorï¼‰
+//==================================================
+bool StageEditor::SetSelectedTransform(
+    const DirectX::XMFLOAT3& pos,
+    const DirectX::XMFLOAT3& rotate,
+    const DirectX::XMFLOAT3& scale)
+{
+    if (!m_pStageManager || !HasSelected() ||
+        m_mode != EditorMode::SELECT || m_isMoving)
+        return false;
+
+    auto finite = [](const DirectX::XMFLOAT3& v)
+    {
+        return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);
+    };
+    auto equal = [](const DirectX::XMFLOAT3& a, const DirectX::XMFLOAT3& b)
+    {
+        return a.x == b.x && a.y == b.y && a.z == b.z;
+    };
+    auto validScale = [](float next, float old)
+    {
+        // æ—¢å­˜CSVã®å€¤ã¯ã€å¤‰æ›´ã—ãªã„é™ã‚Šç¶­æŒã™ã‚‹
+        return next == old || (next >= 0.05f && next <= 20.0f);
+    };
+
+    const auto old = m_objects[m_selectedIndex];
+    if (!finite(pos) || !finite(rotate) || !finite(scale) ||
+        !validScale(scale.x, old.scale.x) ||
+        !validScale(scale.y, old.scale.y) ||
+        !validScale(scale.z, old.scale.z))
+    {
+        m_status = "Invalid transform";
+        UpdateTitle();
+        return false;
+    }
+
+    bool rebuild = !equal(rotate, old.rotate) || !equal(scale, old.scale);
+    if (!rebuild && equal(pos, old.pos))
+        return true;
+
+    PushHistory();
+    auto& data = m_objects[m_selectedIndex];
+    data.pos = pos;
+    data.rotate = rotate;
+    data.scale = scale;
+
+    // å›è»¢ãƒ»æ‹¡ç¸®æ™‚ã¯æ—¢å­˜ã®å†ç”Ÿæˆå‡¦ç†ã‚’åˆ©ç”¨
+    if (rebuild)
+    {
+        if (!RecreateObject(m_selectedIndex))
+        {
+            m_objects = m_history.back();
+            m_history.pop_back();
+            UpdateTitle();
+            return false;
+        }
+    }
+    else
+    {
+        // åº§æ¨™å¤‰æ›´ã ã‘ãªã‚‰ãƒ¢ãƒ‡ãƒ«ã‚’èª­ã¿è¾¼ã¿ç›´ã•ãªã„
+        m_pObjects[m_selectedIndex]->SetPos(pos.x, pos.y, pos.z);
+    }
+
+    m_status = "Transform changed";
+    UpdateTitle();
+    return true;
+}
+
+
+//==================================================
+// é…ç½®ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼æ›´æ–°
+//==================================================
+void StageEditor::UpdatePreview(
+    bool hasHit,
+    const DirectX::XMFLOAT3& hitPos)
+{
+    m_previewVisible = false;
+
+    if (!hasHit || !m_pStageManager || !m_pObjects ||
+        m_mode != EditorMode::PLACE || m_isMoving ||
+        m_selectType < 0 || m_selectType >= GetTypeCount() ||
+        m_objects.size() >= static_cast<size_t>(m_maxObjects))
+        return;
+
+    // å®Ÿéš›ã®é…ç½®ã¨åŒã˜åº§æ¨™ãƒ»æ‹¡å¤§ç‡ãƒ»å›è»¢ã‚’ä½¿ç”¨
+    StageObjectData data{};
+    data.type = m_types[m_selectType];
+    data.pos = { hitPos.x, hitPos.y + m_heightOffset, hitPos.z };
+    data.scale = { 1.0f, 1.0f, 1.0f };
+    data.rotate = { 0.0f, m_rotation, 0.0f };
+
+    // ç¨®é¡ãŒå¤‰ã‚ã£ãŸæ™‚ã ã‘ãƒ¢ãƒ‡ãƒ«ã‚’èª­ã¿è¾¼ã‚€
+    if (m_previewType != m_selectType)
+    {
+        delete m_pPreview;
+        m_pPreview = nullptr;
+        m_previewType = m_selectType;
+        m_previewRotation = m_rotation;
+        m_pPreview = m_pStageManager->CreateObject(data);
+    }
+
+    if (!m_pPreview)
+        return;
+
+    // åŒã˜ãƒ¢ãƒ‡ãƒ«ã‚’ä½¿ã„å›ã—ã¦åº§æ¨™ã‚’æ›´æ–°
+    m_pPreview->SetPos(data.pos.x, data.pos.y, data.pos.z);
+
+    if (m_previewRotation != m_rotation)
+    {
+        m_pPreview->SetRotate(0.0f, m_rotation, 0.0f);
+        m_previewRotation = m_rotation;
+    }
+
+    m_previewVisible = true;
+}
+
+//==================================================
+// é…ç½®ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼æç”»
+//==================================================
+void StageEditor::DrawPreview()
+{
+    if (m_previewVisible && m_pPreview && m_mode == EditorMode::PLACE)
+        m_pPreview->DrawPreview(0.45f);
+}
+
+//==================================================
+// è¤‡æ•°ã‚¹ãƒ†ãƒ¼ã‚¸ç®¡ç†ç”¨ã®å…±é€šå‡¦ç†
+//==================================================
+namespace
+{
+    HWND StageDialogOwner()
+    {
+        DXGI_SWAP_CHAIN_DESC desc{};
+        if (GetSwapChain() && SUCCEEDED(GetSwapChain()->GetDesc(&desc)))
+            return desc.OutputWindow;
+        return nullptr;
+    }
+
+    bool EqualVector(const DirectX::XMFLOAT3& a, const DirectX::XMFLOAT3& b)
+    {
+        return a.x == b.x && a.y == b.y && a.z == b.z;
+    }
+
+    // Windowsæ¨™æº–ã®ãƒ•ã‚¡ã‚¤ãƒ«ãƒ€ã‚¤ã‚¢ãƒ­ã‚°ã‚’ä½¿ç”¨ï¼ˆä½œæ¥­ãƒ‡ã‚£ãƒ¬ã‚¯ãƒˆãƒªã¯å¤‰æ›´ã—ãªã„ï¼‰
+    bool ChooseStageFile(bool open, const char* title, std::string& result)
+    {
+        char fileName[MAX_PATH] = {};
+        char initialDir[MAX_PATH] = {};
+        DWORD length = GetFullPathNameA("Assets/Stage", MAX_PATH, initialDir, nullptr);
+
+        OPENFILENAMEA dialog{};
+        dialog.lStructSize = sizeof(dialog);
+        dialog.hwndOwner = StageDialogOwner();
+        dialog.lpstrFilter = "Stage CSV (*.csv)\0*.csv\0\0";
+        dialog.lpstrFile = fileName;
+        dialog.nMaxFile = MAX_PATH;
+        dialog.lpstrInitialDir = length > 0 && length < MAX_PATH ? initialDir : nullptr;
+        dialog.lpstrDefExt = "csv";
+        dialog.lpstrTitle = title;
+        dialog.Flags = OFN_NOCHANGEDIR | OFN_PATHMUSTEXIST | OFN_EXPLORER |
+            OFN_HIDEREADONLY;
+        if (open)
+            dialog.Flags |= OFN_FILEMUSTEXIST;
+
+        BOOL ok = open ? GetOpenFileNameA(&dialog) : GetSaveFileNameA(&dialog);
+        if (!ok)
+        {
+            if (CommDlgExtendedError() != 0)
+                MessageBoxA(StageDialogOwner(), "File dialog failed.", "Stage Editor", MB_OK | MB_ICONERROR);
+            return false;
+        }
+
+        result = fileName;
+        // CSVä»¥å¤–ã®æ‹¡å¼µå­ã‚’èª¤ã£ã¦ä¿å­˜ã—ãªã„ã‚ˆã†ã«ã™ã‚‹
+        if (result.size() < 4)
+            return false;
+        std::string ext = result.substr(result.size() - 4);
+        for (char& c : ext)
+            if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+        if (ext != ".csv")
+        {
+            MessageBoxA(StageDialogOwner(), "Please select a .csv file.", "Stage Editor", MB_OK | MB_ICONWARNING);
+            return false;
+        }
+        return true;
+    }
+
+    // æ–°è¦ä¿å­˜ã§ã¯æ—¢å­˜ãƒ•ã‚¡ã‚¤ãƒ«ã‚’ä¸Šæ›¸ãã—ãªã„ã€‚
+    // CREATE_NEWã§ãƒ•ã‚¡ã‚¤ãƒ«åã‚’ç¢ºä¿ã—ã¦ã‹ã‚‰æ—¢å­˜ã®CSVä¿å­˜å‡¦ç†ã«æ¸¡ã™ã€‚
+    bool WriteNewStageFile(StageManager& writer, const std::string& path,
+        const std::vector<StageObjectData>& data, std::string& error)
+    {
+        HANDLE file = CreateFileA(path.c_str(), GENERIC_WRITE, 0, nullptr,
+            CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (file == INVALID_HANDLE_VALUE)
+        {
+            error = "Cannot create file (already exists or access denied).";
+            return false;
+        }
+        CloseHandle(file);
+
+        if (!writer.Save(path.c_str(), data))
+        {
+            error = writer.GetError();
+            // è‡ªåˆ†ã§ä½œæˆã—ãŸç©ºãƒ•ã‚¡ã‚¤ãƒ«ã®ã¿å‰Šé™¤
+            DeleteFileA(path.c_str());
+            return false;
+        }
+        return true;
+    }
+
+    void ShowStageError(const std::string& error)
+    {
+        MessageBoxA(StageDialogOwner(), error.c_str(), "Stage Editor", MB_OK | MB_ICONERROR);
+    }
+}
+
+//==================================================
+// æœªä¿å­˜ã®å¤‰æ›´ãŒã‚ã‚‹ã‹ï¼ˆUndoã§ä¿å­˜æ™‚ç‚¹ã«æˆ»ã£ãŸå ´åˆã‚‚å¯¾å¿œï¼‰
+//==================================================
+bool StageEditor::IsDirty() const
+{
+    if (m_objects.size() != m_savedObjects.size())
+        return true;
+
+    for (size_t i = 0; i < m_objects.size(); ++i)
+    {
+        const auto& a = m_objects[i];
+        const auto& b = m_savedObjects[i];
+        if (a.type != b.type || !EqualVector(a.pos, b.pos) ||
+            !EqualVector(a.rotate, b.rotate) || !EqualVector(a.scale, b.scale))
+            return true;
+    }
+    return false;
+}
+
+//==================================================
+// ã‚¹ãƒ†ãƒ¼ã‚¸åˆ‡ã‚Šæ›¿ãˆå‰ã®æœªä¿å­˜ç¢ºèª
+//==================================================
+bool StageEditor::ConfirmStageChange()
+{
+    if (!IsDirty()) return true;
+
+    int choice = MessageBoxA(StageDialogOwner(),
+        "The current stage has unsaved changes. Save before switching?\n"
+        "Yes: Save / No: Discard / Cancel: Stay on this stage",
+        "Unsaved changes", MB_YESNOCANCEL | MB_ICONWARNING | MB_DEFBUTTON3);
+
+    if (choice == IDNO) return true;
+    if (choice != IDYES) return false;
+    if (SaveCurrentStage()) return true;
+    ShowStageError(m_status);
+    return false;
+}
+
+//==================================================
+// ã‚¹ãƒ†ãƒ¼ã‚¸åˆ‡ã‚Šæ›¿ãˆå¾Œã®åˆæœŸåŒ–
+//==================================================
+void StageEditor::FinishStageChange(const std::string& fileName)
+{
+    m_fileName = fileName;
+    m_savedObjects = m_objects;
+    m_history.clear();
+    m_selectedIndex = -1;
+    m_selectType = 0;
+    m_mode = EditorMode::PLACE;
+    m_isMoving = false;
+    m_heightOffset = 0.0f;
+    m_rotation = 0.0f;
+    m_moveStartData = StageObjectData{};
+
+    delete m_pPreview;
+    m_pPreview = nullptr;
+    m_previewType = -1;
+    m_previewRotation = 0.0f;
+    m_previewVisible = false;
+}
+
+//==================================================
+// æ–°è¦ã‚¹ãƒ†ãƒ¼ã‚¸ï¼ˆåœ°å½¢ã¯ç¾åœ¨ã®Stage_1.fbxã‚’å…±ç”¨ï¼‰
+//==================================================
+bool StageEditor::NewStage()
+{
+    if (!m_pStageManager || !m_pObjects || m_isMoving) return false;
+    std::string path;
+    if (!ChooseStageFile(false, "Create new stage CSV", path)) return false;
+    if (!ConfirmStageChange()) return false;
+
+    std::vector<StageObjectData> empty;
+    std::string error;
+    if (!WriteNewStageFile(*m_pStageManager, path, empty, error))
+    {
+        m_status = "New stage failed: " + error;
+        ShowStageError(m_status);
+        return false;
+    }
+
+    // ç©ºã®ã‚¹ãƒ†ãƒ¼ã‚¸ã«ã¯ç”Ÿæˆã™ã¹ããƒ¢ãƒ‡ãƒ«ãŒãªã„
+    if (!RebuildObjects(empty))
+    {
+        m_status = "New stage initialization failed";
+        ShowStageError(m_status);
+        return false;
+    }
+    FinishStageChange(path);
+    m_status = "New stage created";
+    UpdateTitle();
+    return true;
+}
+
+//==================================================
+// CSVèª­ã¿è¾¼ã¿ï¼ˆæˆåŠŸã™ã‚‹ã¾ã§ç¾åœ¨ã®ã‚¹ãƒ†ãƒ¼ã‚¸ã‚’ä¿æŒï¼‰
+//==================================================
+bool StageEditor::LoadStage()
+{
+    if (!m_pStageManager || !m_pObjects || m_isMoving) return false;
+    std::string path;
+    if (!ChooseStageFile(true, "Load stage CSV", path)) return false;
+    if (!ConfirmStageChange()) return false;
+
+    StageManager candidate;
+    if (!candidate.Load(path.c_str()))
+    {
+        m_status = "Load failed: " + candidate.GetError();
+        ShowStageError(m_status);
+        return false;
+    }
+    if (candidate.GetObjects().size() > static_cast<size_t>(m_maxObjects))
+    {
+        m_status = "Stage object limit exceeded";
+        ShowStageError(m_status);
+        return false;
+    }
+    if (!RebuildObjects(candidate.GetObjects()))
+    {
+        m_status = "Stage object creation failed";
+        ShowStageError(m_status);
+        return false;
+    }
+    // StageManagerå†…éƒ¨ã®èª­ã¿è¾¼ã¿æ¸ˆã¿é…ç½®æƒ…å ±ã‚‚åŒæœŸ
+    *m_pStageManager = std::move(candidate);
+    FinishStageChange(path);
+    m_status = "Stage loaded";
+    UpdateTitle();
+    return true;
+}
+
+//==================================================
+// åˆ¥åä¿å­˜ï¼ˆæ–°ã—ã„ã‚¹ãƒ†ãƒ¼ã‚¸ã¸åˆ‡ã‚Šæ›¿ãˆï¼‰
+//==================================================
+bool StageEditor::SaveStageAs()
+{
+    if (!m_pStageManager || !m_pObjects || m_isMoving) return false;
+    std::string path;
+    if (!ChooseStageFile(false, "Save stage as new CSV", path)) return false;
+    std::string error;
+    if (!WriteNewStageFile(*m_pStageManager, path, m_objects, error))
+    {
+        m_status = "Save As failed: " + error;
+        ShowStageError(m_status);
+        return false;
+    }
+    FinishStageChange(path);
+    m_status = "Saved as new stage";
+    UpdateTitle();
+    return true;
+}
+
+//==================================================
+// ã‚¹ãƒ†ãƒ¼ã‚¸è¤‡è£½ï¼ˆç¾åœ¨ã®ç·¨é›†å…ˆãƒ»æœªä¿å­˜çŠ¶æ…‹ã¯å¤‰æ›´ã—ãªã„ï¼‰
+//==================================================
+bool StageEditor::DuplicateStage()
+{
+    if (!m_pStageManager || !m_pObjects || m_isMoving) return false;
+    std::string path;
+    if (!ChooseStageFile(false, "Duplicate stage to new CSV", path)) return false;
+    StageManager writer;
+    std::string error;
+    if (!WriteNewStageFile(writer, path, m_objects, error))
+    {
+        m_status = "Stage duplicate failed: " + error;
+        ShowStageError(m_status);
+        return false;
+    }
+    m_status = "Stage copy saved (current stage unchanged)";
+    UpdateTitle();
+    return true;
 }

@@ -1,4 +1,4 @@
-#ifndef __SHADER_LIST_H__
+ï»¿#ifndef __SHADER_LIST_H__
 #define __SHADER_LIST_H__
 
 #include "Shader.h"
@@ -7,7 +7,7 @@
 
 class ShaderList
 {
-	// ’è‹`
+	// å®šç¾©
 public:
 	enum VSKind
 	{
@@ -17,11 +17,12 @@ public:
 	};
 	enum PSKind
 	{
-		PS_UNLIT,		// ‰æ‘œ“\‚è•t‚¯		SetMaterial
-		PS_LAMBERT,		// ŠgUŒõ+ŠÂ‹«Œõ		SetMaterial, SetLight
-		PS_SPECULAR,	// LAMBERT+‹¾–Ê”½Ë	SetMaterial, SetLight, SetCameraPos
-		PS_TOON,		// ƒAƒjƒ•\Œ»		SetMaterial, SetLight, SetCameraPos
-		PS_FOG,			// –¶A‰“‚­‚Ì”wŒi		SetMaterial, SetLight, SetFog
+		PS_UNLIT,		// ç”»åƒè²¼ã‚Šä»˜ã‘		SetMaterial
+		PS_LAMBERT,		// æ‹¡æ•£å…‰+ç’°å¢ƒå…‰		SetMaterial, SetLight
+		PS_SPECULAR,	// LAMBERT+é¡é¢åå°„	SetMaterial, SetLight, SetCameraPos
+		PS_TOON,		// ã‚¢ãƒ‹ãƒ¡è¡¨ç¾		SetMaterial, SetLight, SetCameraPos
+		PS_FOG,			// éœ§ã€é ãã®èƒŒæ™¯	SetMaterial, SetLight, SetFog
+		PS_PREVIEW,     // é…ç½®ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼å°‚ç”¨
 		PS_KIND_MAX
 	};
 
@@ -33,11 +34,11 @@ public:
 	static void Init();
 	static void Uninit();
 
-	// ƒVƒF[ƒ_[İ’è
+	// ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼è¨­å®š
 	static VertexShader* GetVS(VSKind vs);
 	static PixelShader* GetPS(PSKind ps);
 
-	// ’è”ƒoƒbƒtƒ@‚Ö‚Ìİ’è
+	// å®šæ•°ãƒãƒƒãƒ•ã‚¡ã¸ã®è¨­å®š
 	static void SetWorld(const DirectX::XMFLOAT4X4& world);
 	static void SetView(const DirectX::XMFLOAT4X4& view);
 	static void SetProjection(const DirectX::XMFLOAT4X4& proj);
@@ -55,6 +56,7 @@ private:
 	static void MakeSpecularPS();
 	static void MakeToonPS();
 	static void MakeFogPS();
+	static void MakePreviewPS();
 
 private:
 	static VertexShader* m_pVS[VS_KIND_MAX];

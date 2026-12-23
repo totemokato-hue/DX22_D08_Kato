@@ -1,12 +1,12 @@
-/**
+ï»¿/**
 * @file     StageEditor.h
-* @brief    ƒXƒe[ƒW•ÒW
-* @author   ˆÉ“Ş‘ñ“m
+* @brief    ã‚¹ãƒ†ãƒ¼ã‚¸ç·¨é›†
+* @author   ä¼Šå¥ˆæ‹“æœ
 */
 
 #pragma once
 
-//ƒCƒ“ƒNƒ‹[ƒh
+//ï¼ï¼ï¼ã‚¤ãƒ³ã‚¯ãƒ«ãƒ¼ãƒ‰ï¼ï¼ï¼
 #include "StageData.h"
 #include <vector>
 #include <string>
@@ -14,28 +14,28 @@
 class StageManager;
 class StageObject;
 
-//—ñ‹“Œ^
+//ï¼ï¼ï¼åˆ—æŒ™å‹ï¼ï¼ï¼
 enum class EditorMode
 {
-    PLACE,      // ”z’uƒ‚[ƒh
-    SELECT      // ‘I‘ğƒ‚[ƒh
+    PLACE,      // é…ç½®ãƒ¢ãƒ¼ãƒ‰
+    SELECT      // é¸æŠãƒ¢ãƒ¼ãƒ‰
 };
 
-//ƒNƒ‰ƒXéŒ¾
+//ï¼ï¼ï¼ã‚¯ãƒ©ã‚¹å®£è¨€ï¼ï¼ï¼
 class StageEditor
 {
 public:
     StageEditor();
     ~StageEditor();
 
-    // ‰Šú‰»
+    // åˆæœŸåŒ–
     bool Init(
         StageManager* manager,
         StageObject** objects,
         int maxObjects
     );
 
-    // XV
+    // æ›´æ–°
     void Update(
         bool mouseTrigger,
         bool hasHit,
@@ -44,66 +44,126 @@ public:
         const DirectX::XMFLOAT3& rayDirection
     );
 
-    // •`‰æ
+    // æç”»
     void Draw();
 
-    // ”z’u
+    // é…ç½®ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼æ›´æ–°ãƒ»æç”»
+    void UpdatePreview(bool hasHit, const DirectX::XMFLOAT3& hitPos);
+    void DrawPreview();
+
+    // é…ç½®
     bool Place(const DirectX::XMFLOAT3& pos);
 
-    // ‘I‘ğ
+    // é¸æŠ
     void Select(
         const DirectX::XMFLOAT3& origin,
         const DirectX::XMFLOAT3& direction
     );
 
-    // •ÒW
+    // ç·¨é›†
     void DeleteSelected();
     void DuplicateSelected();
     void RotateSelected();
     void ScaleSelected(float value);
     void MoveSelected(const DirectX::XMFLOAT3& pos);
 
-    // ˆÚ“®ƒLƒƒƒ“ƒZƒ‹
+    // ç§»å‹•ã‚­ãƒ£ãƒ³ã‚»ãƒ«
     void CancelMove();
 
-    // æ‚èÁ‚µ
+    // å–ã‚Šæ¶ˆã—
     void Undo();
 
-    // •Û‘¶
+    // ä¿å­˜
     void Save();
 
-    // ƒ^ƒCƒgƒ‹ƒo[XV
+    // è¤‡æ•°ã‚¹ãƒ†ãƒ¼ã‚¸ç®¡ç†ï¼ˆCSVï¼‰
+    bool NewStage();
+    bool LoadStage();
+    bool SaveStageAs();
+    bool DuplicateStage();
+    bool IsDirty() const;
+    const std::string& GetStageFileName() const { return m_fileName; }
+
+    // ã‚¿ã‚¤ãƒˆãƒ«ãƒãƒ¼æ›´æ–°
     void UpdateTitle();
 
-    // ‚‚³•â³æ“¾
+    // é…ç½®ã™ã‚‹ç¨®é¡ã‚’é¸æŠ
+    bool SelectType(int index);
+
+    // ç¨®é¡æ•°å–å¾—
+    int GetTypeCount() const
+    {
+        return static_cast<int>(m_types.size());
+    }
+
+    // ç¨®é¡ä¸€è¦§å–å¾—
+    const std::vector<std::string>& GetTypes() const
+    {
+        return m_types;
+    }
+
+    // é…ç½®ã™ã‚‹ç¨®é¡ã®ç•ªå·å–å¾—
+    int GetSelectedType() const
+    {
+        return m_selectType;
+    }
+
+    // é…ç½®æ¸ˆã¿ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆä¸€è¦§å–å¾—
+    const std::vector<StageObjectData>& GetObjects() const
+    {
+        return m_objects;
+    }
+
+    // é¸æŠä¸­ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆç•ªå·å–å¾—
+    int GetSelectedIndex() const
+    {
+        return HasSelected() ? m_selectedIndex : -1;
+    }
+
+    // ä¸€è¦§ã‹ã‚‰ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’é¸æŠ
+    bool SelectObjectByIndex(int index);
+
+    // é¸æŠä¸­ã®Transformã‚’ä¸€æ‹¬å¤‰æ›´ï¼ˆUndoå¯¾å¿œï¼‰
+    bool SetSelectedTransform(
+        const DirectX::XMFLOAT3& pos,
+        const DirectX::XMFLOAT3& rotate,
+        const DirectX::XMFLOAT3& scale
+    );
+
+    // é«˜ã•è£œæ­£å–å¾—
     float GetHeightOffset() const
     {
         return m_heightOffset;
     }
 
-    // ƒ‚[ƒhæ“¾
+    // ãƒ¢ãƒ¼ãƒ‰å–å¾—
     EditorMode GetMode() const
     {
         return m_mode;
     }
 
-    // ˆÚ“®’†‚©
+    // ç§»å‹•ä¸­ã‹
     bool IsMoving() const
     {
         return m_isMoving;
     }
 
 private:
-    // ‘I‘ğó‘ÔŠm”F
+    // ä¿å­˜ãƒ»ã‚¹ãƒ†ãƒ¼ã‚¸åˆ‡ã‚Šæ›¿ãˆã®å…±é€šå‡¦ç†
+    bool SaveCurrentStage();
+    bool ConfirmStageChange();
+    void FinishStageChange(const std::string& fileName);
+
+    // é¸æŠçŠ¶æ…‹ç¢ºèª
     bool HasSelected() const;
 
-    // —š—ğ•Û‘¶
+    // å±¥æ­´ä¿å­˜
     void PushHistory();
 
-    // ƒIƒuƒWƒFƒNƒgÄ¶¬
+    // ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆå†ç”Ÿæˆ
     bool RecreateObject(int index);
 
-    // ‘SƒIƒuƒWƒFƒNƒgÄ\’z
+    // å…¨ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆå†æ§‹ç¯‰
     bool RebuildObjects(
         const std::vector<StageObjectData>& data
     );
@@ -114,41 +174,50 @@ private:
 
     int m_maxObjects;
 
-    // ”z’uî•ñ
+    // é…ç½®æƒ…å ±
     std::vector<StageObjectData> m_objects;
 
-    // •ÒW—š—ğ
+    // ç·¨é›†å±¥æ­´
     std::vector<
         std::vector<StageObjectData>
     > m_history;
 
-    // ƒIƒuƒWƒFƒNƒgí—Ş
+    // ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆç¨®é¡
     std::vector<std::string> m_types;
 
-    // ”z’u‚·‚éí—Ş
+    // é…ç½®ã™ã‚‹ç¨®é¡
     int m_selectType;
 
-    // ‘I‘ğ’†‚ÌƒIƒuƒWƒFƒNƒg”Ô†
+    // é¸æŠä¸­ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆç•ªå·
     int m_selectedIndex;
 
-    // •ÒWƒ‚[ƒh
+    // ç·¨é›†ãƒ¢ãƒ¼ãƒ‰
     EditorMode m_mode;
 
-    // ˆÚ“®’†ƒtƒ‰ƒO
+    // ç§»å‹•ä¸­ãƒ•ãƒ©ã‚°
     bool m_isMoving;
 
-    // ˆÚ“®‘O‚Ìî•ñ
+    // ç§»å‹•å‰ã®æƒ…å ±
     StageObjectData m_moveStartData;
 
-    // ”z’u‚Ì‰ñ“]
+    // é…ç½®æ™‚ã®å›è»¢
     float m_rotation;
 
-    // ‚‚³•â³
+    // é«˜ã•è£œæ­£
     float m_heightOffset;
 
-    // •Û‘¶æ
+    // é…ç½®ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ï¼ˆå®Ÿéš›ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆé…åˆ—ã«ã¯ç™»éŒ²ã—ãªã„ï¼‰
+    StageObject* m_pPreview = nullptr;
+    int m_previewType = -1;
+    float m_previewRotation = 0.0f;
+    bool m_previewVisible = false;
+
+    // ä¿å­˜å…ˆ
     std::string m_fileName;
 
-    // ó‘Ô•\¦
+    // æœ€å¾Œã«ä¿å­˜ãƒ»èª­ã¿è¾¼ã¿ã—ãŸé…ç½®æƒ…å ±ï¼ˆæœªä¿å­˜åˆ¤å®šç”¨ï¼‰
+    std::vector<StageObjectData> m_savedObjects;
+
+    // çŠ¶æ…‹è¡¨ç¤º
     std::string m_status;
 };

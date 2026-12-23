@@ -1,6 +1,7 @@
-#include "StageObject.h"
+﻿#include "StageObject.h"
 #include "ShaderList.h"
-#include <utility> 
+#include "DirectX.h"
+#include <utility>
 
 StageObject::StageObject(const char* modelname)
     : m_pos(0.0f, 0.0f, 0.0f)
@@ -32,53 +33,82 @@ void StageObject::Update()
 
 void StageObject::Draw()
 {
-	if (m_pModel) {
+    if (!m_pModel)
+        return;
 
-		//モデル表示するためのワールド行列を計算
-		DirectX::XMFLOAT4X4 fWorld;
-		DirectX::XMMATRIX World;
-		DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, m_pos.z);
-		DirectX::XMMATRIX S = DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
-		DirectX::XMMATRIX Rx = DirectX::XMMatrixRotationX(DirectX::XMConvertToRadians(m_rotate.x));
-		DirectX::XMMATRIX Ry = DirectX::XMMatrixRotationY(DirectX::XMConvertToRadians(m_rotate.y));
-		DirectX::XMMATRIX Rz = DirectX::XMMatrixRotationZ(DirectX::XMConvertToRadians(m_rotate.z));
-		DirectX::XMMATRIX R = Rx * Ry * Rz;
-		World = S * R * T;
-		World = DirectX::XMMatrixTranspose(World);
-		DirectX::XMStoreFloat4x4(&fWorld, World);
-
-		//シェーダーに必要なデータを設定
-		ShaderList::SetWorld(fWorld);
-
-
-		//モデルに使用する各種シェーダーを設定
-		m_pModel->SetVertexShader(ShaderList::GetVS(ShaderList::VS_WORLD));
-		m_pModel->SetPixelShader(ShaderList::GetPS(ShaderList::PS_LAMBERT));
-
-		
-
-		//メッシュ別にモデルを表示
-		for (int i = 0; i < m_pModel->GetMeshNum(); ++i) {
-
-			//モデルメッシュを取得
-			const Model::Mesh* mesh = m_pModel->GetMesh(i);
-
-			//メッシュに割り当てられているマテリアルを取得
-			Model::Material material = *m_pModel->GetMaterial(mesh->materialID);
-
-			
-
-			//シェーダーへマテリアルを設定
-			ShaderList::SetMaterial(material);
-
-			//モデルの描画(内部的に一括で行っていた描画処理をメッシュごとの描画処理に変更)
-			m_pModel->Draw(i);
-		}
+    DrawModel(false, 1.0f);
 
 #if _DEBUG
-		Collision::Draw(m_collision, DirectX::XMFLOAT4(0.0f, 0.0f, 1.0f, 1.0f));
+    Collision::Draw(m_collision, DirectX::XMFLOAT4(0.0f, 0.0f, 1.0f, 1.0f));
 #endif
-	}
+}
+
+//==================================================
+// 配置プレビュー描画
+//==================================================
+void StageObject::DrawPreview(float opacity)
+{
+    if (!m_pModel || !GetContext())
+        return;
+
+    // 描画前のブレンド・深度設定を保存
+    ID3D11DeviceContext* context = GetContext();
+    ID3D11BlendState* oldBlend = nullptr;
+    ID3D11DepthStencilState* oldDepth = nullptr;
+    FLOAT oldFactor[4]{};
+    UINT oldMask = 0;
+    UINT oldStencil = 0;
+    context->OMGetBlendState(&oldBlend, oldFactor, &oldMask);
+    context->OMGetDepthStencilState(&oldDepth, &oldStencil);
+
+    // 半透明描画・深度書き込みなし
+    SetBlendMode(BLEND_ALPHA);
+    SetDepthTest(DEPTH_READONLY);
+    DrawModel(true, opacity);
+
+    // 元の描画状態に戻す
+    context->OMSetBlendState(oldBlend, oldFactor, oldMask);
+    context->OMSetDepthStencilState(oldDepth, oldStencil);
+    SAFE_RELEASE(oldBlend);
+    SAFE_RELEASE(oldDepth);
+}
+
+void StageObject::DrawModel(bool preview, float opacity)
+{
+    if (!m_pModel)
+        return;
+
+    // モデル表示するためのワールド行列を計算
+    DirectX::XMFLOAT4X4 fWorld;
+    DirectX::XMMATRIX World;
+    DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, m_pos.z);
+    DirectX::XMMATRIX S = DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
+    DirectX::XMMATRIX Rx = DirectX::XMMatrixRotationX(DirectX::XMConvertToRadians(m_rotate.x));
+    DirectX::XMMATRIX Ry = DirectX::XMMatrixRotationY(DirectX::XMConvertToRadians(m_rotate.y));
+    DirectX::XMMATRIX Rz = DirectX::XMMatrixRotationZ(DirectX::XMConvertToRadians(m_rotate.z));
+    DirectX::XMMATRIX R = Rx * Ry * Rz;
+    World = S * R * T;
+    World = DirectX::XMMatrixTranspose(World);
+    DirectX::XMStoreFloat4x4(&fWorld, World);
+
+    ShaderList::SetWorld(fWorld);
+
+    m_pModel->SetVertexShader(ShaderList::GetVS(ShaderList::VS_WORLD));
+    m_pModel->SetPixelShader(ShaderList::GetPS(
+        preview ? ShaderList::PS_PREVIEW : ShaderList::PS_LAMBERT));
+
+    for (int i = 0; i < m_pModel->GetMeshNum(); ++i)
+    {
+        const Model::Mesh* mesh = m_pModel->GetMesh(i);
+        Model::Material material = *m_pModel->GetMaterial(mesh->materialID);
+
+        // 元のマテリアルは変更せず、コピーの透明度だけ変更する
+        if (preview)
+            material.diffuse.w = opacity;
+
+        ShaderList::SetMaterial(material);
+        m_pModel->Draw(i);
+    }
 }
 
 void StageObject::SetPos(float x, float y, float z)
@@ -90,7 +120,6 @@ void StageObject::SetPos(float x, float y, float z)
     m_collision.center.x = x;
     m_collision.center.y = y;
     m_collision.center.z = z;
-
 }
 
 void StageObject::SetScale(float x, float y, float z)
@@ -106,13 +135,12 @@ void StageObject::SetScale(float x, float y, float z)
 
 void StageObject::SetRotate(float x, float y, float z)
 {
-	m_rotate.x = x;
-	m_rotate.y = y;
-	m_rotate.z = z;
+    m_rotate.x = x;
+    m_rotate.y = y;
+    m_rotate.z = z;
 
-	if (y == 90.0f || y == -90.0f)
-	{
-		std::swap(m_collision.size.x, m_collision.size.z);
-	}
+    if (y == 90.0f || y == -90.0f)
+    {
+        std::swap(m_collision.size.x, m_collision.size.z);
+    }
 }
-

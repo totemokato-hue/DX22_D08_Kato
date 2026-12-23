@@ -657,11 +657,19 @@ void SceneManeger::UpdateManeger()
 		{
 			m_pEditorCamera->Reset();
 
+			// 編集モード開始時だけGUIのマウス入力を同期
+			if (m_pStageEditorUI)
+			{
+				m_pStageEditorUI->SyncInput();
+			}
+
 			m_oldEditorMouse =
 				(GetAsyncKeyState(VK_LBUTTON)
 					& 0x8000) != 0;
 
 			m_editorHasHit = false;
+            if (m_pStageEditor)
+                m_pStageEditor->UpdatePreview(false, m_editorHitPos);
 		}
 
 		// 編集終了後の経過時間の急増を防止
@@ -1627,21 +1635,20 @@ void SceneManeger::UpdateEditor()
 
 	// GUI更新
 	bool mouseOnUI = false;
+	bool keyboardCaptured = false;
 
 	if (m_pStageEditorUI)
 	{
-		if (m_pStageEditorUI)
-		{
-			m_pStageEditorUI->SyncInput();
-		}
+		// マウス入力更新は1フレームに1回だけ行う
 		m_pStageEditorUI->Update();
 
 		mouseOnUI =
 			m_pStageEditorUI->IsMouseOnUI();
+		keyboardCaptured = m_pStageEditorUI->IsKeyboardCaptured();
 	}
 
 	// GUI上ではカメラ操作を停止
-	if (!IsKeyPress(VK_CONTROL) && !mouseOnUI)
+	if (!IsKeyPress(VK_CONTROL) && !mouseOnUI && !keyboardCaptured)
 	{
 		m_pEditorCamera->Update();
 	}
@@ -1654,8 +1661,8 @@ void SceneManeger::UpdateEditor()
 
 	bool hasRay = false;
 
-	// GUI上ではレイを生成しない
-	if (!mouseOnUI)
+	// GUI上・数値入力中はレイを生成しない
+	if (!mouseOnUI && !keyboardCaptured)
 	{
 		hasRay =
 			m_pEditorCamera->GetMouseRay(
@@ -1684,8 +1691,8 @@ void SceneManeger::UpdateEditor()
 
 	m_oldEditorMouse = mousePressed;
 
-	// ステージ編集
-	if (m_pStageEditor)
+	// 数値入力中は通常の編集ショートカットを停止
+	if (m_pStageEditor && !keyboardCaptured)
 	{
 		m_pStageEditor->Update(
 			mouseTrigger &&
@@ -1698,6 +1705,12 @@ void SceneManeger::UpdateEditor()
 			direction
 		);
 	}
+
+    // GUI上・入力中・地面に当たらない場合は非表示
+    if (m_pStageEditor)
+        m_pStageEditor->UpdatePreview(
+            m_editorHasHit && !mouseOnUI && !keyboardCaptured,
+            m_editorHitPos);
 }
 
 // ステージエディター描画
@@ -1747,6 +1760,14 @@ void SceneManeger::DrawEditor()
 		if (m_pTrampoline[i])
 			m_pTrampoline[i]->Draw();
 	}
+
+    // 不透明なモデルの描画後、GUIより前にプレビューを描画
+    if (m_pStageEditor && m_editorHasHit)
+    {
+        ShaderList::SetView(view);
+        ShaderList::SetProjection(projection);
+        m_pStageEditor->DrawPreview();
+    }
 
 	//==================================================
 	// 選択中のオブジェクトを表示
